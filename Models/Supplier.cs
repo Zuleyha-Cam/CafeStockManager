@@ -1,7 +1,7 @@
 namespace CafeStockManager.Models;
 
 /// <summary>
-/// Represents a vendor or supplier that provides inventory items to the cafe.
+/// Kafeye ürün veya hammadde sağlayan tedarikçi firma varlığını temsil eder (<see cref="BaseEntity"/> sınıfından türer).
 /// </summary>
 public class Supplier : BaseEntity
 {
@@ -61,5 +61,6 @@ public class Supplier : BaseEntity
         Email = email;
     }
 
+    // Arayüz seçim listelerinde tedarikçinin firma adıyla görünmesini sağlar.
     public override string ToString() => CompanyName;
 }

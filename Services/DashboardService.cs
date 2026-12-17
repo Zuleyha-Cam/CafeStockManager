@@ -1,13 +1,12 @@
 using System.Globalization;
 using CafeStockManager.DataAccess;
 using CafeStockManager.Models;
-using CafeStockManager.Utils;
 using MySqlConnector;
 
 namespace CafeStockManager.Services;
 
 /// <summary>
-/// Represents aggregated inventory metrics for a single product category.
+/// Tek bir ürün kategorisi için özet envanter metriklerini (ürün sayısı, miktar, toplam değer) taşır.
 /// </summary>
 public sealed class CategoryStockSummary
 {
@@ -19,7 +18,7 @@ public sealed class CategoryStockSummary
 }
 
 /// <summary>
-/// Aggregated snapshot of live KPIs, low-stock alerts, and category distributions for the Dashboard.
+/// Dashboard ekranı için canlı KPI göstergelerini, kritik stok uyarılarını ve kategori dağılımlarını bir arada sunan özet modelidir.
 /// </summary>
 public sealed class DashboardSummary
 {
@@ -33,8 +32,7 @@ public sealed class DashboardSummary
 }
 
 /// <summary>
-/// Service that queries cafestock_db via repositories and MySQL aggregations
-/// to produce live Dashboard metrics.
+/// MySQL toplama (aggregation) sorguları ve repository katmanı üzerinden Dashboard istatistiklerini hesaplayan servis sınıfıdır.
 /// </summary>
 public sealed class DashboardService
 {
@@ -50,8 +48,8 @@ public sealed class DashboardService
     }
 
     /// <summary>
-    /// Fetches live KPI counts, estimated total inventory value, critical low-stock items,
-    /// and category-wise stock summaries from cafestock_db.
+    /// Veritabanından canlı KPI sayılarını, toplam envanter değerini, kritik stoklu ürünleri
+    /// ve kategori bazlı stok özetlerini tek seferde derler.
     /// </summary>
     public DashboardSummary GetDashboardSummary()
     {
@@ -59,81 +57,10 @@ public sealed class DashboardService
         {
             using var connection = DatabaseHelper.CreateOpenConnection();
 
-            int totalProductsCount;
-            decimal totalInventoryValue;
-            using (var productStatsCmd = connection.CreateCommand())
-            {
-                productStatsCmd.CommandText = @"
-                    SELECT COUNT(1),
-                           COALESCE(SUM(CurrentStock * UnitPrice), 0)
-                    FROM Products;";
-                using var reader = productStatsCmd.ExecuteReader();
-                if (reader.Read())
-                {
-                    totalProductsCount = Convert.ToInt32(reader.GetValue(0), CultureInfo.InvariantCulture);
-                    totalInventoryValue = reader.GetDecimal(1);
-                }
-                else
-                {
-                    totalProductsCount = 0;
-                    totalInventoryValue = 0m;
-                }
-            }
-
-            int totalTransactionsCount;
-            int todayTransactionsCount;
-            DateTime todayStart = DateTime.Today;
-            DateTime tomorrowStart = todayStart.AddDays(1);
-            using (var txStatsCmd = connection.CreateCommand())
-            {
-                txStatsCmd.CommandText = @"
-                    SELECT COUNT(1),
-                           COALESCE(SUM(CASE WHEN TransactionDate >= @TodayStart AND TransactionDate < @TomorrowStart THEN 1 ELSE 0 END), 0)
-                    FROM StockTransactions;";
-                txStatsCmd.Parameters.AddWithValue("@TodayStart", todayStart);
-                txStatsCmd.Parameters.AddWithValue("@TomorrowStart", tomorrowStart);
-                using var reader = txStatsCmd.ExecuteReader();
-                if (reader.Read())
-                {
-                    totalTransactionsCount = Convert.ToInt32(reader.GetValue(0), CultureInfo.InvariantCulture);
-                    todayTransactionsCount = Convert.ToInt32(reader.GetValue(1), CultureInfo.InvariantCulture);
-                }
-                else
-                {
-                    totalTransactionsCount = 0;
-                    todayTransactionsCount = 0;
-                }
-            }
-
+            (int totalProductsCount, decimal totalInventoryValue) = LoadProductStats(connection);
+            (int totalTransactionsCount, int todayTransactionsCount) = LoadTransactionStats(connection);
             List<Product> lowStockProducts = _productRepository.GetLowStockProducts();
-
-            var categorySummaries = new List<CategoryStockSummary>();
-            using (var categoryCmd = connection.CreateCommand())
-            {
-                categoryCmd.CommandText = @"
-                    SELECT c.Id,
-                           c.Name,
-                           COUNT(p.Id) AS ProductCount,
-                           COALESCE(SUM(p.CurrentStock), 0) AS TotalQty,
-                           COALESCE(SUM(p.CurrentStock * p.UnitPrice), 0) AS TotalValue
-                    FROM Categories c
-                    LEFT JOIN Products p ON p.CategoryId = c.Id
-                    GROUP BY c.Id, c.Name
-                    ORDER BY TotalValue DESC, ProductCount DESC, c.Name ASC;";
-
-                using var reader = categoryCmd.ExecuteReader();
-                while (reader.Read())
-                {
-                    categorySummaries.Add(new CategoryStockSummary
-                    {
-                        CategoryId = reader.GetInt32(0),
-                        CategoryName = reader.GetString(1),
-                        ProductCount = Convert.ToInt32(reader.GetValue(2), CultureInfo.InvariantCulture),
-                        TotalStockQuantity = reader.GetDecimal(3),
-                        TotalInventoryValue = reader.GetDecimal(4)
-                    });
-                }
-            }
+            List<CategoryStockSummary> categorySummaries = LoadCategorySummaries(connection);
 
             return new DashboardSummary
             {
@@ -146,19 +73,88 @@ public sealed class DashboardService
                 CategorySummaries = categorySummaries
             };
         }
-        catch (InvalidOperationException)
+        catch (Exception ex) when (ex is not InvalidOperationException)
         {
-            throw;
+            throw DatabaseHelper.WrapException(ex, "Dashboard verileri yüklenirken veritabanı hatası oluştu.");
         }
-        catch (MySqlException ex)
+    }
+
+    // Toplam ürün sayısı ve envanterin toplam parasal değerini hesaplar.
+    private static (int TotalCount, decimal TotalValue) LoadProductStats(MySqlConnection connection)
+    {
+        using var cmd = connection.CreateCommand();
+        cmd.CommandText = @"
+            SELECT COUNT(1),
+                   COALESCE(SUM(CurrentStock * UnitPrice), 0)
+            FROM Products;";
+
+        using var reader = cmd.ExecuteReader();
+        if (!reader.Read())
         {
-            throw new InvalidOperationException(
-                MySqlErrorHelper.GetFriendlyErrorMessage(ex, "Dashboard verileri yüklenirken veritabanı hatası oluştu."),
-                ex);
+            return (0, 0m);
         }
-        catch (Exception ex)
+
+        return (
+            Convert.ToInt32(reader.GetValue(0), CultureInfo.InvariantCulture),
+            reader.GetDecimal(1)
+        );
+    }
+
+    // Toplam işlem sayısını ve bugünkü işlem adedini parametreli tarih aralığıyla sorgular.
+    private static (int TotalCount, int TodayCount) LoadTransactionStats(MySqlConnection connection)
+    {
+        DateTime todayStart = DateTime.Today;
+        DateTime tomorrowStart = todayStart.AddDays(1);
+
+        using var cmd = connection.CreateCommand();
+        cmd.CommandText = @"
+            SELECT COUNT(1),
+                   COALESCE(SUM(CASE WHEN TransactionDate >= @TodayStart AND TransactionDate < @TomorrowStart THEN 1 ELSE 0 END), 0)
+            FROM StockTransactions;";
+        cmd.Parameters.AddWithValue("@TodayStart", todayStart);
+        cmd.Parameters.AddWithValue("@TomorrowStart", tomorrowStart);
+
+        using var reader = cmd.ExecuteReader();
+        if (!reader.Read())
         {
-            throw new InvalidOperationException("Dashboard verileri yüklenirken veritabanı hatası oluştu.", ex);
+            return (0, 0);
         }
+
+        return (
+            Convert.ToInt32(reader.GetValue(0), CultureInfo.InvariantCulture),
+            Convert.ToInt32(reader.GetValue(1), CultureInfo.InvariantCulture)
+        );
+    }
+
+    // Kategori bazlı ürün adedi, toplam miktar ve değer dağılımını GROUP BY ile hesaplar (boş kategoriler için LEFT JOIN).
+    private static List<CategoryStockSummary> LoadCategorySummaries(MySqlConnection connection)
+    {
+        var summaries = new List<CategoryStockSummary>();
+        using var cmd = connection.CreateCommand();
+        cmd.CommandText = @"
+            SELECT c.Id,
+                   c.Name,
+                   COUNT(p.Id) AS ProductCount,
+                   COALESCE(SUM(p.CurrentStock), 0) AS TotalQty,
+                   COALESCE(SUM(p.CurrentStock * p.UnitPrice), 0) AS TotalValue
+            FROM Categories c
+            LEFT JOIN Products p ON p.CategoryId = c.Id
+            GROUP BY c.Id, c.Name
+            ORDER BY TotalValue DESC, ProductCount DESC, c.Name ASC;";
+
+        using var reader = cmd.ExecuteReader();
+        while (reader.Read())
+        {
+            summaries.Add(new CategoryStockSummary
+            {
+                CategoryId = reader.GetInt32(0),
+                CategoryName = reader.GetString(1),
+                ProductCount = Convert.ToInt32(reader.GetValue(2), CultureInfo.InvariantCulture),
+                TotalStockQuantity = reader.GetDecimal(3),
+                TotalInventoryValue = reader.GetDecimal(4)
+            });
+        }
+
+        return summaries;
     }
 }

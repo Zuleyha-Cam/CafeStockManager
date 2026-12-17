@@ -1,15 +1,18 @@
 using System.Globalization;
 using CafeStockManager.Models;
-using CafeStockManager.Utils;
 using MySqlConnector;
 
 namespace CafeStockManager.DataAccess;
 
 /// <summary>
-/// Repository for CRUD operations on <see cref="Category"/> records.
+/// <see cref="Category"/> varlıkları için MySQL veritabanı üzerinde CRUD işlemlerini yürüten repository sınıfıdır.
+/// Tüm sorgular SQL enjeksiyonuna karşı parametreli (@param) olarak çalıştırılır.
 /// </summary>
 public class CategoryRepository : IRepository<Category>
 {
+    /// <summary>
+    /// Tüm kategorileri ada göre alfabetik sırada veritabanından getirir.
+    /// </summary>
     public List<Category> GetAll()
     {
         var categories = new List<Category>();
@@ -29,22 +32,15 @@ public class CategoryRepository : IRepository<Category>
             }
             return categories;
         }
-        catch (InvalidOperationException)
+        catch (Exception ex) when (ex is not InvalidOperationException)
         {
-            throw;
-        }
-        catch (MySqlException ex)
-        {
-            throw new InvalidOperationException(
-                MySqlErrorHelper.GetFriendlyErrorMessage(ex, "Kategoriler listelenirken veritabanı hatası oluştu."),
-                ex);
-        }
-        catch (Exception ex)
-        {
-            throw new InvalidOperationException("Kategoriler veritabanından alınırken hata oluştu.", ex);
+            throw DatabaseHelper.WrapException(ex, "Kategoriler listelenirken veritabanı hatası oluştu.");
         }
     }
 
+    /// <summary>
+    /// Belirtilen Id değerine sahip kategoriyi parametreli sorgu ile arar.
+    /// </summary>
     public Category? GetById(int id)
     {
         try
@@ -60,22 +56,15 @@ public class CategoryRepository : IRepository<Category>
             using var reader = command.ExecuteReader();
             return reader.Read() ? MapCategory(reader) : null;
         }
-        catch (InvalidOperationException)
+        catch (Exception ex) when (ex is not InvalidOperationException)
         {
-            throw;
-        }
-        catch (MySqlException ex)
-        {
-            throw new InvalidOperationException(
-                MySqlErrorHelper.GetFriendlyErrorMessage(ex, $"Kategori (Id: {id}) alınırken veritabanı hatası oluştu."),
-                ex);
-        }
-        catch (Exception ex)
-        {
-            throw new InvalidOperationException($"Kategori (Id: {id}) alınırken hata oluştu.", ex);
+            throw DatabaseHelper.WrapException(ex, $"Kategori (Id: {id}) alınırken veritabanı hatası oluştu.");
         }
     }
 
+    /// <summary>
+    /// Yeni kategori kaydını ekler ve MySQL tarafından üretilen otomatik kimliği (LAST_INSERT_ID) döndürür.
+    /// </summary>
     public int Add(Category entity)
     {
         ArgumentNullException.ThrowIfNull(entity);
@@ -96,22 +85,15 @@ public class CategoryRepository : IRepository<Category>
             entity.Id = newId;
             return newId;
         }
-        catch (InvalidOperationException)
+        catch (Exception ex) when (ex is not InvalidOperationException)
         {
-            throw;
-        }
-        catch (MySqlException ex)
-        {
-            throw new InvalidOperationException(
-                MySqlErrorHelper.GetFriendlyErrorMessage(ex, $"'{entity.Name}' kategorisi eklenirken veritabanı hatası oluştu."),
-                ex);
-        }
-        catch (Exception ex)
-        {
-            throw new InvalidOperationException($"'{entity.Name}' kategorisi eklenirken hata oluştu.", ex);
+            throw DatabaseHelper.WrapException(ex, $"'{entity.Name}' kategorisi eklenirken veritabanı hatası oluştu.");
         }
     }
 
+    /// <summary>
+    /// Mevcut kategori bilgilerini Id parametresine göre günceller.
+    /// </summary>
     public bool Update(Category entity)
     {
         ArgumentNullException.ThrowIfNull(entity);
@@ -131,22 +113,15 @@ public class CategoryRepository : IRepository<Category>
 
             return command.ExecuteNonQuery() > 0;
         }
-        catch (InvalidOperationException)
+        catch (Exception ex) when (ex is not InvalidOperationException)
         {
-            throw;
-        }
-        catch (MySqlException ex)
-        {
-            throw new InvalidOperationException(
-                MySqlErrorHelper.GetFriendlyErrorMessage(ex, $"Kategori (Id: {entity.Id}) güncellenirken veritabanı hatası oluştu."),
-                ex);
-        }
-        catch (Exception ex)
-        {
-            throw new InvalidOperationException($"Kategori (Id: {entity.Id}) güncellenirken hata oluştu.", ex);
+            throw DatabaseHelper.WrapException(ex, $"Kategori (Id: {entity.Id}) güncellenirken veritabanı hatası oluştu.");
         }
     }
 
+    /// <summary>
+    /// İlişkili ürün bulunmadığı sürece kategoriyi veritabanından siler; yabancı anahtar kısıtlaması varsa hata fırlatır.
+    /// </summary>
     public bool Delete(int id)
     {
         try
@@ -158,19 +133,9 @@ public class CategoryRepository : IRepository<Category>
 
             return command.ExecuteNonQuery() > 0;
         }
-        catch (InvalidOperationException)
+        catch (Exception ex) when (ex is not InvalidOperationException)
         {
-            throw;
-        }
-        catch (MySqlException ex)
-        {
-            throw new InvalidOperationException(
-                MySqlErrorHelper.GetFriendlyErrorMessage(ex, $"Kategori (Id: {id}) silinirken veritabanı hatası oluştu."),
-                ex);
-        }
-        catch (Exception ex)
-        {
-            throw new InvalidOperationException($"Kategori (Id: {id}) silinirken hata oluştu.", ex);
+            throw DatabaseHelper.WrapException(ex, $"Kategori (Id: {id}) silinirken veritabanı hatası oluştu.");
         }
     }
 

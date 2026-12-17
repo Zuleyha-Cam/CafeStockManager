@@ -1,7 +1,8 @@
 namespace CafeStockManager.Models;
 
 /// <summary>
-/// Represents an inventory product tracked in the cafe stock system.
+/// Kafe envanterinde takip edilen ürün varlığını temsil eder (<see cref="BaseEntity"/> sınıfından türer).
+/// Stok, fiyat ve ölçü birimi kurallarını kapsülleme (encapsulation) yoluyla korur.
 /// </summary>
 public class Product : BaseEntity
 {
@@ -44,7 +45,7 @@ public class Product : BaseEntity
     }
 
     /// <summary>
-    /// Display-only category name populated via SQL JOIN queries.
+    /// İlişkisel SQL JOIN sorgularıyla doldurulan, yalnızca arayüzde gösterim amaçlı kategori adıdır.
     /// </summary>
     public string CategoryName
     {
@@ -66,7 +67,7 @@ public class Product : BaseEntity
     }
 
     /// <summary>
-    /// Display-only supplier company name populated via SQL JOIN queries.
+    /// İlişkisel SQL JOIN sorgularıyla doldurulan, yalnızca arayüzde gösterim amaçlı tedarikçi firma adıdır.
     /// </summary>
     public string SupplierName
     {
@@ -75,7 +76,7 @@ public class Product : BaseEntity
     }
 
     /// <summary>
-    /// Measurement unit: "kg", "litre", "adet", or "paket".
+    /// Ürünün ölçü birimidir; yalnızca izin verilen "kg", "litre", "adet" veya "paket" değerlerini kabul eder.
     /// </summary>
     public string Unit
     {
@@ -91,6 +92,7 @@ public class Product : BaseEntity
         }
     }
 
+    // Birim fiyat, mevcut stok ve minimum eşik değerlerinin alan düzeyinde negatif girilmesini engeller.
     public decimal UnitPrice
     {
         get => _unitPrice;
@@ -131,7 +133,7 @@ public class Product : BaseEntity
     }
 
     /// <summary>
-    /// Computed read-only indicator that returns true when current stock is at or below the minimum threshold.
+    /// Mevcut stok miktarının minimum eşik değerine eşit veya altında olup olmadığını hesaplayan salt okunur özelliktir.
     /// </summary>
     public bool IsLowStock => CurrentStock <= MinStockLevel;
 
@@ -159,6 +161,7 @@ public class Product : BaseEntity
         MinStockLevel = minStockLevel;
     }
 
+    // Veritabanından okunan satırı Product nesnesine dönüştüren parametreli kurucu metottur.
     public Product(
         int id,
         string name,

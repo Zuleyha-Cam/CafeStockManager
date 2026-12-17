@@ -3,43 +3,43 @@ using CafeStockManager.Models;
 namespace CafeStockManager.Services;
 
 /// <summary>
-/// Holds the active authenticated user session state and role helper flags.
+/// Uygulama boyunca oturum açmış aktif kullanıcı durumunu ve rol tabanlı yetki bayraklarını tutan statik oturum sınıfıdır.
 /// </summary>
 public static class CurrentSession
 {
     private static User? _currentUser;
 
     /// <summary>
-    /// Gets the currently logged-in user, or null if no session is active.
+    /// Oturumu açık olan mevcut kullanıcı nesnesini döndürür; oturum yoksa null döner.
     /// </summary>
     public static User? CurrentUser => _currentUser;
 
     /// <summary>
-    /// Gets whether a user is currently authenticated.
+    /// Geçerli bir kullanıcı oturumunun aktif olup olmadığını belirtir.
     /// </summary>
     public static bool IsAuthenticated => _currentUser is not null;
 
     /// <summary>
-    /// Gets whether the current user has the Admin role.
+    /// Aktif kullanıcının tam yetkili Admin (Yönetici) rolünde olup olmadığını döndürür.
     /// </summary>
     public static bool IsAdmin =>
         _currentUser is not null &&
         string.Equals(_currentUser.Role, "Admin", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
-    /// Gets whether the current user has the Staff role.
+    /// Aktif kullanıcının sınırlı operasyonel yetkiye sahip Staff (Personel) rolünde olup olmadığını döndürür.
     /// </summary>
     public static bool IsStaff =>
         _currentUser is not null &&
         string.Equals(_currentUser.Role, "Staff", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
-    /// Gets the display name of the active user or a fallback label.
+    /// Arayüzde gösterilecek kullanıcı adını veya oturum yoksa varsayılan etiketi döndürür.
     /// </summary>
     public static string DisplayName => _currentUser?.FullName ?? "Misafir";
 
     /// <summary>
-    /// Gets the role label of the active user.
+    /// Aktif kullanıcının Türkçe rol etiketini döndürür.
     /// </summary>
     public static string RoleDisplayName =>
         IsAdmin ? "Admin (Yönetici)" :
@@ -47,7 +47,7 @@ public static class CurrentSession
         "Oturum Yok";
 
     /// <summary>
-    /// Initializes the global session for the authenticated user.
+    /// Kimliği doğrulanan kullanıcı için genel uygulama oturumunu başlatır.
     /// </summary>
     public static void StartSession(User user)
     {
@@ -56,7 +56,7 @@ public static class CurrentSession
     }
 
     /// <summary>
-    /// Clears the current user session upon logout.
+    /// Çıkış yapıldığında aktif kullanıcı oturumunu temizler.
     /// </summary>
     public static void EndSession()
     {

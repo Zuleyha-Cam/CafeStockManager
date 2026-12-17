@@ -5,7 +5,7 @@ using CafeStockManager.Utils;
 namespace CafeStockManager.Forms;
 
 /// <summary>
-/// Enumeration of the 5 primary modules hosted inside <see cref="MainForm"/>.
+/// <see cref="MainForm"/> içinde barındırılan 5 ana uygulama modülünü tanımlar.
 /// </summary>
 public enum AppModule
 {
@@ -17,8 +17,7 @@ public enum AppModule
 }
 
 /// <summary>
-/// Main application shell featuring top MenuStrip, cafe-themed sidebar navigation,
-/// role-aware session indicators, and modular content hosting.
+/// Üst menü çubuğu, sol gezinme paneli, rol bazlı oturum göstergeleri ve dinamik modül alanından oluşan ana uygulama kabuğudur.
 /// </summary>
 public partial class MainForm : Form
 {
@@ -27,7 +26,7 @@ public partial class MainForm : Form
     private AppModule _activeModule = AppModule.Dashboard;
 
     /// <summary>
-    /// Gets whether the user closed MainForm via Logout so Program.cs can return to LoginForm.
+    /// Formun "Oturumu Kapat" ile kapatılıp kapatılmadığını belirtir; Program.cs buna göre giriş ekranına döner.
     /// </summary>
     public bool LogoutRequested { get; private set; }
 
@@ -44,6 +43,9 @@ public partial class MainForm : Form
         NavigateToModule(AppModule.Dashboard);
     }
 
+    #region Tema ve Oturum Durumu
+
+    // Aktif kullanıcının rolünü (Admin / Staff), durum çubuğu bilgilerini ve özel panel ayırıcı çizgilerini uygular.
     private void ApplyThemeAndSessionState()
     {
         ThemeHelper.StyleSecondaryButton(btnHeaderLogout);
@@ -57,6 +59,7 @@ public partial class MainForm : Form
         lblRoleBadge.Text = isAdmin ? "ADMIN • Tam Yetki" : "STAFF • Operasyonel Yetki";
         lblRoleBadge.BackColor = isAdmin ? ThemeHelper.RoastAccent : ThemeHelper.ChampagneGold;
 
+        // Üst çubuk ve yan menü panellerine ince ayırıcı kenar çizgileri çizilerek görsel sınırlar netleştirilir.
         pnlHeader.BorderStyle = BorderStyle.None;
         pnlHeader.Paint += (_, e) =>
         {
@@ -89,7 +92,7 @@ public partial class MainForm : Form
         tsslRole.Text = $"Rol: {roleText}";
         tsslDatabase.Text = $"MySQL: {DatabaseHelper.DatabaseName} (Bağlı)";
 
-        // Reflect role privileges visually in sidebar & menu labels
+        // Kullanıcının rolüne göre yan menü ve üst menü etiketlerinde yetki durumu görsel olarak belirtilir.
         if (!isAdmin)
         {
             btnNavCategoriesSuppliers.Text = "Kategori && Tedarikçi (Salt Okunur)";
@@ -100,6 +103,7 @@ public partial class MainForm : Form
         pnlHeader.Resize += (_, _) => PositionHeaderControls();
     }
 
+    // Pencere boyutu değiştiğinde üst başlıktaki rol rozeti, kullanıcı adı ve çıkış butonunu sağa hizalı tutar.
     private void PositionHeaderControls()
     {
         int rightPadding = 20;
@@ -116,6 +120,11 @@ public partial class MainForm : Form
             22);
     }
 
+    #endregion
+
+    #region Modül Gezinme ve Oturum Kapatma
+
+    // Seçilen modüle karşılık gelen UserControl örneğini oluşturur ve ana içerik paneline yerleştirir.
     private void NavigateToModule(AppModule module)
     {
         _activeModule = module;
@@ -147,6 +156,7 @@ public partial class MainForm : Form
         }
     }
 
+    // Bellek sızıntısını önlemek için önceki modül kontrolünü Dispose ederek yeni modülü tam ekran (Fill) yerleştirir.
     private void ShowModuleControl(string headerTitle, Control control)
     {
         try
@@ -174,6 +184,7 @@ public partial class MainForm : Form
         }
     }
 
+    // Aktif modüle göre sol menüdeki ilgili butonun vurgu stilini günceller.
     private void UpdateSidebarSelection()
     {
         ThemeHelper.StyleSidebarButton(btnNavDashboard, _activeModule == AppModule.Dashboard);
@@ -183,6 +194,7 @@ public partial class MainForm : Form
         ThemeHelper.StyleSidebarButton(btnNavReports, _activeModule == AppModule.Reports);
     }
 
+    // Kullanıcı onayıyla oturumu sonlandırır ve LoginForm'a dönüş bayrağını işaretler.
     private void Logout_Click(object? sender, EventArgs e)
     {
         DialogResult confirm = MessageBox.Show(
@@ -201,10 +213,13 @@ public partial class MainForm : Form
         Close();
     }
 
+    // Çıkış menüsü seçildiğinde oturumu kapatarak uygulamayı tamamen sonlandırır.
     private void mnuExit_Click(object? sender, EventArgs e)
     {
         _authService.Logout();
         LogoutRequested = false;
         Close();
     }
+
+    #endregion
 }

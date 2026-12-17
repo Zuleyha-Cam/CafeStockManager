@@ -1,59 +1,58 @@
+using System.Globalization;
+
 namespace CafeStockManager.Utils;
 
 /// <summary>
-/// Centralized Rich Pastel color palette, typography, and WinForms styling helpers.
+/// Uygulama genelindeki pastel renk paletini, tipografi tanımlarını ve WinForms bileşen stil yardımcılarını merkezileştirir.
 /// </summary>
 public static class ThemeHelper
 {
-    // Rich Pastel Palette
-    public static readonly Color EspressoDark = Color.FromArgb(239, 230, 218);       // #EFE6DA - Warm Latte Cream (Sidebar)
-    public static readonly Color EspressoDeep = Color.FromArgb(232, 220, 205);       // #E8DCCD - Deeper Latte surface
-    public static readonly Color EspressoMedium = Color.FromArgb(228, 216, 200);     // #E4D8C8 - Sidebar hover
-    public static readonly Color SidebarActiveBack = Color.FromArgb(99, 151, 120);   // #639778 - Vibrant Sage Green active nav
-    public static readonly Color SidebarActiveBorder = Color.FromArgb(80, 128, 99);  // #508063 - Active pill border
-    public static readonly Color SidebarActiveAccent = Color.FromArgb(248, 243, 236);// #F8F3EC - Warm cream left accent indicator
-    public static readonly Color SidebarText = Color.FromArgb(46, 37, 32);           // #2E2520 - Rich Cocoa-Espresso sidebar text
-    public static readonly Color ChampagneGold = Color.FromArgb(216, 153, 108);      // #D8996C - Warm Apricot-Caramel accent
-    public static readonly Color ChampagneGoldHover = Color.FromArgb(196, 132, 88);  // #C48458 - Warm Apricot-Caramel hover
-    public static readonly Color DustyRose = Color.FromArgb(214, 139, 132);          // #D68B84 - Dusty Rose secondary accent
-    public static readonly Color DustyRoseHover = Color.FromArgb(194, 118, 111);     // #C2766F - Dusty Rose hover
-    public static readonly Color RoastAccent = Color.FromArgb(92, 145, 114);         // #5C9172 - Rich Pastel Sage (Primary CTA)
-    public static readonly Color RoastAccentHover = Color.FromArgb(74, 124, 95);     // #4A7C5F - Rich Pastel Sage hover
-    public static readonly Color CaramelHighlight = ChampagneGold;                   // #D8996C - Warm Apricot-Caramel alias
-    public static readonly Color CreamBackground = Color.FromArgb(235, 242, 236);    // #EBF2EC - Warm Pastel Sage-Cream canvas
-    public static readonly Color CardSurface = Color.White;                          // #FFFFFF - Crisp White cards
-    public static readonly Color CardBorder = Color.FromArgb(214, 199, 184);         // #D6C7B8 - Subtle warm card border
-    public static readonly Color SoftParchment = Color.FromArgb(239, 230, 218);      // #EFE6DA - Warm Latte secondary button
-    public static readonly Color SoftParchmentHover = Color.FromArgb(228, 216, 200); // #E4D8C8 - Warm Latte hover
-    public static readonly Color SubtleBorder = CardBorder;                          // #DECBB6 - Warm Sand-Champagne border
-    public static readonly Color GridHeaderBack = Color.FromArgb(230, 217, 200);     // #E6D9C8 - Rich Warm Sand grid header
-    public static readonly Color GridLineColor = Color.FromArgb(229, 217, 202);      // #E5D9CA - Crisp warm grid divider
-    public static readonly Color TextPrimary = Color.FromArgb(46, 37, 32);           // #2E2520 - Deep Espresso text
-    public static readonly Color TextSecondary = Color.FromArgb(104, 91, 83);        // #685B53 - Warm Mocha-Taupe muted text
-    public static readonly Color TextOnDark = SidebarText;                           // #2E2520 - Cocoa-Espresso on warm sand/latte
+    #region Pastel Renk Paleti ve Tipografi
 
-    // Semantic, Grid & Chart Colors
-    public static readonly Color SuccessGreen = Color.FromArgb(92, 145, 114);        // #5C9172 - Rich Pastel Sage
-    public static readonly Color SuccessText = Color.FromArgb(74, 124, 95);          // #4A7C5F - Crisp Sage text
-    public static readonly Color WarningAmber = Color.FromArgb(184, 118, 72);        // #B87648 - Warm Apricot-Bronze text
-    public static readonly Color DangerRed = Color.FromArgb(201, 106, 98);           // #C96A62 - Vibrant Coral-Rose
-    public static readonly Color DangerRedHover = Color.FromArgb(179, 86, 78);       // #B3564E - Coral-Rose hover
-    public static readonly Color InfoBlue = Color.FromArgb(109, 158, 168);           // #6D9EA8 - Sky-Teal Pastel
-    public static readonly Color LowStockRowBack = Color.FromArgb(247, 220, 216);    // #F7DCD8 - Soft Rose Tint
-    public static readonly Color LowStockAlertText = Color.FromArgb(168, 74, 67);    // #A84A43 - Crisp Coral-Rose bold text
+    // Pastel kafe teması ana ve vurgu renkleri
+    public static readonly Color EspressoDark = Color.FromArgb(239, 230, 218);       // #EFE6DA - Sıcak Latte (Yan Menü)
+    public static readonly Color EspressoMedium = Color.FromArgb(228, 216, 200);     // #E4D8C8 - Yan Menü Hover
+    public static readonly Color SidebarActiveBack = Color.FromArgb(99, 151, 120);   // #639778 - Aktif Sekme Adaçayı Yeşili
+    public static readonly Color SidebarActiveBorder = Color.FromArgb(80, 128, 99);  // #508063 - Aktif Sekme Kenarlığı
+    public static readonly Color SidebarActiveAccent = Color.FromArgb(248, 243, 236);// #F8F3EC - Aktif Sol Gösterge Çubuğu
+    public static readonly Color SidebarText = Color.FromArgb(46, 37, 32);           // #2E2520 - Koyu Espresso Metin
+    public static readonly Color ChampagneGold = Color.FromArgb(216, 153, 108);      // #D8996C - Sıcak Karamel Vurgu
+    public static readonly Color ChampagneGoldHover = Color.FromArgb(196, 132, 88);  // #C48458 - Sıcak Karamel Hover
+    public static readonly Color DustyRose = Color.FromArgb(214, 139, 132);          // #D68B84 - Gül Kurusu Vurgu
+    public static readonly Color DustyRoseHover = Color.FromArgb(194, 118, 111);     // #C2766F - Gül Kurusu Hover
+    public static readonly Color RoastAccent = Color.FromArgb(92, 145, 114);         // #5C9172 - Birincil Eylem Yeşili
+    public static readonly Color RoastAccentHover = Color.FromArgb(74, 124, 95);     // #4A7C5F - Birincil Eylem Hover
+    public static readonly Color CreamBackground = Color.FromArgb(235, 242, 236);    // #EBF2EC - Pastel Krem Zemin
+    public static readonly Color CardSurface = Color.White;                          // #FFFFFF - Kart Yüzeyi
+    public static readonly Color CardBorder = Color.FromArgb(214, 199, 184);         // #D6C7B8 - Kart Kenarlığı
+    public static readonly Color SoftParchment = Color.FromArgb(239, 230, 218);      // #EFE6DA - İkincil Buton Yüzeyi
+    public static readonly Color SoftParchmentHover = Color.FromArgb(228, 216, 200); // #E4D8C8 - İkincil Buton Hover
+    public static readonly Color SubtleBorder = CardBorder;                          // #D6C7B8 - İnce Ayırıcı Çizgi
+    public static readonly Color GridHeaderBack = Color.FromArgb(230, 217, 200);     // #E6D9C8 - Tablo Başlık Zemini
+    public static readonly Color GridLineColor = Color.FromArgb(229, 217, 202);      // #E5D9CA - Tablo Çizgi Rengi
+    public static readonly Color TextPrimary = Color.FromArgb(46, 37, 32);           // #2E2520 - Ana Metin Rengi
+    public static readonly Color TextSecondary = Color.FromArgb(104, 91, 83);        // #685B53 - İkincil Metin Rengi
+
+    // Anlamsal durum, tablo ve grafik renkleri
+    public static readonly Color SuccessText = Color.FromArgb(74, 124, 95);          // #4A7C5F - Başarı / Normal Stok Metni
+    public static readonly Color WarningAmber = Color.FromArgb(184, 118, 72);        // #B87648 - Uyarı / Çıkış Rengi
+    public static readonly Color DangerRed = Color.FromArgb(201, 106, 98);           // #C96A62 - Silme / Kritik Vurgu
+    public static readonly Color DangerRedHover = Color.FromArgb(179, 86, 78);       // #B3564E - Silme Butonu Hover
+    public static readonly Color InfoBlue = Color.FromArgb(109, 158, 168);           // #6D9EA8 - Bilgi Vurgusu
+    public static readonly Color LowStockRowBack = Color.FromArgb(247, 220, 216);    // #F7DCD8 - Kritik Stok Satır Zemini
+    public static readonly Color LowStockAlertText = Color.FromArgb(168, 74, 67);    // #A84A43 - Kritik Stok Uyarı Metni
     public static readonly Color LowStockSelectionBack = Color.FromArgb(240, 198, 192);
-    public static readonly Color AlternatingRowTint = Color.FromArgb(251, 247, 242); // #FBF7F2 - Crisp warm alternating tint
-    public static readonly Color RowSelectionBack = Color.FromArgb(239, 229, 216);   // #EFE5D8 - Warm latte selection
-    public static readonly Color InputFocusBack = Color.FromArgb(255, 252, 247);     // Subtle warm cream focus tint
+    public static readonly Color AlternatingRowTint = Color.FromArgb(251, 247, 242); // #FBF7F2 - Zebra Satır Rengi
+    public static readonly Color RowSelectionBack = Color.FromArgb(239, 229, 216);   // #EFE5D8 - Seçili Satır Zemini
+    public static readonly Color InputFocusBack = Color.FromArgb(255, 252, 247);     // Aktif Girdi Odak Rengi
 
-    // Category Chart Rich Pastel Tones
-    public static readonly Color ChartDustyRose = DustyRose;                         // #D68B84 - Rose-Coral
-    public static readonly Color ChartWarmChampagne = ChampagneGold;                 // #D8996C - Apricot Gold
-    public static readonly Color ChartPeriwinkle = Color.FromArgb(168, 137, 168);    // #A889A8 - Soft Berry-Mauve
-    public static readonly Color ChartPeachSand = InfoBlue;                          // #6D9EA8 - Sky-Teal Pastel
+    // Kategori dağılım grafiği pastel tonları
+    public static readonly Color ChartDustyRose = DustyRose;
+    public static readonly Color ChartWarmChampagne = ChampagneGold;
+    public static readonly Color ChartPeriwinkle = Color.FromArgb(168, 137, 168);
+    public static readonly Color ChartPeachSand = InfoBlue;
 
-    // Typography
-    public static readonly Font TitleFont = new("Segoe UI", 16F, FontStyle.Bold);
+    // Tipografi tanımları
     public static readonly Font SubtitleFont = new("Segoe UI Semibold", 11F, FontStyle.Regular);
     public static readonly Font BodyFont = new("Segoe UI", 9.5F, FontStyle.Regular);
     public static readonly Font BodyBoldFont = new("Segoe UI", 9.5F, FontStyle.Bold);
@@ -64,22 +63,61 @@ public static class ThemeHelper
 
     private const string CardBorderHookTag = "LuxuryCardBorder";
 
+    #endregion
+
+    #region Buton Stilleri
+
     /// <summary>
-    /// Applies Rich Pastel Sage rounded styling to primary action buttons (Save, Add, Login, Export).
+    /// Birincil eylem butonlarına (Kaydet, Ekle, Giriş, Dışa Aktar) adaçayı yeşili yuvarlak stil uygular.
     /// </summary>
-    public static void StylePrimaryButton(Button button, int cornerRadius = 12)
+    public static void StylePrimaryButton(Button button, int cornerRadius = 12) =>
+        StyleActionButton(button, Color.White, RoastAccent, RoastAccentHover, Color.FromArgb(62, 106, 80), RoastAccentHover, cornerRadius);
+
+    /// <summary>
+    /// Vurgu butonlarına (Güncelle, Hızlı Kısayol, Oluştur) sıcak karamel tonunda yuvarlak stil uygular.
+    /// </summary>
+    public static void StyleAccentButton(Button button, int cornerRadius = 12) =>
+        StyleActionButton(button, Color.White, ChampagneGold, ChampagneGoldHover, Color.FromArgb(178, 115, 73), ChampagneGoldHover, cornerRadius);
+
+    /// <summary>
+    /// Yenileme ve ikincil vurgu butonlarına gül kurusu tonunda yuvarlak stil uygular.
+    /// </summary>
+    public static void StyleRefreshButton(Button button, int cornerRadius = 12) =>
+        StyleActionButton(button, Color.White, DustyRose, DustyRoseHover, Color.FromArgb(175, 102, 95), DustyRoseHover, cornerRadius);
+
+    /// <summary>
+    /// Nötr ikincil butonlara (Temizle, İptal, Çıkış) yumuşak latte tonunda yuvarlak stil uygular.
+    /// </summary>
+    public static void StyleSecondaryButton(Button button, int cornerRadius = 12) =>
+        StyleActionButton(button, TextPrimary, SoftParchment, SoftParchmentHover, Color.FromArgb(214, 200, 182), CardBorder, cornerRadius);
+
+    /// <summary>
+    /// Silme gibi yıkıcı işlemlerin butonlarına mercan kırmızısı uyarı stili uygular.
+    /// </summary>
+    public static void StyleDangerButton(Button button, int cornerRadius = 12) =>
+        StyleActionButton(button, Color.White, DangerRed, DangerRedHover, Color.FromArgb(157, 72, 65), DangerRedHover, cornerRadius);
+
+    // Tüm eylem butonları için ortak tema ve yuvarlak köşe özelliklerini tek noktadan uygular.
+    private static void StyleActionButton(
+        Button button,
+        Color foreColor,
+        Color fillColor,
+        Color hoverColor,
+        Color pressedColor,
+        Color borderColor,
+        int cornerRadius)
     {
         button.Font = BodyBoldFont;
-        button.ForeColor = Color.White;
+        button.ForeColor = foreColor;
         button.Cursor = Cursors.Hand;
 
         if (button is RoundedButton rb)
         {
             rb.CornerRadius = cornerRadius;
-            rb.FillColor = RoastAccent;
-            rb.HoverColor = RoastAccentHover;
-            rb.PressedColor = Color.FromArgb(62, 106, 80);
-            rb.BorderColor = RoastAccentHover;
+            rb.FillColor = fillColor;
+            rb.HoverColor = hoverColor;
+            rb.PressedColor = pressedColor;
+            rb.BorderColor = borderColor;
             rb.ShowShadow = true;
             rb.ShowActiveAccentBar = false;
             return;
@@ -87,126 +125,13 @@ public static class ThemeHelper
 
         button.FlatStyle = FlatStyle.Flat;
         button.FlatAppearance.BorderSize = 1;
-        button.FlatAppearance.BorderColor = RoastAccentHover;
-        button.FlatAppearance.MouseOverBackColor = RoastAccentHover;
-        button.BackColor = RoastAccent;
+        button.FlatAppearance.BorderColor = borderColor;
+        button.FlatAppearance.MouseOverBackColor = hoverColor;
+        button.BackColor = fillColor;
     }
 
     /// <summary>
-    /// Applies Warm Apricot-Caramel rounded styling to accent action buttons (Edit, Quick Shortcuts, Generate).
-    /// </summary>
-    public static void StyleAccentButton(Button button, int cornerRadius = 12)
-    {
-        button.Font = BodyBoldFont;
-        button.ForeColor = Color.White;
-        button.Cursor = Cursors.Hand;
-
-        if (button is RoundedButton rb)
-        {
-            rb.CornerRadius = cornerRadius;
-            rb.FillColor = ChampagneGold;
-            rb.HoverColor = ChampagneGoldHover;
-            rb.PressedColor = Color.FromArgb(178, 115, 73);
-            rb.BorderColor = ChampagneGoldHover;
-            rb.ShowShadow = true;
-            rb.ShowActiveAccentBar = false;
-            return;
-        }
-
-        button.FlatStyle = FlatStyle.Flat;
-        button.FlatAppearance.BorderSize = 1;
-        button.FlatAppearance.BorderColor = ChampagneGoldHover;
-        button.FlatAppearance.MouseOverBackColor = ChampagneGoldHover;
-        button.BackColor = ChampagneGold;
-    }
-
-    /// <summary>
-    /// Applies Dusty Rose rounded styling to refresh / secondary highlight buttons.
-    /// </summary>
-    public static void StyleRefreshButton(Button button, int cornerRadius = 12)
-    {
-        button.Font = BodyBoldFont;
-        button.ForeColor = Color.White;
-        button.Cursor = Cursors.Hand;
-
-        if (button is RoundedButton rb)
-        {
-            rb.CornerRadius = cornerRadius;
-            rb.FillColor = DustyRose;
-            rb.HoverColor = DustyRoseHover;
-            rb.PressedColor = Color.FromArgb(175, 102, 95);
-            rb.BorderColor = DustyRoseHover;
-            rb.ShowShadow = true;
-            rb.ShowActiveAccentBar = false;
-            return;
-        }
-
-        button.FlatStyle = FlatStyle.Flat;
-        button.FlatAppearance.BorderSize = 1;
-        button.FlatAppearance.BorderColor = DustyRoseHover;
-        button.FlatAppearance.MouseOverBackColor = DustyRoseHover;
-        button.BackColor = DustyRose;
-    }
-
-    /// <summary>
-    /// Applies Warm Latte rounded styling to neutral secondary buttons (Clear, Cancel, Logout).
-    /// </summary>
-    public static void StyleSecondaryButton(Button button, int cornerRadius = 12)
-    {
-        button.Font = BodyBoldFont;
-        button.ForeColor = TextPrimary;
-        button.Cursor = Cursors.Hand;
-
-        if (button is RoundedButton rb)
-        {
-            rb.CornerRadius = cornerRadius;
-            rb.FillColor = SoftParchment;
-            rb.HoverColor = SoftParchmentHover;
-            rb.PressedColor = Color.FromArgb(214, 200, 182);
-            rb.BorderColor = CardBorder;
-            rb.ShowShadow = true;
-            rb.ShowActiveAccentBar = false;
-            return;
-        }
-
-        button.FlatStyle = FlatStyle.Flat;
-        button.FlatAppearance.BorderSize = 1;
-        button.FlatAppearance.BorderColor = CardBorder;
-        button.FlatAppearance.MouseOverBackColor = SoftParchmentHover;
-        button.BackColor = SoftParchment;
-    }
-
-    /// <summary>
-    /// Applies Vibrant Coral-Rose rounded styling to destructive delete buttons.
-    /// </summary>
-    public static void StyleDangerButton(Button button, int cornerRadius = 12)
-    {
-        button.Font = BodyBoldFont;
-        button.ForeColor = Color.White;
-        button.Cursor = Cursors.Hand;
-
-        if (button is RoundedButton rb)
-        {
-            rb.CornerRadius = cornerRadius;
-            rb.FillColor = DangerRed;
-            rb.HoverColor = DangerRedHover;
-            rb.PressedColor = Color.FromArgb(157, 72, 65);
-            rb.BorderColor = DangerRedHover;
-            rb.ShowShadow = true;
-            rb.ShowActiveAccentBar = false;
-            return;
-        }
-
-        button.FlatStyle = FlatStyle.Flat;
-        button.FlatAppearance.BorderSize = 1;
-        button.FlatAppearance.BorderColor = DangerRedHover;
-        button.FlatAppearance.MouseOverBackColor = DangerRedHover;
-        button.BackColor = DangerRed;
-    }
-
-    /// <summary>
-    /// Styles a sidebar navigation button with Warm Latte Cream base, vibrant Sage Green active pill,
-    /// and a crisp contrasting cream left indicator bar.
+    /// Yan menü gezinme butonlarını aktif seçime göre vurgulu veya pasif görünümle biçimlendirir.
     /// </summary>
     public static void StyleSidebarButton(Button button, bool isActive)
     {
@@ -237,8 +162,12 @@ public static class ThemeHelper
         button.BackColor = isActive ? SidebarActiveBack : EspressoDark;
     }
 
+    #endregion
+
+    #region Panel, Girdi ve Tablo Stilleri
+
     /// <summary>
-    /// Applies Crisp White card surface styling with rounded corners and Warm Sand-Champagne border.
+    /// Kart panellerine beyaz yüzey, yumuşak kenarlık ve yuvarlatılmış köşe görünümü kazandırır.
     /// </summary>
     public static void StyleCardPanel(Panel panel, int cornerRadius = 14)
     {
@@ -270,7 +199,7 @@ public static class ThemeHelper
     }
 
     /// <summary>
-    /// Adds generous sizing, clean framing, and subtle active focus feedback to text, numeric, and combo inputs.
+    /// Kapsayıcı içindeki metin, sayı ve seçim alanlarına özyinelemeli olarak odaklanma vurgusu ekler.
     /// </summary>
     public static void ApplyInputFocusFeedback(Control container)
     {
@@ -307,7 +236,7 @@ public static class ThemeHelper
     }
 
     /// <summary>
-    /// Applies Rich Pastel styling to read-only data grids with Rich Warm Sand headers and crisp contrast.
+    /// Salt okunur DataGridView tablolarına tema renkleri, satır aralığı ve başlık stilini uygular.
     /// </summary>
     public static void StyleDataGridView(DataGridView grid)
     {
@@ -348,4 +277,65 @@ public static class ThemeHelper
         grid.MultiSelect = false;
         grid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
     }
+
+    /// <summary>
+    /// Tekrarlanan sütun tanımlama kodlarını azaltmak için standart DataGridView metin sütunu üretir.
+    /// </summary>
+    public static DataGridViewTextBoxColumn CreateGridColumn(
+        string name,
+        string headerText,
+        string dataPropertyName,
+        int minimumWidth,
+        float fillWeight,
+        string? format = null,
+        CultureInfo? formatProvider = null,
+        DataGridViewContentAlignment alignment = DataGridViewContentAlignment.NotSet)
+    {
+        var column = new DataGridViewTextBoxColumn
+        {
+            Name = name,
+            HeaderText = headerText,
+            DataPropertyName = dataPropertyName,
+            MinimumWidth = minimumWidth,
+            FillWeight = fillWeight
+        };
+
+        if (!string.IsNullOrEmpty(format))
+        {
+            column.DefaultCellStyle.Format = format;
+        }
+
+        if (formatProvider is not null)
+        {
+            column.DefaultCellStyle.FormatProvider = formatProvider;
+        }
+
+        if (alignment != DataGridViewContentAlignment.NotSet)
+        {
+            column.DefaultCellStyle.Alignment = alignment;
+        }
+
+        return column;
+    }
+
+    /// <summary>
+    /// Kritik stok satırını uyarı rengiyle vurgular ve belirtilen stok hücresini kalın kırmızı gösterir.
+    /// </summary>
+    public static void HighlightLowStockRow(
+        DataGridView grid,
+        DataGridViewCellFormattingEventArgs e,
+        string stockColumnName)
+    {
+        e.CellStyle ??= new DataGridViewCellStyle();
+        e.CellStyle.BackColor = LowStockRowBack;
+        e.CellStyle.SelectionBackColor = LowStockSelectionBack;
+
+        if (grid.Columns[e.ColumnIndex].Name == stockColumnName)
+        {
+            e.CellStyle.ForeColor = LowStockAlertText;
+            e.CellStyle.Font = BodyBoldFont;
+        }
+    }
+
+    #endregion
 }

@@ -7,13 +7,14 @@ namespace CafeStockManager;
 internal static class Program
 {
     /// <summary>
-    /// The main entry point for the application.
+    /// Uygulamanın ana giriş noktasıdır; veritabanını hazırlar ve oturum döngüsünü yönetir.
     /// </summary>
     [STAThread]
     private static void Main()
     {
         ApplicationConfiguration.Initialize();
 
+        // Uygulama açılışında veritabanı ve tabloların hazır olduğundan emin olunur.
         try
         {
             DatabaseHelper.InitializeDatabase();
@@ -28,6 +29,7 @@ internal static class Program
             return;
         }
 
+        // Kullanıcı çıkış (Logout) yaptığında uygulamanın kapanmadan yeniden giriş ekranına dönebilmesi için döngü kullanılır.
         while (true)
         {
             CurrentSession.EndSession();

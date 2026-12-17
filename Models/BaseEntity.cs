@@ -1,8 +1,8 @@
 namespace CafeStockManager.Models;
 
 /// <summary>
-/// Abstract base class for all persistent domain entities in CafeStockManager.
-/// Provides shared identity and audit timestamp properties.
+/// Tüm kalıcı alan varlıkları (domain entities) için soyut (abstract) taban sınıftır.
+/// Ortak birincil anahtar kimliği (Id) ve oluşturulma zamanı (CreatedAt) özelliklerini kalıtımla sağlar.
 /// </summary>
 public abstract class BaseEntity
 {
@@ -10,7 +10,8 @@ public abstract class BaseEntity
     private DateTime _createdAt;
 
     /// <summary>
-    /// Gets or sets the unique database primary key identifier.
+    /// Veritabanındaki benzersiz birincil anahtar (Primary Key) değerini kapsüller.
+    /// Negatif değer atanmasını önlemek için alan doğrulaması uygular.
     /// </summary>
     public int Id
     {
@@ -26,7 +27,7 @@ public abstract class BaseEntity
     }
 
     /// <summary>
-    /// Gets or sets the UTC/local creation timestamp of the entity.
+    /// Varlığın veritabanına ilk eklendiği tarih ve saat bilgisini tutar.
     /// </summary>
     public DateTime CreatedAt
     {
@@ -35,7 +36,7 @@ public abstract class BaseEntity
     }
 
     /// <summary>
-    /// Initializes a new instance of <see cref="BaseEntity"/> with default creation timestamp.
+    /// Yeni oluşturulacak varlıklar için varsayılan oluşturulma zamanını atayan yapıcı metot.
     /// </summary>
     protected BaseEntity()
     {
@@ -43,7 +44,7 @@ public abstract class BaseEntity
     }
 
     /// <summary>
-    /// Initializes a new instance of <see cref="BaseEntity"/> with a specified identifier and creation timestamp.
+    /// Veritabanından okunan mevcut kayıtlar için kimlik ve zaman bilgisini yükleyen yapıcı metot.
     /// </summary>
     protected BaseEntity(int id, DateTime createdAt)
     {

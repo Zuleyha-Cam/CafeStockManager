@@ -1,13 +1,14 @@
 namespace CafeStockManager.Models;
 
 /// <summary>
-/// Represents a product category (e.g., coffee beans, dairy, syrups, pastries, consumables).
+/// Kafe ürünlerini gruplayan kategori varlığını temsil eder (<see cref="BaseEntity"/> sınıfından türer).
 /// </summary>
 public class Category : BaseEntity
 {
     private string _name = string.Empty;
     private string _description = string.Empty;
 
+    // Kategori adı ve açıklama değerleri atanırken baştaki/sondaki boşluklar temizlenir.
     public string Name
     {
         get => _name;
@@ -37,5 +38,6 @@ public class Category : BaseEntity
         Description = description;
     }
 
+    // ComboBox ve liste kontrollerinde kategorinin doğrudan adıyla görüntülenmesini sağlar.
     public override string ToString() => Name;
 }

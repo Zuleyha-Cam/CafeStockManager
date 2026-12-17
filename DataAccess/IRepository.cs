@@ -3,9 +3,9 @@ using CafeStockManager.Models;
 namespace CafeStockManager.DataAccess;
 
 /// <summary>
-/// Defines a standard CRUD contract for entity repositories.
+/// Tüm varlık depoları (repository) için standart CRUD (Ekleme, Okuma, Güncelleme, Silme) sözleşmesini tanımlar.
 /// </summary>
-/// <typeparam name="T">Entity type derived from <see cref="BaseEntity"/>.</typeparam>
+/// <typeparam name="T"><see cref="BaseEntity"/> sınıfından türetilmiş alan varlığı türü.</typeparam>
 public interface IRepository<T> where T : BaseEntity
 {
     List<T> GetAll();

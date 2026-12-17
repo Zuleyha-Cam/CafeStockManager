@@ -6,12 +6,11 @@ using System.Text;
 using CafeStockManager.DataAccess;
 using CafeStockManager.Models;
 using CafeStockManager.Utils;
-using MySqlConnector;
 
 namespace CafeStockManager.Services;
 
 /// <summary>
-/// Supported report types for preview, CSV export, and PDF export.
+/// Önizleme, CSV dışa aktarma ve PDF dışa aktarma için desteklenen rapor türlerini tanımlar.
 /// </summary>
 public enum ReportType
 {
@@ -21,7 +20,7 @@ public enum ReportType
 }
 
 /// <summary>
-/// Structured tabular report payload shared by UI preview, CSV exporter, and PDF exporter.
+/// Arayüz önizlemesi, CSV aktarıcı ve PDF aktarıcı tarafından ortak kullanılan yapılandırılmış tablo raporu modelidir.
 /// </summary>
 public sealed class ReportData
 {
@@ -34,6 +33,7 @@ public sealed class ReportData
 
     public int RowCount => Rows.Count;
 
+    // WinForms DataGridView önizlemesine bağlanabilmesi için rapor satırlarını DataTable yapısına dönüştürür.
     public DataTable ToDataTable()
     {
         var table = new DataTable();
@@ -57,11 +57,18 @@ public sealed class ReportData
 }
 
 /// <summary>
-/// Generates live inventory reports from cafestock_db and exports them to UTF-8 BOM CSV and PDF 1.4.
+/// Veritabanından canlı envanter raporları üreten ve bunları Türkçe Excel uyumlu CSV ile çok sayfalı PDF 1.4 biçimine aktaran servis sınıfıdır.
 /// </summary>
 public sealed class ReportExportService
 {
     private static readonly CultureInfo TrCulture = CultureInfo.GetCultureInfo("tr-TR");
+
+    private const int PdfPageWidthPx = 1684; // ~144 DPI yatay A4 genişliği
+    private const int PdfPageHeightPx = 1190;
+    private const int PdfMarginX = 64;
+    private const int PdfMarginBottom = 64;
+    private const int PdfRowHeight = 36;
+    private const int PdfHeaderBarHeight = 40;
 
     private readonly ProductRepository _productRepository;
     private readonly StockTransactionService _transactionService;
@@ -84,8 +91,10 @@ public sealed class ReportExportService
         _dashboardService = dashboardService ?? throw new ArgumentNullException(nameof(dashboardService));
     }
 
+    #region Rapor Oluşturma
+
     /// <summary>
-    /// Builds the requested report from live MySQL data.
+    /// Seçilen rapor türüne göre güncel MySQL verilerinden rapor verisini oluşturur.
     /// </summary>
     public ReportData GenerateReport(ReportType reportType, DateTime? startDate = null, DateTime? endDate = null)
     {
@@ -99,22 +108,13 @@ public sealed class ReportExportService
                 _ => throw new ArgumentOutOfRangeException(nameof(reportType), "Geçersiz rapor türü.")
             };
         }
-        catch (InvalidOperationException)
+        catch (Exception ex) when (ex is not InvalidOperationException)
         {
-            throw;
-        }
-        catch (MySqlException ex)
-        {
-            throw new InvalidOperationException(
-                MySqlErrorHelper.GetFriendlyErrorMessage(ex, "Rapor oluşturulurken veritabanı hatası oluştu."),
-                ex);
-        }
-        catch (Exception ex)
-        {
-            throw new InvalidOperationException("Rapor oluşturulurken hata oluştu.", ex);
+            throw DatabaseHelper.WrapException(ex, "Rapor oluşturulurken veritabanı hatası oluştu.");
         }
     }
 
+    // Tüm ürünlerin mevcut stok durumunu, toplam maliyetini ve kritik eşik kontrolünü derler.
     private ReportData BuildCurrentStockReport()
     {
         List<Product> products = _productRepository.GetAll();
@@ -146,14 +146,13 @@ public sealed class ReportExportService
         };
     }
 
+    // Seçili tarih aralığındaki giriş, çıkış ve fire hareketlerini özet metriklerle birlikte listeler.
     private ReportData BuildMovementsReport(DateTime startDate, DateTime endDate)
     {
         DateTime effectiveStart = startDate.Date;
         DateTime effectiveEnd = endDate.Date < effectiveStart ? effectiveStart : endDate.Date;
 
-        List<StockTransaction> transactions = _transactionService.GetFilteredTransactions(
-            effectiveStart,
-            effectiveEnd);
+        List<StockTransaction> transactions = _transactionService.GetFilteredTransactions(effectiveStart, effectiveEnd);
 
         decimal totalInQty = transactions.Where(t => t.TransactionType == "IN").Sum(t => t.Quantity);
         decimal totalOutQty = transactions.Where(t => t.TransactionType == "OUT").Sum(t => t.Quantity);
@@ -184,6 +183,7 @@ public sealed class ReportExportService
         };
     }
 
+    // Kategorilerin toplam envanter değeri içindeki payını yüzdesel olarak hesaplar.
     private ReportData BuildCategoryValueReport()
     {
         DashboardSummary summary = _dashboardService.GetDashboardSummary();
@@ -213,16 +213,18 @@ public sealed class ReportExportService
         };
     }
 
+    #endregion
+
+    #region CSV Dışa Aktarma
+
     /// <summary>
-    /// Exports report data to a UTF-8 BOM semicolon-delimited CSV file compatible with Turkish Microsoft Excel.
+    /// Rapor verilerini Türkçe Microsoft Excel ile tam uyumlu olacak şekilde UTF-8 BOM ve noktalı virgül (;) ayırıcılı CSV dosyasına aktarır.
     /// </summary>
     public void ExportToCsv(ReportData report, string filePath)
     {
         ArgumentNullException.ThrowIfNull(report);
         if (string.IsNullOrWhiteSpace(filePath))
-        {
             throw new ArgumentException("Geçerli bir dosya yolu belirtilmelidir.", nameof(filePath));
-        }
 
         try
         {
@@ -244,31 +246,32 @@ public sealed class ReportExportService
         }
     }
 
+    // CSV hücrelerinde ayırıcı (;), çift tırnak veya satır sonu karakteri varsa RFC 4180 kurallarına göre tırnak içine alır.
     private static string EscapeCsvField(string? value)
     {
         string text = value ?? string.Empty;
-        if (text.Contains(';') || text.Contains('"') || text.Contains('\r') || text.Contains('\n'))
-        {
-            return $"\"{text.Replace("\"", "\"\"")}\"";
-        }
-        return text;
+        return text.Contains(';') || text.Contains('"') || text.Contains('\r') || text.Contains('\n')
+            ? $"\"{text.Replace("\"", "\"\"")}\""
+            : text;
     }
 
+    #endregion
+
+    #region PDF Dışa Aktarma
+
     /// <summary>
-    /// Exports report data to a valid, multi-page A4 landscape PDF 1.4 document with full Turkish Unicode rendering.
+    /// Rapor verilerini Türkçe karakter desteğiyle çok sayfalı, yatay A4 formatında standartlara uygun PDF 1.4 belgesine aktarır.
     /// </summary>
     public void ExportToPdf(ReportData report, string filePath)
     {
         ArgumentNullException.ThrowIfNull(report);
         if (string.IsNullOrWhiteSpace(filePath))
-        {
             throw new ArgumentException("Geçerli bir dosya yolu belirtilmelidir.", nameof(filePath));
-        }
 
         try
         {
             List<byte[]> pageJpegs = RenderReportPagesAsJpegs(report);
-            WritePdfDocument(filePath, pageJpegs, pageWidthPt: 842, pageHeightPt: 595, pixelWidth: 1684, pixelHeight: 1190);
+            WritePdfDocument(filePath, pageJpegs, pageWidthPt: 842, pageHeightPt: 595, pixelWidth: PdfPageWidthPx, pixelHeight: PdfPageHeightPx);
         }
         catch (Exception ex)
         {
@@ -276,188 +279,33 @@ public sealed class ReportExportService
         }
     }
 
+    // Türkçe Unicode karakterlerin harici kütüphane gerektirmeden eksiksiz basılması için rapor sayfalarını yüksek çözünürlüklü JPEG sayfalar olarak çizer.
     private static List<byte[]> RenderReportPagesAsJpegs(ReportData report)
     {
-        const int pageW = 1684; // A4 landscape at ~144 DPI
-        const int pageH = 1190;
-        const int marginX = 64;
-        const int marginBottom = 64;
-        const int rowHeight = 36;
-        const int headerBarHeight = 40;
-
         var pages = new List<byte[]>();
-        int colCount = Math.Max(1, report.Columns.Count);
-        int tableWidth = pageW - (marginX * 2);
-        int colWidth = tableWidth / colCount;
-
+        int tableWidth = PdfPageWidthPx - (PdfMarginX * 2);
+        int totalPages = ComputeTotalPages(report.Rows.Count);
         int rowIndex = 0;
-        int totalRows = report.Rows.Count;
 
-        // First compute total pages
-        int firstPageStartY = 235 + headerBarHeight;
-        int firstPageRows = Math.Max(1, (pageH - marginBottom - 40 - firstPageStartY) / rowHeight);
-        int nextPageStartY = 120 + headerBarHeight;
-        int nextPageRows = Math.Max(1, (pageH - marginBottom - 40 - nextPageStartY) / rowHeight);
-
-        int remaining = Math.Max(0, totalRows - firstPageRows);
-        int totalPages = totalRows == 0 ? 1 : 1 + (int)Math.Ceiling(remaining / (double)nextPageRows);
-
-        ImageCodecInfo jpegCodec = ImageCodecInfo.GetImageEncoders()
-            .First(c => c.FormatID == ImageFormat.Jpeg.Guid);
+        ImageCodecInfo jpegCodec = ImageCodecInfo.GetImageEncoders().First(c => c.FormatID == ImageFormat.Jpeg.Guid);
         using var encoderParams = new EncoderParameters(1);
         encoderParams.Param[0] = new EncoderParameter(System.Drawing.Imaging.Encoder.Quality, 90L);
 
         for (int pageNum = 1; pageNum <= totalPages; pageNum++)
         {
-            using var bitmap = new Bitmap(pageW, pageH);
+            using var bitmap = new Bitmap(PdfPageWidthPx, PdfPageHeightPx);
             using var g = Graphics.FromImage(bitmap);
             g.SmoothingMode = SmoothingMode.AntiAlias;
             g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
             g.Clear(Color.White);
 
-            int cursorY = 48;
+            int cursorY = pageNum == 1
+                ? DrawFirstPageHeader(g, report, tableWidth)
+                : DrawContinuationHeader(g, report, tableWidth);
 
-            if (pageNum == 1)
-            {
-                // Top cashmere header band
-                using var headerBrush = new SolidBrush(ThemeHelper.EspressoDark);
-                using var headerBorderPen = new Pen(ThemeHelper.SidebarActiveAccent, 2);
-                g.FillRectangle(headerBrush, marginX, cursorY, tableWidth, 92);
-                g.DrawLine(headerBorderPen, marginX, cursorY + 92, marginX + tableWidth, cursorY + 92);
-
-                using var titleFont = new Font("Segoe UI", 22F, FontStyle.Bold);
-                using var subFont = new Font("Segoe UI", 12F, FontStyle.Regular);
-                using var metaFont = new Font("Segoe UI", 10.5F, FontStyle.Regular);
-
-                TextRenderer.DrawText(
-                    g,
-                    $"CafeStockManager — {report.Title}",
-                    titleFont,
-                    new Rectangle(marginX + 20, cursorY + 12, tableWidth - 40, 38),
-                    ThemeHelper.TextPrimary,
-                    TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
-
-                TextRenderer.DrawText(
-                    g,
-                    report.Subtitle,
-                    subFont,
-                    new Rectangle(marginX + 20, cursorY + 52, tableWidth - 300, 28),
-                    ThemeHelper.TextSecondary,
-                    TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
-
-                TextRenderer.DrawText(
-                    g,
-                    $"Oluşturulma: {report.GeneratedAt:dd.MM.yyyy HH:mm}",
-                    metaFont,
-                    new Rectangle(pageW - marginX - 280, cursorY + 52, 260, 28),
-                    ThemeHelper.TextSecondary,
-                    TextFormatFlags.Right | TextFormatFlags.VerticalCenter);
-
-                cursorY += 108;
-
-                // Summary bar
-                using var summaryBrush = new SolidBrush(ThemeHelper.CreamBackground);
-                using var summaryPen = new Pen(ThemeHelper.SubtleBorder, 1);
-                var summaryRect = new Rectangle(marginX, cursorY, tableWidth, 44);
-                g.FillRectangle(summaryBrush, summaryRect);
-                g.DrawRectangle(summaryPen, summaryRect);
-
-                using var summaryFont = new Font("Segoe UI", 11F, FontStyle.Bold);
-                TextRenderer.DrawText(
-                    g,
-                    report.SummaryText,
-                    summaryFont,
-                    new Rectangle(marginX + 14, cursorY, tableWidth - 28, 44),
-                    ThemeHelper.TextPrimary,
-                    TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
-
-                cursorY += 62;
-            }
-            else
-            {
-                using var contFont = new Font("Segoe UI", 13F, FontStyle.Bold);
-                TextRenderer.DrawText(
-                    g,
-                    $"{report.Title} (Devam)",
-                    contFont,
-                    new Rectangle(marginX, cursorY, tableWidth, 36),
-                    ThemeHelper.TextPrimary,
-                    TextFormatFlags.Left | TextFormatFlags.VerticalCenter);
-                cursorY += 52;
-            }
-
-            // Table column header bar
-            using var colHeaderBrush = new SolidBrush(ThemeHelper.RoastAccent);
-            g.FillRectangle(colHeaderBrush, marginX, cursorY, tableWidth, headerBarHeight);
-
-            using var colHeaderFont = new Font("Segoe UI", 10.5F, FontStyle.Bold);
-            for (int c = 0; c < colCount; c++)
-            {
-                var cellRect = new Rectangle(marginX + (c * colWidth) + 8, cursorY, colWidth - 16, headerBarHeight);
-                TextRenderer.DrawText(
-                    g,
-                    report.Columns[c],
-                    colHeaderFont,
-                    cellRect,
-                    Color.White,
-                    TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
-            }
-
-            cursorY += headerBarHeight;
-
-            // Table rows
-            using var rowFont = new Font("Segoe UI", 10F, FontStyle.Regular);
-            using var zebraBrush = new SolidBrush(ThemeHelper.AlternatingRowTint);
-            using var gridPen = new Pen(ThemeHelper.SubtleBorder, 1);
-
-            if (totalRows == 0)
-            {
-                TextRenderer.DrawText(
-                    g,
-                    "Seçilen kriterlere uygun kayıt bulunamadı.",
-                    rowFont,
-                    new Rectangle(marginX, cursorY + 20, tableWidth, 40),
-                    ThemeHelper.TextSecondary,
-                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
-            }
-            else
-            {
-                while (rowIndex < totalRows && cursorY + rowHeight <= pageH - marginBottom - 30)
-                {
-                    if (rowIndex % 2 == 1)
-                    {
-                        g.FillRectangle(zebraBrush, marginX, cursorY, tableWidth, rowHeight);
-                    }
-
-                    string[] row = report.Rows[rowIndex];
-                    for (int c = 0; c < colCount; c++)
-                    {
-                        string val = c < row.Length ? row[c] : string.Empty;
-                        var cellRect = new Rectangle(marginX + (c * colWidth) + 8, cursorY, colWidth - 16, rowHeight);
-                        TextRenderer.DrawText(
-                            g,
-                            val,
-                            rowFont,
-                            cellRect,
-                            ThemeHelper.TextPrimary,
-                            TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
-                    }
-
-                    g.DrawLine(gridPen, marginX, cursorY + rowHeight, marginX + tableWidth, cursorY + rowHeight);
-                    cursorY += rowHeight;
-                    rowIndex++;
-                }
-            }
-
-            // Footer
-            using var footerFont = new Font("Segoe UI", 9.5F, FontStyle.Regular);
-            TextRenderer.DrawText(
-                g,
-                $"CafeStockManager Rapor Çıktısı  •  Sayfa {pageNum} / {totalPages}",
-                footerFont,
-                new Rectangle(marginX, pageH - marginBottom, tableWidth, 30),
-                ThemeHelper.TextSecondary,
-                TextFormatFlags.Right | TextFormatFlags.VerticalCenter);
+            cursorY = DrawTableHeader(g, report.Columns, cursorY, tableWidth);
+            rowIndex = DrawTableRows(g, report, cursorY, tableWidth, rowIndex);
+            DrawPageFooter(g, pageNum, totalPages, tableWidth);
 
             using var ms = new MemoryStream();
             bitmap.Save(ms, jpegCodec, encoderParams);
@@ -467,8 +315,186 @@ public sealed class ReportExportService
         return pages;
     }
 
+    // Sayfa altbilgisinde "Sayfa X / Y" bilgisini doğru basabilmek için toplam sayfa sayısını önceden hesaplar.
+    private static int ComputeTotalPages(int totalRows)
+    {
+        if (totalRows == 0)
+        {
+            return 1;
+        }
+
+        int firstPageStartY = 235 + PdfHeaderBarHeight;
+        int firstPageRows = Math.Max(1, (PdfPageHeightPx - PdfMarginBottom - 40 - firstPageStartY) / PdfRowHeight);
+        int nextPageStartY = 120 + PdfHeaderBarHeight;
+        int nextPageRows = Math.Max(1, (PdfPageHeightPx - PdfMarginBottom - 40 - nextPageStartY) / PdfRowHeight);
+
+        int remaining = Math.Max(0, totalRows - firstPageRows);
+        return 1 + (int)Math.Ceiling(remaining / (double)nextPageRows);
+    }
+
+    // İlk sayfadaki başlık bandını, oluşturulma tarihini ve özet bilgi çubuğunu çizer.
+    private static int DrawFirstPageHeader(Graphics g, ReportData report, int tableWidth)
+    {
+        int cursorY = 48;
+
+        using var headerBrush = new SolidBrush(ThemeHelper.EspressoDark);
+        using var headerBorderPen = new Pen(ThemeHelper.SidebarActiveAccent, 2);
+        g.FillRectangle(headerBrush, PdfMarginX, cursorY, tableWidth, 92);
+        g.DrawLine(headerBorderPen, PdfMarginX, cursorY + 92, PdfMarginX + tableWidth, cursorY + 92);
+
+        using var titleFont = new Font("Segoe UI", 22F, FontStyle.Bold);
+        using var subFont = new Font("Segoe UI", 12F, FontStyle.Regular);
+        using var metaFont = new Font("Segoe UI", 10.5F, FontStyle.Regular);
+
+        TextRenderer.DrawText(
+            g,
+            $"CafeStockManager — {report.Title}",
+            titleFont,
+            new Rectangle(PdfMarginX + 20, cursorY + 12, tableWidth - 40, 38),
+            ThemeHelper.TextPrimary,
+            TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
+
+        TextRenderer.DrawText(
+            g,
+            report.Subtitle,
+            subFont,
+            new Rectangle(PdfMarginX + 20, cursorY + 52, tableWidth - 300, 28),
+            ThemeHelper.TextSecondary,
+            TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
+
+        TextRenderer.DrawText(
+            g,
+            $"Oluşturulma: {report.GeneratedAt:dd.MM.yyyy HH:mm}",
+            metaFont,
+            new Rectangle(PdfPageWidthPx - PdfMarginX - 280, cursorY + 52, 260, 28),
+            ThemeHelper.TextSecondary,
+            TextFormatFlags.Right | TextFormatFlags.VerticalCenter);
+
+        cursorY += 108;
+
+        using var summaryBrush = new SolidBrush(ThemeHelper.CreamBackground);
+        using var summaryPen = new Pen(ThemeHelper.SubtleBorder, 1);
+        var summaryRect = new Rectangle(PdfMarginX, cursorY, tableWidth, 44);
+        g.FillRectangle(summaryBrush, summaryRect);
+        g.DrawRectangle(summaryPen, summaryRect);
+
+        using var summaryFont = new Font("Segoe UI", 11F, FontStyle.Bold);
+        TextRenderer.DrawText(
+            g,
+            report.SummaryText,
+            summaryFont,
+            new Rectangle(PdfMarginX + 14, cursorY, tableWidth - 28, 44),
+            ThemeHelper.TextPrimary,
+            TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
+
+        return cursorY + 62;
+    }
+
+    // İkinci ve sonraki sayfalar için kısa devam başlığını çizer.
+    private static int DrawContinuationHeader(Graphics g, ReportData report, int tableWidth)
+    {
+        const int cursorY = 48;
+        using var contFont = new Font("Segoe UI", 13F, FontStyle.Bold);
+        TextRenderer.DrawText(
+            g,
+            $"{report.Title} (Devam)",
+            contFont,
+            new Rectangle(PdfMarginX, cursorY, tableWidth, 36),
+            ThemeHelper.TextPrimary,
+            TextFormatFlags.Left | TextFormatFlags.VerticalCenter);
+        return cursorY + 52;
+    }
+
+    // Tablo sütun başlık çubuğunu çizer ve satırların başlayacağı Y koordinatını döndürür.
+    private static int DrawTableHeader(Graphics g, IReadOnlyList<string> columns, int cursorY, int tableWidth)
+    {
+        int colCount = Math.Max(1, columns.Count);
+        int colWidth = tableWidth / colCount;
+
+        using var colHeaderBrush = new SolidBrush(ThemeHelper.RoastAccent);
+        g.FillRectangle(colHeaderBrush, PdfMarginX, cursorY, tableWidth, PdfHeaderBarHeight);
+
+        using var colHeaderFont = new Font("Segoe UI", 10.5F, FontStyle.Bold);
+        for (int c = 0; c < colCount; c++)
+        {
+            var cellRect = new Rectangle(PdfMarginX + (c * colWidth) + 8, cursorY, colWidth - 16, PdfHeaderBarHeight);
+            TextRenderer.DrawText(
+                g,
+                columns[c],
+                colHeaderFont,
+                cellRect,
+                Color.White,
+                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
+        }
+
+        return cursorY + PdfHeaderBarHeight;
+    }
+
+    // Mevcut sayfaya sığan tablo satırlarını zebra tonlamasıyla çizer ve kaldığı satır indeksini döndürür.
+    private static int DrawTableRows(Graphics g, ReportData report, int cursorY, int tableWidth, int rowIndex)
+    {
+        int colCount = Math.Max(1, report.Columns.Count);
+        int colWidth = tableWidth / colCount;
+
+        using var rowFont = new Font("Segoe UI", 10F, FontStyle.Regular);
+        using var zebraBrush = new SolidBrush(ThemeHelper.AlternatingRowTint);
+        using var gridPen = new Pen(ThemeHelper.SubtleBorder, 1);
+
+        if (report.Rows.Count == 0)
+        {
+            TextRenderer.DrawText(
+                g,
+                "Seçilen kriterlere uygun kayıt bulunamadı.",
+                rowFont,
+                new Rectangle(PdfMarginX, cursorY + 20, tableWidth, 40),
+                ThemeHelper.TextSecondary,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+            return rowIndex;
+        }
+
+        while (rowIndex < report.Rows.Count && cursorY + PdfRowHeight <= PdfPageHeightPx - PdfMarginBottom - 30)
+        {
+            if (rowIndex % 2 == 1)
+            {
+                g.FillRectangle(zebraBrush, PdfMarginX, cursorY, tableWidth, PdfRowHeight);
+            }
+
+            string[] row = report.Rows[rowIndex];
+            for (int c = 0; c < colCount; c++)
+            {
+                string val = c < row.Length ? row[c] : string.Empty;
+                var cellRect = new Rectangle(PdfMarginX + (c * colWidth) + 8, cursorY, colWidth - 16, PdfRowHeight);
+                TextRenderer.DrawText(
+                    g,
+                    val,
+                    rowFont,
+                    cellRect,
+                    ThemeHelper.TextPrimary,
+                    TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
+            }
+
+            g.DrawLine(gridPen, PdfMarginX, cursorY + PdfRowHeight, PdfMarginX + tableWidth, cursorY + PdfRowHeight);
+            cursorY += PdfRowHeight;
+            rowIndex++;
+        }
+
+        return rowIndex;
+    }
+
+    private static void DrawPageFooter(Graphics g, int pageNum, int totalPages, int tableWidth)
+    {
+        using var footerFont = new Font("Segoe UI", 9.5F, FontStyle.Regular);
+        TextRenderer.DrawText(
+            g,
+            $"CafeStockManager Rapor Çıktısı  •  Sayfa {pageNum} / {totalPages}",
+            footerFont,
+            new Rectangle(PdfMarginX, PdfPageHeightPx - PdfMarginBottom, tableWidth, 30),
+            ThemeHelper.TextSecondary,
+            TextFormatFlags.Right | TextFormatFlags.VerticalCenter);
+    }
+
     /// <summary>
-    /// Writes a standards-compliant PDF 1.4 file embedding rendered JPEG pages as XObject images.
+    /// Çizilen JPEG sayfalarını XObject görüntü nesneleri olarak gömerek standartlara uygun ham PDF 1.4 ikili dosyasını oluşturur.
     /// </summary>
     private static void WritePdfDocument(
         string filePath,
@@ -479,7 +505,7 @@ public sealed class ReportExportService
         int pixelHeight)
     {
         using var fs = new FileStream(filePath, FileMode.Create, FileAccess.Write, FileShare.None);
-        var offsets = new List<long> { 0 }; // Object 0 is free
+        var offsets = new List<long> { 0 }; // 0 numaralı nesne serbest (free) başlangıç kaydıdır.
 
         void WriteAscii(string text)
         {
@@ -500,30 +526,26 @@ public sealed class ReportExportService
         WriteAscii("%PDF-1.4\n");
         fs.Write(new byte[] { 0x25, 0xE2, 0xE3, 0xCF, 0xD3, 0x0A });
 
-        int catalogId = 1;
-        int pagesId = 2;
-        int firstPageRelatedObjId = 3;
+        const int catalogId = 1;
+        const int pagesId = 2;
+        const int firstPageRelatedObjId = 3;
 
-        // Reserve object 1 (Catalog) and object 2 (Pages) by writing them in order
-        // For each page i: 3 objects => Page, ContentStream, ImageXObject
-        var pageObjectIds = new List<int>();
-        for (int i = 0; i < pageJpegs.Count; i++)
-        {
-            pageObjectIds.Add(firstPageRelatedObjId + (i * 3));
-        }
+        var pageObjectIds = Enumerable.Range(0, pageJpegs.Count)
+            .Select(i => firstPageRelatedObjId + (i * 3))
+            .ToList();
 
-        // Obj 1: Catalog
+        // Nesne 1: Katalog
         BeginObj();
         WriteAscii($"<< /Type /Catalog /Pages {pagesId} 0 R >>\n");
         EndObj();
 
-        // Obj 2: Pages
+        // Nesne 2: Sayfa ağacı
         BeginObj();
         string kidsList = string.Join(" ", pageObjectIds.Select(id => $"{id} 0 R"));
         WriteAscii($"<< /Type /Pages /Kids [ {kidsList} ] /Count {pageObjectIds.Count} >>\n");
         EndObj();
 
-        // Per-page objects
+        // Her sayfa için 3 PDF nesnesi yazılır: Page, ContentStream, ImageXObject
         for (int i = 0; i < pageJpegs.Count; i++)
         {
             int pageObjId = firstPageRelatedObjId + (i * 3);
@@ -534,20 +556,17 @@ public sealed class ReportExportService
             string contentStream = $"q\n{pageWidthPt} 0 0 {pageHeightPt} 0 0 cm\n/Im1 Do\nQ\n";
             byte[] contentBytes = Encoding.ASCII.GetBytes(contentStream);
 
-            // Page Object
             BeginObj();
             WriteAscii($"<< /Type /Page /Parent {pagesId} 0 R /MediaBox [0 0 {pageWidthPt} {pageHeightPt}] ");
             WriteAscii($"/Resources << /XObject << /Im1 {imageObjId} 0 R >> >> /Contents {contentObjId} 0 R >>\n");
             EndObj();
 
-            // Content Stream Object
             BeginObj();
             WriteAscii($"<< /Length {contentBytes.Length} >>\nstream\n");
             fs.Write(contentBytes, 0, contentBytes.Length);
             WriteAscii("\nendstream\n");
             EndObj();
 
-            // Image XObject
             BeginObj();
             WriteAscii($"<< /Type /XObject /Subtype /Image /Width {pixelWidth} /Height {pixelHeight} ");
             WriteAscii($"/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length {jpegBytes.Length} >>\nstream\n");
@@ -556,7 +575,7 @@ public sealed class ReportExportService
             EndObj();
         }
 
-        // Cross-reference table
+        // Çapraz başvuru (xref) tablosu ve PDF sonlandırıcısı
         long xrefStart = fs.Position;
         WriteAscii($"xref\n0 {offsets.Count}\n");
         WriteAscii("0000000000 65535 f \n");
@@ -568,4 +587,6 @@ public sealed class ReportExportService
         WriteAscii($"trailer\n<< /Size {offsets.Count} /Root {catalogId} 0 R >>\n");
         WriteAscii($"startxref\n{xrefStart}\n%%EOF\n");
     }
+
+    #endregion
 }

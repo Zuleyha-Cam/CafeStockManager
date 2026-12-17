@@ -7,8 +7,8 @@ using CafeStockManager.Utils;
 namespace CafeStockManager.Forms;
 
 /// <summary>
-/// Module 4 (Stok Hareketleri) control allowing Admin and Staff users to record
-/// IN, OUT, and WASTE movements atomically and filter historical transactions.
+/// Modül 4 (Stok Hareketleri) kontrolüdür; hem Admin hem Staff kullanıcılarının atomik olarak
+/// Giriş (IN), Çıkış (OUT) ve Fire (WASTE) hareketi kaydetmesini ve geçmişi filtrelemesini sağlar.
 /// </summary>
 public partial class StockTransactionsControl : UserControl
 {
@@ -37,6 +37,8 @@ public partial class StockTransactionsControl : UserControl
         LoadTransactionHistory();
     }
 
+    #region Tema ve Kontrol Yapılandırması
+
     private void ApplyTheme()
     {
         ThemeHelper.StyleCardPanel(grpEntry);
@@ -47,6 +49,7 @@ public partial class StockTransactionsControl : UserControl
         ThemeHelper.ApplyInputFocusFeedback(this);
     }
 
+    // Başlangıç tarihi, bitiş tarihi ve hareket tipi filtrelerini ilk açılış değerlerine ayarlar.
     private void ConfigureControls()
     {
         _isInitializing = true;
@@ -72,89 +75,25 @@ public partial class StockTransactionsControl : UserControl
         dgvTransactions.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
         dgvTransactions.Columns.Clear();
 
-        dgvTransactions.Columns.Add(new DataGridViewTextBoxColumn
-        {
-            Name = "colId",
-            HeaderText = "ID",
-            DataPropertyName = nameof(StockTransaction.Id),
-            MinimumWidth = 38,
-            FillWeight = 32
-        });
-
-        var colDate = new DataGridViewTextBoxColumn
-        {
-            Name = "colDate",
-            HeaderText = "Tarih",
-            DataPropertyName = nameof(StockTransaction.TransactionDate),
-            MinimumWidth = 105,
-            FillWeight = 95
-        };
-        colDate.DefaultCellStyle.Format = "dd.MM.yyyy HH:mm";
-        dgvTransactions.Columns.Add(colDate);
-
-        dgvTransactions.Columns.Add(new DataGridViewTextBoxColumn
-        {
-            Name = "colProduct",
-            HeaderText = "Ürün",
-            DataPropertyName = nameof(StockTransaction.ProductName),
-            MinimumWidth = 120,
-            FillWeight = 135
-        });
-
-        dgvTransactions.Columns.Add(new DataGridViewTextBoxColumn
-        {
-            Name = "colType",
-            HeaderText = "Tip",
-            DataPropertyName = nameof(StockTransaction.TransactionType),
-            MinimumWidth = 54,
-            FillWeight = 50
-        });
-
-        var colQty = new DataGridViewTextBoxColumn
-        {
-            Name = "colQty",
-            HeaderText = "Miktar",
-            DataPropertyName = nameof(StockTransaction.Quantity),
-            MinimumWidth = 58,
-            FillWeight = 55
-        };
-        colQty.DefaultCellStyle.Format = "N2";
-        colQty.DefaultCellStyle.FormatProvider = TrCulture;
-        colQty.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
-        dgvTransactions.Columns.Add(colQty);
-
-        var colPrice = new DataGridViewTextBoxColumn
-        {
-            Name = "colPrice",
-            HeaderText = "Birim Fiyat",
-            DataPropertyName = nameof(StockTransaction.UnitPrice),
-            MinimumWidth = 74,
-            FillWeight = 70
-        };
-        colPrice.DefaultCellStyle.Format = "C2";
-        colPrice.DefaultCellStyle.FormatProvider = TrCulture;
-        colPrice.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
-        dgvTransactions.Columns.Add(colPrice);
-
-        dgvTransactions.Columns.Add(new DataGridViewTextBoxColumn
-        {
-            Name = "colUser",
-            HeaderText = "Personel",
-            DataPropertyName = nameof(StockTransaction.UserFullName),
-            MinimumWidth = 90,
-            FillWeight = 88
-        });
-
-        dgvTransactions.Columns.Add(new DataGridViewTextBoxColumn
-        {
-            Name = "colNotes",
-            HeaderText = "Açıklama",
-            DataPropertyName = nameof(StockTransaction.Notes),
-            MinimumWidth = 110,
-            FillWeight = 125
-        });
+        dgvTransactions.Columns.AddRange(
+            ThemeHelper.CreateGridColumn("colId", "ID", nameof(StockTransaction.Id), 38, 32),
+            ThemeHelper.CreateGridColumn("colDate", "Tarih", nameof(StockTransaction.TransactionDate), 105, 95, "dd.MM.yyyy HH:mm"),
+            ThemeHelper.CreateGridColumn("colProduct", "Ürün", nameof(StockTransaction.ProductName), 120, 135),
+            ThemeHelper.CreateGridColumn("colType", "Tip", nameof(StockTransaction.TransactionType), 54, 50),
+            ThemeHelper.CreateGridColumn("colQty", "Miktar", nameof(StockTransaction.Quantity), 58, 55, "N2", TrCulture, DataGridViewContentAlignment.MiddleRight),
+            ThemeHelper.CreateGridColumn("colPrice", "Birim Fiyat", nameof(StockTransaction.UnitPrice), 74, 70, "C2", TrCulture, DataGridViewContentAlignment.MiddleRight),
+            ThemeHelper.CreateGridColumn("colUser", "Personel", nameof(StockTransaction.UserFullName), 90, 88),
+            ThemeHelper.CreateGridColumn("colNotes", "Açıklama", nameof(StockTransaction.Notes), 110, 125)
+        );
     }
 
+    #endregion
+
+    #region Veri Yükleme ve Filtreleme
+
+    /// <summary>
+    /// Ürün seçim kutusunu güncel stok miktarlarıyla birlikte yükler ve isteğe bağlı olarak seçili ürünü korur.
+    /// </summary>
     public void LoadProductsDropdown(int? preserveProductId = null)
     {
         try
@@ -180,33 +119,25 @@ public partial class StockTransactionsControl : UserControl
         }
         catch (Exception ex)
         {
-            MessageBox.Show(
-                $"Ürün listesi yüklenirken hata oluştu:\n{ex.Message}",
-                "CafeStockManager - Hata",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Error);
+            MessageBox.Show($"Ürün listesi yüklenirken hata oluştu:\n{ex.Message}", "CafeStockManager - Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 
+    /// <summary>
+    /// Seçilen tarih aralığı, hareket tipi ve arama metnine göre stok hareket geçmişi tablosunu yeniler.
+    /// </summary>
     public void LoadTransactionHistory()
     {
         try
         {
             DateTime startDate = dtpStartDate.Value.Date;
-            DateTime endDate = dtpEndDate.Value.Date;
-            if (endDate < startDate)
-            {
-                endDate = startDate;
-            }
-
-            string? typeFilter = cmbFilterType.SelectedItem?.ToString();
-            string search = txtSearch.Text.Trim();
+            DateTime endDate = dtpEndDate.Value.Date < startDate ? startDate : dtpEndDate.Value.Date;
 
             List<StockTransaction> transactions = _transactionService.GetFilteredTransactions(
                 startDate,
                 endDate,
-                typeFilter,
-                search);
+                cmbFilterType.SelectedItem?.ToString(),
+                txtSearch.Text.Trim());
 
             dgvTransactions.DataSource = null;
             dgvTransactions.DataSource = transactions;
@@ -214,11 +145,7 @@ public partial class StockTransactionsControl : UserControl
         }
         catch (Exception ex)
         {
-            MessageBox.Show(
-                $"Stok hareketleri yüklenirken hata oluştu:\n{ex.Message}",
-                "CafeStockManager - Hata",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Error);
+            MessageBox.Show($"Stok hareketleri yüklenirken hata oluştu:\n{ex.Message}", "CafeStockManager - Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 
@@ -227,6 +154,7 @@ public partial class StockTransactionsControl : UserControl
         UpdateSelectedProductDetails();
     }
 
+    // Seçilen ürünün güncel stok bilgisini, kritik durum rengini ve birim fiyatını arayüze yansıtır.
     private void UpdateSelectedProductDetails()
     {
         if (cmbProduct.SelectedItem is ProductComboItem item)
@@ -243,6 +171,52 @@ public partial class StockTransactionsControl : UserControl
         }
     }
 
+    // Tarih, hareket tipi veya arama filtresi değiştiğinde geçmiş tablosunu otomatik yeniler.
+    private void FilterChanged(object? sender, EventArgs e)
+    {
+        if (!_isInitializing)
+        {
+            LoadTransactionHistory();
+        }
+    }
+
+    // Ürün stok listesini ve hareket tablosunu manuel olarak yeniler.
+    private void btnRefresh_Click(object? sender, EventArgs e)
+    {
+        int? selectedId = (cmbProduct.SelectedItem as ProductComboItem)?.Id;
+        LoadProductsDropdown(selectedId);
+        LoadTransactionHistory();
+    }
+
+    // Hareket tipi (IN/OUT/WASTE) hücresini anlamına uygun renkle vurgular.
+    private void dgvTransactions_CellFormatting(object? sender, DataGridViewCellFormattingEventArgs e)
+    {
+        if (e.RowIndex < 0 || e.RowIndex >= dgvTransactions.Rows.Count)
+        {
+            return;
+        }
+
+        if (dgvTransactions.Rows[e.RowIndex].DataBoundItem is not StockTransaction tx ||
+            dgvTransactions.Columns[e.ColumnIndex].Name != "colType")
+        {
+            return;
+        }
+
+        e.CellStyle ??= new DataGridViewCellStyle();
+        e.CellStyle.Font = ThemeHelper.BodyBoldFont;
+        e.CellStyle.ForeColor = tx.TransactionType switch
+        {
+            "IN" => ThemeHelper.SuccessText,
+            "OUT" => ThemeHelper.WarningAmber,
+            "WASTE" => ThemeHelper.LowStockAlertText,
+            _ => ThemeHelper.TextPrimary
+        };
+    }
+
+    #endregion
+
+    #region Stok Hareketi Kaydetme
+
     private string GetSelectedTransactionType()
     {
         if (rbOut.Checked) return "OUT";
@@ -250,6 +224,7 @@ public partial class StockTransactionsControl : UserControl
         return "IN";
     }
 
+    // Kullanıcı girdilerini ve oturumu doğrulayarak atomik stok hareketini veritabanına kaydeder.
     private void btnSaveMovement_Click(object? sender, EventArgs e)
     {
         if (cmbProduct.SelectedItem is not ProductComboItem selectedItem)
@@ -272,10 +247,7 @@ public partial class StockTransactionsControl : UserControl
             return;
         }
 
-        string txType = GetSelectedTransactionType();
-        decimal unitPrice = nudUnitPrice.Value;
         DateTime txDate = dtpTransactionDate.Value;
-        string notes = txtNotes.Text.Trim();
         int productId = selectedItem.Id;
 
         try
@@ -283,27 +255,20 @@ public partial class StockTransactionsControl : UserControl
             _transactionService.RecordMovement(
                 productId: productId,
                 userId: CurrentSession.CurrentUser.Id,
-                transactionType: txType,
+                transactionType: GetSelectedTransactionType(),
                 quantity: quantity,
-                unitPrice: unitPrice,
+                unitPrice: nudUnitPrice.Value,
                 transactionDate: txDate,
-                notes: notes);
+                notes: txtNotes.Text.Trim());
 
-            // Refresh both the product dropdown (updated stock!) and the transaction history grid
+            // Güncel stok bilgisini yansıtmak için ürün listesi ve hareket geçmişi tablosu eşzamanlı yenilenir.
             LoadProductsDropdown(preserveProductId: productId);
 
-            // Ensure newly recorded date falls within the active filter window so the user sees it immediately
-            if (txDate.Date < dtpStartDate.Value.Date)
-            {
-                dtpStartDate.Value = txDate.Date;
-            }
-            if (txDate.Date > dtpEndDate.Value.Date)
-            {
-                dtpEndDate.Value = txDate.Date;
-            }
+            // Yeni eklenen hareketin tarihinin mevcut filtre penceresi içinde görünmesi sağlanır.
+            if (txDate.Date < dtpStartDate.Value.Date) dtpStartDate.Value = txDate.Date;
+            if (txDate.Date > dtpEndDate.Value.Date) dtpEndDate.Value = txDate.Date;
 
             LoadTransactionHistory();
-
             nudQuantity.Value = 1;
             txtNotes.Clear();
 
@@ -319,46 +284,7 @@ public partial class StockTransactionsControl : UserControl
         }
     }
 
-    private void FilterChanged(object? sender, EventArgs e)
-    {
-        if (!_isInitializing)
-        {
-            LoadTransactionHistory();
-        }
-    }
-
-    private void btnRefresh_Click(object? sender, EventArgs e)
-    {
-        int? selectedId = (cmbProduct.SelectedItem as ProductComboItem)?.Id;
-        LoadProductsDropdown(selectedId);
-        LoadTransactionHistory();
-    }
-
-    private void dgvTransactions_CellFormatting(object? sender, DataGridViewCellFormattingEventArgs e)
-    {
-        if (e.RowIndex < 0 || e.RowIndex >= dgvTransactions.Rows.Count)
-        {
-            return;
-        }
-
-        if (dgvTransactions.Rows[e.RowIndex].DataBoundItem is not StockTransaction tx)
-        {
-            return;
-        }
-
-        if (dgvTransactions.Columns[e.ColumnIndex].Name == "colType")
-        {
-            e.CellStyle ??= new DataGridViewCellStyle();
-            e.CellStyle.Font = ThemeHelper.BodyBoldFont;
-            e.CellStyle.ForeColor = tx.TransactionType switch
-            {
-                "IN" => ThemeHelper.SuccessText,
-                "OUT" => ThemeHelper.WarningAmber,
-                "WASTE" => ThemeHelper.LowStockAlertText,
-                _ => ThemeHelper.TextPrimary
-            };
-        }
-    }
+    #endregion
 
     private sealed class ProductComboItem
     {
@@ -366,9 +292,6 @@ public partial class StockTransactionsControl : UserControl
         public int Id => Product.Id;
         public string DisplayText => $"{Product.Name} ({Product.SKU}) - {Product.CurrentStock:N2} {Product.Unit}";
 
-        public ProductComboItem(Product product)
-        {
-            Product = product;
-        }
+        public ProductComboItem(Product product) => Product = product;
     }
 }

@@ -5,23 +5,25 @@ using MySqlConnector;
 namespace CafeStockManager.DataAccess;
 
 /// <summary>
-/// Central MySQL database helper responsible for connection management,
-/// database/schema initialization, InnoDB foreign-key constraints, and initial cafe seed data.
+/// MySQL bağlantı yönetiminden, veritabanı ve InnoDB tablolarının otomatik oluşturulmasından,
+/// yabancı anahtar kısıtlamalarından ve başlangıç örnek (seed) verilerinin yüklenmesinden sorumlu merkezi yardımcı sınıftır.
 /// </summary>
 public static class DatabaseHelper
 {
+    #region Bağlantı Yönetimi
+
     /// <summary>
-    /// Gets the configured MySQL database name.
+    /// Yapılandırılmış MySQL veritabanı adını döndürür.
     /// </summary>
     public static string DatabaseName => MySqlConfig.DatabaseName;
 
     /// <summary>
-    /// Gets the MySQL connection string targeting the configured CafeStockManager database.
+    /// Yapılandırılmış CafeStockManager veritabanına ait bağlantı dizesini döndürür.
     /// </summary>
     public static string ConnectionString => MySqlConfig.ConnectionString;
 
     /// <summary>
-    /// Creates and opens a MySQL connection targeting the configured database.
+    /// Yapılandırılmış veritabanına yeni bir MySQL bağlantısı oluşturur, açar ve bağlantı hatalarını kullanıcı dostu mesaja çevirir.
     /// </summary>
     public static MySqlConnection CreateOpenConnection()
     {
@@ -31,25 +33,30 @@ public static class DatabaseHelper
             connection.Open();
             return connection;
         }
-        catch (MySqlException ex)
-        {
-            connection.Dispose();
-            throw new InvalidOperationException(
-                MySqlErrorHelper.GetFriendlyErrorMessage(ex, "MySQL veritabanı bağlantısı açılamadı."),
-                ex);
-        }
         catch (Exception ex)
         {
             connection.Dispose();
-            throw new InvalidOperationException(
-                MySqlErrorHelper.GetFriendlyErrorMessage(ex, "Veritabanı bağlantısı açılamadı."),
-                ex);
+            throw WrapException(ex, "Veritabanı bağlantısı açılamadı.");
         }
     }
 
     /// <summary>
-    /// Ensures the MySQL database, relational InnoDB tables, and initial seed records exist.
-    /// Safe to invoke on every application startup.
+    /// Veri erişim ve servis katmanlarındaki istisnaları tek merkezden Türkçe kullanıcı mesajına dönüştürür.
+    /// </summary>
+    internal static InvalidOperationException WrapException(Exception ex, string defaultMessage)
+    {
+        return new InvalidOperationException(
+            MySqlErrorHelper.GetFriendlyErrorMessage(ex, defaultMessage),
+            ex);
+    }
+
+    #endregion
+
+    #region Şema ve Tablo Kurulumu
+
+    /// <summary>
+    /// MySQL veritabanının, ilişkisel InnoDB tablolarının ve başlangıç verilerinin mevcut olmasını sağlar.
+    /// Mevcut verilere zarar vermediği için her uygulama başlangıcında güvenle çağrılabilir.
     /// </summary>
     public static void InitializeDatabase()
     {
@@ -61,24 +68,13 @@ public static class DatabaseHelper
             CreateTables(connection);
             SeedInitialData(connection);
         }
-        catch (InvalidOperationException)
+        catch (Exception ex) when (ex is not InvalidOperationException)
         {
-            throw;
-        }
-        catch (MySqlException ex)
-        {
-            throw new InvalidOperationException(
-                MySqlErrorHelper.GetFriendlyErrorMessage(ex, "Veritabanı başlatma işlemi başarısız oldu."),
-                ex);
-        }
-        catch (Exception ex)
-        {
-            throw new InvalidOperationException(
-                MySqlErrorHelper.GetFriendlyErrorMessage(ex, "Veritabanı başlatma işlemi başarısız oldu."),
-                ex);
+            throw WrapException(ex, "Veritabanı başlatma işlemi başarısız oldu.");
         }
     }
 
+    // Veritabanı henüz yoksa utf8mb4 karakter setiyle sunucu düzeyinde otomatik oluşturulur.
     private static void EnsureDatabaseExists()
     {
         using var serverConnection = new MySqlConnection(MySqlConfig.ServerConnectionString);
@@ -96,14 +92,12 @@ public static class DatabaseHelper
         }
         catch (MySqlException ex)
         {
-            throw new InvalidOperationException(
-                MySqlErrorHelper.GetFriendlyErrorMessage(ex, $"'{MySqlConfig.DatabaseName}' veritabanı oluşturulamadı."),
-                ex);
+            throw WrapException(ex, $"'{MySqlConfig.DatabaseName}' veritabanı oluşturulamadı.");
         }
     }
 
     /// <summary>
-    /// Creates all 5 relational InnoDB tables with primary keys, unique constraints, and RESTRICT foreign keys.
+    /// 5 ilişkisel InnoDB tablosunu birincil anahtarlar, benzersiz alanlar ve ON DELETE RESTRICT yabancı anahtarlarıyla oluşturur.
     /// </summary>
     private static void CreateTables(MySqlConnection connection)
     {
@@ -176,19 +170,22 @@ public static class DatabaseHelper
         }
         catch (MySqlException ex)
         {
-            throw new InvalidOperationException(
-                MySqlErrorHelper.GetFriendlyErrorMessage(ex, "İlişkisel veritabanı tabloları oluşturulamadı."),
-                ex);
+            throw WrapException(ex, "İlişkisel veritabanı tabloları oluşturulamadı.");
         }
     }
 
+    #endregion
+
+    #region Başlangıç Verisi (Seed)
+
     /// <summary>
-    /// Seeds realistic initial cafe data on first run if the core tables are empty.
+    /// Çekirdek tablolar tamamen boşsa ilk çalıştırmada örnek kafe verilerini tek bir transaction içinde yükler.
     /// </summary>
     private static void SeedInitialData(MySqlConnection connection)
     {
         try
         {
+            // Tablolarda zaten veri varsa örnek verilerin tekrar eklenmemesi için işlem atlanır.
             if (!IsTableEmpty(connection, "Users") ||
                 !IsTableEmpty(connection, "Categories") ||
                 !IsTableEmpty(connection, "Suppliers") ||
@@ -197,64 +194,64 @@ public static class DatabaseHelper
                 return;
             }
 
+            // Tüm başlangıç kayıtlarının bütünlük içinde eklenmesi için MySQL Transaction başlatılır.
             using var transaction = connection.BeginTransaction();
             try
             {
-                DateTime now = DateTime.Now;
-
-                // 1. Seed 2 users (Admin & Staff)
-                int adminId = InsertUser(connection, transaction, "admin", "admin123", "Kafe Müdürü", "Admin", true, now);
-                int baristaId = InsertUser(connection, transaction, "barista", "barista123", "Baş Barista", "Staff", true, now);
-
-                // 2. Seed 5 categories
-                int catCoffeeId = InsertCategory(connection, transaction, "Kahve Çekirdekleri", "Espresso, filtre ve yöresel kahve çekirdekleri", now);
-                int catDairyId = InsertCategory(connection, transaction, "Süt ve Süt Ürünleri", "Günlük sütler ve bitkisel süt alternatifleri", now);
-                int catSyrupId = InsertCategory(connection, transaction, "Şuruplar ve Soslar", "Aromalı kahve şurupları ve tatlı sosları", now);
-                int catPastryId = InsertCategory(connection, transaction, "Pastane ve Tatlı", "Günlük pasta, cheesecake ve fırın ürünleri", now);
-                int catSuppliesId = InsertCategory(connection, transaction, "Sarf Malzeme", "Bardak, kapak, peçete ve paket servis malzemeleri", now);
-
-                // 3. Seed 3 suppliers
-                int supRoasterId = InsertSupplier(connection, transaction, "Anadolu Kavurma A.Ş.", "Mehmet Kaya", "+90 212 555 0101", "siparis@anadolukavurma.com", now);
-                int supDairyId = InsertSupplier(connection, transaction, "Taze Çiftlik Süt Ürünleri", "Ayşe Demir", "+90 216 555 0202", "satis@tazeciftlik.com", now);
-                int supBaristaId = InsertSupplier(connection, transaction, "Gurme Barista Tedarik", "Can Yılmaz", "+90 212 555 0303", "destek@gurmebarista.com", now);
-
-                // 4. Seed 8 realistic cafe products (including 3 low-stock items where CurrentStock <= MinStockLevel)
-                int prodEspressoId = InsertProduct(connection, transaction, "Espresso Çekirdek 1kg", "KAH-001", catCoffeeId, supRoasterId, "paket", 650.00m, 18m, 8m, now);
-                InsertProduct(connection, transaction, "Filtre Kahve Çekirdek 1kg", "KAH-002", catCoffeeId, supRoasterId, "paket", 580.00m, 4m, 5m, now);
-                int prodMilkId = InsertProduct(connection, transaction, "Tam Yağlı Süt 1L", "SUT-001", catDairyId, supDairyId, "litre", 42.50m, 36m, 15m, now);
-                int prodOatMilkId = InsertProduct(connection, transaction, "Yulaf Sütü 1L", "SUT-002", catDairyId, supDairyId, "litre", 95.00m, 6m, 10m, now);
-                InsertProduct(connection, transaction, "Karamel Şurubu 700ml", "SUR-001", catSyrupId, supBaristaId, "adet", 285.00m, 12m, 4m, now);
-                InsertProduct(connection, transaction, "Beyaz Çikolata Sosu 1kg", "SUR-002", catSyrupId, supBaristaId, "kg", 340.00m, 5m, 3m, now);
-                int prodCheesecakeId = InsertProduct(connection, transaction, "San Sebastian Cheesecake", "PAS-001", catPastryId, supBaristaId, "adet", 120.00m, 4m, 6m, now);
-                InsertProduct(connection, transaction, "Karton Bardak 8oz (50'li)", "SRF-001", catSuppliesId, supBaristaId, "paket", 145.00m, 25m, 10m, now);
-
-                // 5. Seed 5 sample stock transactions (IN, OUT, WASTE)
-                InsertTransaction(connection, transaction, prodEspressoId, adminId, "IN", 20m, 650.00m, now.AddDays(-5), "Haftalık kavrum sevkiyatı teslim alındı.", now);
-                InsertTransaction(connection, transaction, prodEspressoId, baristaId, "OUT", 2m, 650.00m, now.AddDays(-2), "Sabah vardiya espresso barı kullanımı.", now);
-                InsertTransaction(connection, transaction, prodMilkId, adminId, "IN", 40m, 42.50m, now.AddDays(-3), "Soğuk zincir süt teslimatı.", now);
-                InsertTransaction(connection, transaction, prodOatMilkId, baristaId, "OUT", 4m, 95.00m, now.AddDays(-1), "Günlük yulaf sütlü içecek tüketimi.", now);
-                InsertTransaction(connection, transaction, prodCheesecakeId, baristaId, "WASTE", 2m, 120.00m, now.AddHours(-6), "Son kullanma tarihi yaklaşan dilimler zayi edildi.", now);
-
+                SeedDemoRecords(connection, transaction, DateTime.Now);
                 transaction.Commit();
             }
             catch
             {
+                // Başlangıç verisi eklenirken herhangi bir hata oluşursa tüm eklemeler geri alınır.
                 transaction.Rollback();
                 throw;
             }
         }
-        catch (MySqlException ex)
+        catch (Exception ex) when (ex is not InvalidOperationException)
         {
-            throw new InvalidOperationException(
-                MySqlErrorHelper.GetFriendlyErrorMessage(ex, "Başlangıç verileri yüklenemedi."),
-                ex);
-        }
-        catch (Exception ex)
-        {
-            throw new InvalidOperationException("Başlangıç verileri yüklenirken hata oluştu.", ex);
+            throw WrapException(ex, "Başlangıç verileri yüklenemedi.");
         }
     }
 
+    // Örnek kullanıcıları, kategorileri, tedarikçileri, ürünleri ve ilk stok hareketlerini sırasıyla ekler.
+    private static void SeedDemoRecords(MySqlConnection connection, MySqlTransaction transaction, DateTime now)
+    {
+        // 1. Kullanıcılar (Admin ve Staff rolleri)
+        int adminId = InsertUser(connection, transaction, "admin", "admin123", "Kafe Müdürü", "Admin", true, now);
+        int baristaId = InsertUser(connection, transaction, "barista", "barista123", "Baş Barista", "Staff", true, now);
+
+        // 2. Kafe kategorileri
+        int catCoffeeId = InsertCategory(connection, transaction, "Kahve Çekirdekleri", "Espresso, filtre ve yöresel kahve çekirdekleri", now);
+        int catDairyId = InsertCategory(connection, transaction, "Süt ve Süt Ürünleri", "Günlük sütler ve bitkisel süt alternatifleri", now);
+        int catSyrupId = InsertCategory(connection, transaction, "Şuruplar ve Soslar", "Aromalı kahve şurupları ve tatlı sosları", now);
+        int catPastryId = InsertCategory(connection, transaction, "Pastane ve Tatlı", "Günlük pasta, cheesecake ve fırın ürünleri", now);
+        int catSuppliesId = InsertCategory(connection, transaction, "Sarf Malzeme", "Bardak, kapak, peçete ve paket servis malzemeleri", now);
+
+        // 3. Tedarikçi firmalar
+        int supRoasterId = InsertSupplier(connection, transaction, "Anadolu Kavurma A.Ş.", "Mehmet Kaya", "+90 212 555 0101", "siparis@anadolukavurma.com", now);
+        int supDairyId = InsertSupplier(connection, transaction, "Taze Çiftlik Süt Ürünleri", "Ayşe Demir", "+90 216 555 0202", "satis@tazeciftlik.com", now);
+        int supBaristaId = InsertSupplier(connection, transaction, "Gurme Barista Tedarik", "Can Yılmaz", "+90 212 555 0303", "destek@gurmebarista.com", now);
+
+        // 4. Başlangıç ürünleri (3 tanesi kritik stok uyarısı örneği için minimum seviyenin altındadır)
+        int prodEspressoId = InsertProduct(connection, transaction, "Espresso Çekirdek 1kg", "KAH-001", catCoffeeId, supRoasterId, "paket", 650.00m, 18m, 8m, now);
+        InsertProduct(connection, transaction, "Filtre Kahve Çekirdek 1kg", "KAH-002", catCoffeeId, supRoasterId, "paket", 580.00m, 4m, 5m, now);
+        int prodMilkId = InsertProduct(connection, transaction, "Tam Yağlı Süt 1L", "SUT-001", catDairyId, supDairyId, "litre", 42.50m, 36m, 15m, now);
+        int prodOatMilkId = InsertProduct(connection, transaction, "Yulaf Sütü 1L", "SUT-002", catDairyId, supDairyId, "litre", 95.00m, 6m, 10m, now);
+        InsertProduct(connection, transaction, "Karamel Şurubu 700ml", "SUR-001", catSyrupId, supBaristaId, "adet", 285.00m, 12m, 4m, now);
+        InsertProduct(connection, transaction, "Beyaz Çikolata Sosu 1kg", "SUR-002", catSyrupId, supBaristaId, "kg", 340.00m, 5m, 3m, now);
+        int prodCheesecakeId = InsertProduct(connection, transaction, "San Sebastian Cheesecake", "PAS-001", catPastryId, supBaristaId, "adet", 120.00m, 4m, 6m, now);
+        InsertProduct(connection, transaction, "Karton Bardak 8oz (50'li)", "SRF-001", catSuppliesId, supBaristaId, "paket", 145.00m, 25m, 10m, now);
+
+        // 5. Giriş (IN), çıkış (OUT) ve fire (WASTE) örnek stok hareketleri
+        InsertTransaction(connection, transaction, prodEspressoId, adminId, "IN", 20m, 650.00m, now.AddDays(-5), "Haftalık kavrum sevkiyatı teslim alındı.", now);
+        InsertTransaction(connection, transaction, prodEspressoId, baristaId, "OUT", 2m, 650.00m, now.AddDays(-2), "Sabah vardiya espresso barı kullanımı.", now);
+        InsertTransaction(connection, transaction, prodMilkId, adminId, "IN", 40m, 42.50m, now.AddDays(-3), "Soğuk zincir süt teslimatı.", now);
+        InsertTransaction(connection, transaction, prodOatMilkId, baristaId, "OUT", 4m, 95.00m, now.AddDays(-1), "Günlük yulaf sütlü içecek tüketimi.", now);
+        InsertTransaction(connection, transaction, prodCheesecakeId, baristaId, "WASTE", 2m, 120.00m, now.AddHours(-6), "Son kullanma tarihi yaklaşan dilimler zayi edildi.", now);
+    }
+
+    // Belirtilen tabloda hiç kayıt olup olmadığını kontrol eder.
     private static bool IsTableEmpty(MySqlConnection connection, string tableName)
     {
         using var command = connection.CreateCommand();
@@ -263,6 +260,7 @@ public static class DatabaseHelper
         return count == 0;
     }
 
+    // Parametreli INSERT sorgusuyla kullanıcıyı ekler; parolayı SHA-256 ile özetler ve üretilen Id değerini döndürür.
     private static int InsertUser(
         MySqlConnection connection,
         MySqlTransaction transaction,
@@ -288,6 +286,7 @@ public static class DatabaseHelper
         return Convert.ToInt32(cmd.ExecuteScalar(), CultureInfo.InvariantCulture);
     }
 
+    // Parametreli INSERT sorgusuyla kategoriyi ekler ve yabancı anahtar eşlemeleri için LAST_INSERT_ID() döndürür.
     private static int InsertCategory(
         MySqlConnection connection,
         MySqlTransaction transaction,
@@ -307,6 +306,7 @@ public static class DatabaseHelper
         return Convert.ToInt32(cmd.ExecuteScalar(), CultureInfo.InvariantCulture);
     }
 
+    // Parametreli INSERT sorgusuyla tedarikçi firmayı ekler ve üretilen Id değerini döndürür.
     private static int InsertSupplier(
         MySqlConnection connection,
         MySqlTransaction transaction,
@@ -330,6 +330,7 @@ public static class DatabaseHelper
         return Convert.ToInt32(cmd.ExecuteScalar(), CultureInfo.InvariantCulture);
     }
 
+    // Parametreli INSERT sorgusuyla ürünü kategori ve tedarikçi yabancı anahtarlarıyla birlikte ekler.
     private static int InsertProduct(
         MySqlConnection connection,
         MySqlTransaction transaction,
@@ -361,6 +362,7 @@ public static class DatabaseHelper
         return Convert.ToInt32(cmd.ExecuteScalar(), CultureInfo.InvariantCulture);
     }
 
+    // İlk stok hareketi geçmişini ürün ve kullanıcı ilişkisiyle birlikte kaydeder.
     private static void InsertTransaction(
         MySqlConnection connection,
         MySqlTransaction transaction,
@@ -388,4 +390,6 @@ public static class DatabaseHelper
         cmd.Parameters.AddWithValue("@CreatedAt", createdAt);
         cmd.ExecuteNonQuery();
     }
+
+    #endregion
 }

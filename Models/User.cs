@@ -1,7 +1,7 @@
 namespace CafeStockManager.Models;
 
 /// <summary>
-/// Represents an application user (Admin or Staff) who can sign in and record stock transactions.
+/// Sisteme giriş yapabilen ve stok hareketi kaydedebilen kullanıcı hesabını temsil eder (<see cref="BaseEntity"/> sınıfından türer).
 /// </summary>
 public class User : BaseEntity
 {
@@ -30,7 +30,7 @@ public class User : BaseEntity
     }
 
     /// <summary>
-    /// User role: "Admin" or "Staff".
+    /// Rol bazlı yetkilendirme seviyesi: yalnızca "Admin" (Yönetici) veya "Staff" (Personel) değerlerini kabul eder.
     /// </summary>
     public string Role
     {

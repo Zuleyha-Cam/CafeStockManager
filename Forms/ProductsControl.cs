@@ -7,7 +7,8 @@ using CafeStockManager.Utils;
 namespace CafeStockManager.Forms;
 
 /// <summary>
-/// Full CRUD and live filtering UserControl for Module 2 (Ürün & Stok Yönetimi).
+/// Modül 2 (Ürün & Stok Yönetimi) için tam CRUD işlemleri, canlı arama/filtreleme
+/// ve kritik stok satır vurgulaması sunan kullanıcı kontrolüdür.
 /// </summary>
 public partial class ProductsControl : UserControl
 {
@@ -45,6 +46,8 @@ public partial class ProductsControl : UserControl
         LoadLookupsAndProducts();
     }
 
+    #region Tema, Tablo ve Yetkilendirme
+
     private void ApplyTheme()
     {
         ThemeHelper.StyleRefreshButton(btnRefresh);
@@ -66,106 +69,27 @@ public partial class ProductsControl : UserControl
         cmbUnit.SelectedIndex = 0;
     }
 
+    // Ürün tablosu sütunlarını ve Türkçe para/miktar biçimlendirmelerini yapılandırır.
     private void ConfigureGridColumns()
     {
         dgvProducts.AutoGenerateColumns = false;
         dgvProducts.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
         dgvProducts.Columns.Clear();
 
-        dgvProducts.Columns.Add(new DataGridViewTextBoxColumn
-        {
-            Name = "colId",
-            HeaderText = "ID",
-            DataPropertyName = nameof(Product.Id),
-            MinimumWidth = 42,
-            FillWeight = 36
-        });
-
-        dgvProducts.Columns.Add(new DataGridViewTextBoxColumn
-        {
-            Name = "colSku",
-            HeaderText = "SKU",
-            DataPropertyName = nameof(Product.SKU),
-            MinimumWidth = 68,
-            FillWeight = 66
-        });
-
-        dgvProducts.Columns.Add(new DataGridViewTextBoxColumn
-        {
-            Name = "colName",
-            HeaderText = "Ürün Adı",
-            DataPropertyName = nameof(Product.Name),
-            MinimumWidth = 125,
-            FillWeight = 140
-        });
-
-        dgvProducts.Columns.Add(new DataGridViewTextBoxColumn
-        {
-            Name = "colCategory",
-            HeaderText = "Kategori",
-            DataPropertyName = nameof(Product.CategoryName),
-            MinimumWidth = 100,
-            FillWeight = 105
-        });
-
-        dgvProducts.Columns.Add(new DataGridViewTextBoxColumn
-        {
-            Name = "colSupplier",
-            HeaderText = "Tedarikçi",
-            DataPropertyName = nameof(Product.SupplierName),
-            MinimumWidth = 100,
-            FillWeight = 105
-        });
-
-        dgvProducts.Columns.Add(new DataGridViewTextBoxColumn
-        {
-            Name = "colUnit",
-            HeaderText = "Birim",
-            DataPropertyName = nameof(Product.Unit),
-            MinimumWidth = 52,
-            FillWeight = 48
-        });
-
-        var colPrice = new DataGridViewTextBoxColumn
-        {
-            Name = "colUnitPrice",
-            HeaderText = "Fiyat",
-            DataPropertyName = nameof(Product.UnitPrice),
-            MinimumWidth = 68,
-            FillWeight = 64
-        };
-        colPrice.DefaultCellStyle.Format = "C2";
-        colPrice.DefaultCellStyle.FormatProvider = TrCulture;
-        colPrice.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
-        dgvProducts.Columns.Add(colPrice);
-
-        var colStock = new DataGridViewTextBoxColumn
-        {
-            Name = "colCurrentStock",
-            HeaderText = "Stok",
-            DataPropertyName = nameof(Product.CurrentStock),
-            MinimumWidth = 58,
-            FillWeight = 55
-        };
-        colStock.DefaultCellStyle.Format = "N2";
-        colStock.DefaultCellStyle.FormatProvider = TrCulture;
-        colStock.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
-        dgvProducts.Columns.Add(colStock);
-
-        var colMin = new DataGridViewTextBoxColumn
-        {
-            Name = "colMinStock",
-            HeaderText = "Min.",
-            DataPropertyName = nameof(Product.MinStockLevel),
-            MinimumWidth = 54,
-            FillWeight = 50
-        };
-        colMin.DefaultCellStyle.Format = "N2";
-        colMin.DefaultCellStyle.FormatProvider = TrCulture;
-        colMin.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
-        dgvProducts.Columns.Add(colMin);
+        dgvProducts.Columns.AddRange(
+            ThemeHelper.CreateGridColumn("colId", "ID", nameof(Product.Id), 42, 36),
+            ThemeHelper.CreateGridColumn("colSku", "SKU", nameof(Product.SKU), 68, 66),
+            ThemeHelper.CreateGridColumn("colName", "Ürün Adı", nameof(Product.Name), 125, 140),
+            ThemeHelper.CreateGridColumn("colCategory", "Kategori", nameof(Product.CategoryName), 100, 105),
+            ThemeHelper.CreateGridColumn("colSupplier", "Tedarikçi", nameof(Product.SupplierName), 100, 105),
+            ThemeHelper.CreateGridColumn("colUnit", "Birim", nameof(Product.Unit), 52, 48),
+            ThemeHelper.CreateGridColumn("colUnitPrice", "Fiyat", nameof(Product.UnitPrice), 68, 64, "C2", TrCulture, DataGridViewContentAlignment.MiddleRight),
+            ThemeHelper.CreateGridColumn("colCurrentStock", "Stok", nameof(Product.CurrentStock), 58, 55, "N2", TrCulture, DataGridViewContentAlignment.MiddleRight),
+            ThemeHelper.CreateGridColumn("colMinStock", "Min.", nameof(Product.MinStockLevel), 54, 50, "N2", TrCulture, DataGridViewContentAlignment.MiddleRight)
+        );
     }
 
+    // Rol bazlı yetkilendirme: Staff rolündeki kullanıcılar ürünleri yalnızca görüntüleyebilir; ekleme/güncelleme/silme yalnızca Admin'e açıktır.
     private void ApplyRolePermissions()
     {
         bool isAdmin = CurrentSession.IsAdmin;
@@ -186,6 +110,13 @@ public partial class ProductsControl : UserControl
         lblRoleNotice.Visible = !isAdmin;
     }
 
+    #endregion
+
+    #region Veri Yükleme ve Filtreleme
+
+    /// <summary>
+    /// Kategori ve tedarikçi açılır listelerini doldurduktan sonra ürün tablosunu yükler.
+    /// </summary>
     public void LoadLookupsAndProducts()
     {
         try
@@ -229,6 +160,7 @@ public partial class ProductsControl : UserControl
         LoadProducts();
     }
 
+    // Arama metni, kategori seçimi ve yalnızca kritik stok filtresine göre ürün tablosunu yeniler.
     private void LoadProducts()
     {
         try
@@ -264,6 +196,7 @@ public partial class ProductsControl : UserControl
         }
     }
 
+    // Arama kutusu veya filtre bileşenleri değiştikçe listeyi anlık olarak günceller.
     private void FilterChanged(object? sender, EventArgs e)
     {
         if (!_isLoadingLookups)
@@ -272,11 +205,31 @@ public partial class ProductsControl : UserControl
         }
     }
 
+    // Veritabanındaki son değişiklikleri almak için referans listelerini ve ürünleri yeniden yükler.
     private void btnRefresh_Click(object? sender, EventArgs e)
     {
         LoadLookupsAndProducts();
     }
 
+    // Kritik stok seviyesindeki ürünlerin satırlarını kırmızımsı uyarı tonuyla öne çıkarır.
+    private void dgvProducts_CellFormatting(object? sender, DataGridViewCellFormattingEventArgs e)
+    {
+        if (e.RowIndex < 0 || e.RowIndex >= dgvProducts.Rows.Count)
+        {
+            return;
+        }
+
+        if (dgvProducts.Rows[e.RowIndex].DataBoundItem is Product product && product.IsLowStock)
+        {
+            ThemeHelper.HighlightLowStockRow(dgvProducts, e, "colCurrentStock");
+        }
+    }
+
+    #endregion
+
+    #region Ürün Düzenleyici ve Doğrulama
+
+    // Tablodan bir ürün satırına tıklandığında düzenleme formunu ilgili ürünün bilgileriyle doldurur.
     private void dgvProducts_CellClick(object? sender, DataGridViewCellEventArgs e)
     {
         if (e.RowIndex < 0 || e.RowIndex >= dgvProducts.Rows.Count)
@@ -284,12 +237,10 @@ public partial class ProductsControl : UserControl
             return;
         }
 
-        if (dgvProducts.Rows[e.RowIndex].DataBoundItem is not Product product)
+        if (dgvProducts.Rows[e.RowIndex].DataBoundItem is Product product)
         {
-            return;
+            PopulateEditor(product);
         }
-
-        PopulateEditor(product);
     }
 
     private void PopulateEditor(Product product)
@@ -320,6 +271,7 @@ public partial class ProductsControl : UserControl
         txtName.Focus();
     }
 
+    // Form girdilerini doğrular, yinelenen SKU kontrolü yapar ve geçerliyse Product nesnesini üretir.
     private bool TryBuildValidatedProduct(out Product? product, out string errorMessage)
     {
         product = null;
@@ -354,15 +306,13 @@ public partial class ProductsControl : UserControl
             return false;
         }
 
-        string unit = cmbUnit.SelectedItem?.ToString() ?? "adet";
-
         if (nudUnitPrice.Value < 0 || nudCurrentStock.Value < 0 || nudMinStock.Value < 0)
         {
             errorMessage = "Fiyat ve stok değerleri negatif olamaz.";
             return false;
         }
 
-        // Check duplicate SKU proactively before hitting database
+        // Veritabanına göndermeden önce aynı SKU kodunun başka bir üründe kullanılıp kullanılmadığını kontrol eder.
         bool skuExists = _productRepository.GetAll().Any(p =>
             string.Equals(p.SKU, sku, StringComparison.OrdinalIgnoreCase) &&
             p.Id != (_selectedProductId ?? 0));
@@ -379,7 +329,7 @@ public partial class ProductsControl : UserControl
             sku: sku,
             categoryId: selectedCategory.Id,
             supplierId: selectedSupplier.Id,
-            unit: unit,
+            unit: cmbUnit.SelectedItem?.ToString() ?? "adet",
             unitPrice: nudUnitPrice.Value,
             currentStock: nudCurrentStock.Value,
             minStockLevel: nudMinStock.Value);
@@ -387,11 +337,17 @@ public partial class ProductsControl : UserControl
         return true;
     }
 
+    #endregion
+
+    #region CRUD İşlemleri
+
+    // Temizle butonuna basıldığında düzenleyiciyi yeni ürün girişine hazırlar.
     private void btnClear_Click(object? sender, EventArgs e)
     {
         ClearEditor();
     }
 
+    // Doğrulanan yeni ürünü veritabanına ekler, tabloyu yeniler ve benzersiz SKU ihlallerini yakalar.
     private void btnAdd_Click(object? sender, EventArgs e)
     {
         if (!CurrentSession.IsAdmin)
@@ -421,6 +377,7 @@ public partial class ProductsControl : UserControl
         }
     }
 
+    // Seçili ürünü günceller ve tabloyu tazeler; yalnızca Admin rolü tarafından çalıştırılabilir.
     private void btnUpdate_Click(object? sender, EventArgs e)
     {
         if (!CurrentSession.IsAdmin)
@@ -444,8 +401,7 @@ public partial class ProductsControl : UserControl
 
         try
         {
-            bool updated = _productRepository.Update(product);
-            if (!updated)
+            if (!_productRepository.Update(product))
             {
                 MessageBox.Show("Seçilen ürün veritabanında bulunamadı.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
@@ -464,6 +420,7 @@ public partial class ProductsControl : UserControl
         }
     }
 
+    // Seçili ürünü kullanıcı onayıyla siler; ürüne bağlı stok hareketi varsa yabancı anahtar hatasını açıklayıcı şekilde gösterir.
     private void btnDelete_Click(object? sender, EventArgs e)
     {
         if (!CurrentSession.IsAdmin)
@@ -490,8 +447,7 @@ public partial class ProductsControl : UserControl
 
         try
         {
-            bool deleted = _productRepository.Delete(_selectedProductId.Value);
-            if (deleted)
+            if (_productRepository.Delete(_selectedProductId.Value))
             {
                 LoadProducts();
                 ClearEditor();
@@ -507,29 +463,5 @@ public partial class ProductsControl : UserControl
         }
     }
 
-    private void dgvProducts_CellFormatting(object? sender, DataGridViewCellFormattingEventArgs e)
-    {
-        if (e.RowIndex < 0 || e.RowIndex >= dgvProducts.Rows.Count)
-        {
-            return;
-        }
-
-        if (dgvProducts.Rows[e.RowIndex].DataBoundItem is not Product product)
-        {
-            return;
-        }
-
-        if (product.IsLowStock)
-        {
-            e.CellStyle ??= new DataGridViewCellStyle();
-            e.CellStyle.BackColor = ThemeHelper.LowStockRowBack;
-            e.CellStyle.SelectionBackColor = ThemeHelper.LowStockSelectionBack;
-
-            if (dgvProducts.Columns[e.ColumnIndex].Name == "colCurrentStock")
-            {
-                e.CellStyle.ForeColor = ThemeHelper.LowStockAlertText;
-                e.CellStyle.Font = ThemeHelper.BodyBoldFont;
-            }
-        }
-    }
+    #endregion
 }

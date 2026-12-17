@@ -6,7 +6,8 @@ using CafeStockManager.Utils;
 namespace CafeStockManager.Forms;
 
 /// <summary>
-/// Full CRUD UserControl for Module 3 (Kategori & Tedarikçi Yönetimi) with Admin-only write enforcement.
+/// Modül 3 (Kategori & Tedarikçi Yönetimi) için yan yana iki tabloda tam CRUD işlevselliği sunan
+/// ve Admin olmayan kullanıcılar için salt okunur koruma uygulayan kullanıcı kontrolüdür.
 /// </summary>
 public partial class CategoriesSuppliersControl : UserControl
 {
@@ -35,6 +36,8 @@ public partial class CategoriesSuppliersControl : UserControl
         LoadSuppliers();
     }
 
+    #region Tema, Tablo ve Yetkilendirme
+
     private void ApplyTheme()
     {
         ThemeHelper.StyleCardPanel(grpCatGrid);
@@ -62,75 +65,24 @@ public partial class CategoriesSuppliersControl : UserControl
     {
         dgvCategories.AutoGenerateColumns = false;
         dgvCategories.Columns.Clear();
-        dgvCategories.Columns.Add(new DataGridViewTextBoxColumn
-        {
-            Name = "colCatId",
-            HeaderText = "ID",
-            DataPropertyName = nameof(Category.Id),
-            MinimumWidth = 42,
-            FillWeight = 35
-        });
-        dgvCategories.Columns.Add(new DataGridViewTextBoxColumn
-        {
-            Name = "colCatName",
-            HeaderText = "Kategori Adı",
-            DataPropertyName = nameof(Category.Name),
-            MinimumWidth = 130,
-            FillWeight = 120
-        });
-        dgvCategories.Columns.Add(new DataGridViewTextBoxColumn
-        {
-            Name = "colCatDesc",
-            HeaderText = "Açıklama",
-            DataPropertyName = nameof(Category.Description),
-            MinimumWidth = 160,
-            FillWeight = 190
-        });
+        dgvCategories.Columns.AddRange(
+            ThemeHelper.CreateGridColumn("colCatId", "ID", nameof(Category.Id), 42, 35),
+            ThemeHelper.CreateGridColumn("colCatName", "Kategori Adı", nameof(Category.Name), 130, 120),
+            ThemeHelper.CreateGridColumn("colCatDesc", "Açıklama", nameof(Category.Description), 160, 190)
+        );
 
         dgvSuppliers.AutoGenerateColumns = false;
         dgvSuppliers.Columns.Clear();
-        dgvSuppliers.Columns.Add(new DataGridViewTextBoxColumn
-        {
-            Name = "colSupId",
-            HeaderText = "ID",
-            DataPropertyName = nameof(Supplier.Id),
-            MinimumWidth = 42,
-            FillWeight = 32
-        });
-        dgvSuppliers.Columns.Add(new DataGridViewTextBoxColumn
-        {
-            Name = "colCompanyName",
-            HeaderText = "Firma Adı",
-            DataPropertyName = nameof(Supplier.CompanyName),
-            MinimumWidth = 130,
-            FillWeight = 120
-        });
-        dgvSuppliers.Columns.Add(new DataGridViewTextBoxColumn
-        {
-            Name = "colContactPerson",
-            HeaderText = "Yetkili",
-            DataPropertyName = nameof(Supplier.ContactPerson),
-            MinimumWidth = 95,
-            FillWeight = 85
-        });
-        dgvSuppliers.Columns.Add(new DataGridViewTextBoxColumn
-        {
-            Name = "colPhone",
-            HeaderText = "Telefon",
-            DataPropertyName = nameof(Supplier.Phone),
-            MinimumWidth = 95,
-            FillWeight = 85
-        });
-        dgvSuppliers.Columns.Add(new DataGridViewTextBoxColumn
-        {
-            Name = "colEmail",
-            HeaderText = "E-Posta",
-            DataPropertyName = nameof(Supplier.Email),
-            MinimumWidth = 120,
-            FillWeight = 110
-        });
+        dgvSuppliers.Columns.AddRange(
+            ThemeHelper.CreateGridColumn("colSupId", "ID", nameof(Supplier.Id), 42, 32),
+            ThemeHelper.CreateGridColumn("colCompanyName", "Firma Adı", nameof(Supplier.CompanyName), 130, 120),
+            ThemeHelper.CreateGridColumn("colContactPerson", "Yetkili", nameof(Supplier.ContactPerson), 95, 85),
+            ThemeHelper.CreateGridColumn("colPhone", "Telefon", nameof(Supplier.Phone), 95, 85),
+            ThemeHelper.CreateGridColumn("colEmail", "E-Posta", nameof(Supplier.Email), 120, 110)
+        );
     }
 
+    // Rol bazlı yetkilendirme: Staff rolü kategori ve tedarikçi kayıtlarını yalnızca salt okunur olarak inceleyebilir.
     private void ApplyRolePermissions()
     {
         bool isAdmin = CurrentSession.IsAdmin;
@@ -154,8 +106,13 @@ public partial class CategoriesSuppliersControl : UserControl
         lblSupRoleNotice.Visible = !isAdmin;
     }
 
-    #region Categories CRUD
+    #endregion
 
+    #region Kategoriler CRUD
+
+    /// <summary>
+    /// Kategori listesini veritabanından çekerek sol tabloyu yeniler.
+    /// </summary>
     public void LoadCategories()
     {
         try
@@ -167,11 +124,7 @@ public partial class CategoriesSuppliersControl : UserControl
         }
         catch (Exception ex)
         {
-            MessageBox.Show(
-                $"Kategoriler yüklenirken hata oluştu:\n{ex.Message}",
-                "Hata",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Error);
+            MessageBox.Show($"Kategoriler yüklenirken hata oluştu:\n{ex.Message}", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 
@@ -184,6 +137,7 @@ public partial class CategoriesSuppliersControl : UserControl
         txtCatName.Focus();
     }
 
+    // Tablodan kategori seçildiğinde adını ve açıklamasını düzenleme alanlarına aktarır.
     private void dgvCategories_CellClick(object? sender, DataGridViewCellEventArgs e)
     {
         if (e.RowIndex < 0 || e.RowIndex >= dgvCategories.Rows.Count)
@@ -191,14 +145,12 @@ public partial class CategoriesSuppliersControl : UserControl
             return;
         }
 
-        if (dgvCategories.Rows[e.RowIndex].DataBoundItem is not Category category)
+        if (dgvCategories.Rows[e.RowIndex].DataBoundItem is Category category)
         {
-            return;
+            _selectedCategoryId = category.Id;
+            txtCatName.Text = category.Name;
+            txtCatDesc.Text = category.Description;
         }
-
-        _selectedCategoryId = category.Id;
-        txtCatName.Text = category.Name;
-        txtCatDesc.Text = category.Description;
     }
 
     private void btnCatNew_Click(object? sender, EventArgs e)
@@ -206,6 +158,7 @@ public partial class CategoriesSuppliersControl : UserControl
         ClearCategoryEditor();
     }
 
+    // Yeni kategori ekler ve aynı isimde kayıt varsa benzersiz alan (Unique) hatasını kullanıcıya bildirir.
     private void btnCatAdd_Click(object? sender, EventArgs e)
     {
         if (!CurrentSession.IsAdmin) return;
@@ -220,8 +173,7 @@ public partial class CategoriesSuppliersControl : UserControl
 
         try
         {
-            var category = new Category(name, txtCatDesc.Text.Trim());
-            _categoryRepository.Add(category);
+            _categoryRepository.Add(new Category(name, txtCatDesc.Text.Trim()));
             LoadCategories();
             ClearCategoryEditor();
             MessageBox.Show("Kategori başarıyla eklendi.", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -235,6 +187,7 @@ public partial class CategoriesSuppliersControl : UserControl
         }
     }
 
+    // Seçili kategorinin ad ve açıklama bilgilerini günceller.
     private void btnCatUpdate_Click(object? sender, EventArgs e)
     {
         if (!CurrentSession.IsAdmin) return;
@@ -272,6 +225,7 @@ public partial class CategoriesSuppliersControl : UserControl
         }
     }
 
+    // Seçili kategoriyi siler; kategoriye bağlı ürünler varsa yabancı anahtar kısıtlaması uyarısı verir.
     private void btnCatDelete_Click(object? sender, EventArgs e)
     {
         if (!CurrentSession.IsAdmin) return;
@@ -310,8 +264,11 @@ public partial class CategoriesSuppliersControl : UserControl
 
     #endregion
 
-    #region Suppliers CRUD
+    #region Tedarikçiler CRUD
 
+    /// <summary>
+    /// Tedarikçi listesini veritabanından çekerek sağ tabloyu yeniler.
+    /// </summary>
     public void LoadSuppliers()
     {
         try
@@ -323,11 +280,7 @@ public partial class CategoriesSuppliersControl : UserControl
         }
         catch (Exception ex)
         {
-            MessageBox.Show(
-                $"Tedarikçiler yüklenirken hata oluştu:\n{ex.Message}",
-                "Hata",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Error);
+            MessageBox.Show($"Tedarikçiler yüklenirken hata oluştu:\n{ex.Message}", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 
@@ -342,6 +295,7 @@ public partial class CategoriesSuppliersControl : UserControl
         txtCompanyName.Focus();
     }
 
+    // Tedarikçi form alanlarının (firma adı, yetkili, telefon) boş olmadığını doğrular.
     private bool TryBuildSupplier(out Supplier? supplier, out string errorMessage)
     {
         supplier = null;
@@ -377,6 +331,7 @@ public partial class CategoriesSuppliersControl : UserControl
         return true;
     }
 
+    // Tedarikçi tablosundan satır seçildiğinde ilgili firma bilgilerini düzenleme alanlarına yükler.
     private void dgvSuppliers_CellClick(object? sender, DataGridViewCellEventArgs e)
     {
         if (e.RowIndex < 0 || e.RowIndex >= dgvSuppliers.Rows.Count)
@@ -384,16 +339,14 @@ public partial class CategoriesSuppliersControl : UserControl
             return;
         }
 
-        if (dgvSuppliers.Rows[e.RowIndex].DataBoundItem is not Supplier supplier)
+        if (dgvSuppliers.Rows[e.RowIndex].DataBoundItem is Supplier supplier)
         {
-            return;
+            _selectedSupplierId = supplier.Id;
+            txtCompanyName.Text = supplier.CompanyName;
+            txtContactPerson.Text = supplier.ContactPerson;
+            txtPhone.Text = supplier.Phone;
+            txtEmail.Text = supplier.Email;
         }
-
-        _selectedSupplierId = supplier.Id;
-        txtCompanyName.Text = supplier.CompanyName;
-        txtContactPerson.Text = supplier.ContactPerson;
-        txtPhone.Text = supplier.Phone;
-        txtEmail.Text = supplier.Email;
     }
 
     private void btnSupNew_Click(object? sender, EventArgs e)
@@ -401,6 +354,7 @@ public partial class CategoriesSuppliersControl : UserControl
         ClearSupplierEditor();
     }
 
+    // Yeni tedarikçi ekler ve firma adı çakışmalarını yakalar.
     private void btnSupAdd_Click(object? sender, EventArgs e)
     {
         if (!CurrentSession.IsAdmin) return;
@@ -427,6 +381,7 @@ public partial class CategoriesSuppliersControl : UserControl
         }
     }
 
+    // Seçili tedarikçinin bilgilerini veritabanında günceller.
     private void btnSupUpdate_Click(object? sender, EventArgs e)
     {
         if (!CurrentSession.IsAdmin) return;
@@ -463,6 +418,7 @@ public partial class CategoriesSuppliersControl : UserControl
         }
     }
 
+    // Seçili tedarikçiyi siler; tedarikçiye bağlı ürünler mevcutsa silme işlemini engeller.
     private void btnSupDelete_Click(object? sender, EventArgs e)
     {
         if (!CurrentSession.IsAdmin) return;

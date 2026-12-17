@@ -4,9 +4,8 @@ using MySqlConnector;
 namespace CafeStockManager.Utils;
 
 /// <summary>
-/// Central MySQL connection configuration for CafeStockManager.
-/// Defaults to local MySQL (localhost:3306, database: cafestock_db, user: root, empty password)
-/// and supports optional overrides via mysql.config.json or environment variables.
+/// CafeStockManager için merkezi MySQL bağlantı yapılandırmasını yönetir.
+/// Varsayılan yerel ayarları kullanır; isteğe bağlı olarak mysql.config.json veya ortam değişkenleriyle ezilebilir.
 /// </summary>
 public static class MySqlConfig
 {
@@ -24,20 +23,15 @@ public static class MySqlConfig
         LoadConfiguration();
     }
 
+    #region Bağlantı Özellikleri
+
     public static string Server => _server;
     public static uint Port => _port;
     public static string DatabaseName => _database;
-    public static string UserId => _userId;
-    public static string Password => _password;
 
     /// <summary>
-    /// Gets a short human-readable database identifier for UI status bars.
-    /// </summary>
-    public static string DisplayTarget => $"{_database} ({_server}:{_port})";
-
-    /// <summary>
-    /// Gets the MySQL connection string targeting the server without selecting a database
-    /// (used on startup to create the schema if it does not yet exist).
+    /// Veritabanı adı belirtmeden yalnızca MySQL sunucusuna bağlanan bağlantı dizesini üretir.
+    /// İlk kurulumda veritabanı şeması henüz mevcut değilken oluşturma işlemi için kullanılır.
     /// </summary>
     public static string ServerConnectionString
     {
@@ -50,7 +44,7 @@ public static class MySqlConfig
     }
 
     /// <summary>
-    /// Gets the MySQL connection string targeting the configured CafeStockManager database.
+    /// Yapılandırılmış CafeStockManager veritabanını hedefleyen MySQL bağlantı dizesini döndürür.
     /// </summary>
     public static string ConnectionString
     {
@@ -62,41 +56,17 @@ public static class MySqlConfig
         }
     }
 
-    /// <summary>
-    /// Programmatically updates connection settings at runtime if needed.
-    /// </summary>
-    public static void Configure(
-        string server,
-        uint port,
-        string database,
-        string userId,
-        string password = "")
-    {
-        _customConnectionString = null;
-        _server = string.IsNullOrWhiteSpace(server) ? "localhost" : server.Trim();
-        _port = port == 0 ? 3306 : port;
-        _database = string.IsNullOrWhiteSpace(database) ? "cafestock_db" : database.Trim();
-        _userId = string.IsNullOrWhiteSpace(userId) ? "root" : userId.Trim();
-        _password = password ?? string.Empty;
-    }
+    #endregion
 
+    #region Yapılandırma Yükleme
+
+    // Özel bağlantı dizesi tanımlıysa onu kullanır; yoksa temel alanlardan ConnectionStringBuilder oluşturur.
     private static MySqlConnectionStringBuilder CreateBaseBuilder()
     {
         if (!string.IsNullOrWhiteSpace(_customConnectionString))
         {
             var customBuilder = new MySqlConnectionStringBuilder(_customConnectionString);
-            if (!string.IsNullOrWhiteSpace(customBuilder.Database))
-            {
-                _database = customBuilder.Database;
-            }
-            if (!string.IsNullOrWhiteSpace(customBuilder.Server))
-            {
-                _server = customBuilder.Server;
-            }
-            if (customBuilder.Port > 0)
-            {
-                _port = customBuilder.Port;
-            }
+            SyncFieldsFromBuilder(customBuilder);
             return customBuilder;
         }
 
@@ -113,56 +83,57 @@ public static class MySqlConfig
         };
     }
 
+    // Başlangıçta yapılandırma öncelik sırasını uygular: Varsayılan değerler -> mysql.config.json -> Ortam değişkenleri.
     private static void LoadConfiguration()
     {
-        string configPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, ConfigFileName);
-        if (File.Exists(configPath))
-        {
-            try
-            {
-                string json = File.ReadAllText(configPath);
-                var settings = JsonSerializer.Deserialize<MySqlJsonSettings>(
-                    json,
-                    new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+        LoadFromJsonFile();
+        LoadFromEnvironmentVariables();
+    }
 
-                if (settings is not null)
-                {
-                    if (!string.IsNullOrWhiteSpace(settings.ConnectionString))
-                    {
-                        _customConnectionString = settings.ConnectionString.Trim();
-                        var parsed = new MySqlConnectionStringBuilder(_customConnectionString);
-                        if (!string.IsNullOrWhiteSpace(parsed.Server)) _server = parsed.Server;
-                        if (parsed.Port > 0) _port = parsed.Port;
-                        if (!string.IsNullOrWhiteSpace(parsed.Database)) _database = parsed.Database;
-                        if (!string.IsNullOrWhiteSpace(parsed.UserID)) _userId = parsed.UserID;
-                        _password = parsed.Password ?? string.Empty;
-                    }
-                    else
-                    {
-                        if (!string.IsNullOrWhiteSpace(settings.Server)) _server = settings.Server.Trim();
-                        if (settings.Port is > 0) _port = settings.Port.Value;
-                        if (!string.IsNullOrWhiteSpace(settings.Database)) _database = settings.Database.Trim();
-                        if (!string.IsNullOrWhiteSpace(settings.UserId)) _userId = settings.UserId.Trim();
-                        if (settings.Password is not null) _password = settings.Password;
-                    }
-                }
-            }
-            catch
-            {
-                // Keep safe defaults if an optional external config file is malformed.
-            }
+    private static void LoadFromJsonFile()
+    {
+        string configPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, ConfigFileName);
+        if (!File.Exists(configPath))
+        {
+            return;
         }
 
+        try
+        {
+            string json = File.ReadAllText(configPath);
+            var settings = JsonSerializer.Deserialize<MySqlJsonSettings>(
+                json,
+                new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+
+            if (settings is null)
+            {
+                return;
+            }
+
+            if (!string.IsNullOrWhiteSpace(settings.ConnectionString))
+            {
+                ApplyCustomConnectionString(settings.ConnectionString);
+                return;
+            }
+
+            if (!string.IsNullOrWhiteSpace(settings.Server)) _server = settings.Server.Trim();
+            if (settings.Port is > 0) _port = settings.Port.Value;
+            if (!string.IsNullOrWhiteSpace(settings.Database)) _database = settings.Database.Trim();
+            if (!string.IsNullOrWhiteSpace(settings.UserId)) _userId = settings.UserId.Trim();
+            if (settings.Password is not null) _password = settings.Password;
+        }
+        catch
+        {
+            // İsteğe bağlı harici JSON dosyası bozuksa uygulamanın çökmemesi için varsayılan ayarlar korunur.
+        }
+    }
+
+    private static void LoadFromEnvironmentVariables()
+    {
         string? envConn = Environment.GetEnvironmentVariable("CAFESTOCK_MYSQL_CONNECTION_STRING");
         if (!string.IsNullOrWhiteSpace(envConn))
         {
-            _customConnectionString = envConn.Trim();
-            var parsed = new MySqlConnectionStringBuilder(_customConnectionString);
-            if (!string.IsNullOrWhiteSpace(parsed.Server)) _server = parsed.Server;
-            if (parsed.Port > 0) _port = parsed.Port;
-            if (!string.IsNullOrWhiteSpace(parsed.Database)) _database = parsed.Database;
-            if (!string.IsNullOrWhiteSpace(parsed.UserID)) _userId = parsed.UserID;
-            _password = parsed.Password ?? string.Empty;
+            ApplyCustomConnectionString(envConn);
             return;
         }
 
@@ -181,6 +152,24 @@ public static class MySqlConfig
         string? envPass = Environment.GetEnvironmentVariable("CAFESTOCK_MYSQL_PASSWORD");
         if (envPass is not null) _password = envPass;
     }
+
+    private static void ApplyCustomConnectionString(string connectionString)
+    {
+        _customConnectionString = connectionString.Trim();
+        var parsed = new MySqlConnectionStringBuilder(_customConnectionString);
+        SyncFieldsFromBuilder(parsed);
+        if (!string.IsNullOrWhiteSpace(parsed.UserID)) _userId = parsed.UserID;
+        _password = parsed.Password ?? string.Empty;
+    }
+
+    private static void SyncFieldsFromBuilder(MySqlConnectionStringBuilder builder)
+    {
+        if (!string.IsNullOrWhiteSpace(builder.Server)) _server = builder.Server;
+        if (builder.Port > 0) _port = builder.Port;
+        if (!string.IsNullOrWhiteSpace(builder.Database)) _database = builder.Database;
+    }
+
+    #endregion
 
     private sealed class MySqlJsonSettings
     {

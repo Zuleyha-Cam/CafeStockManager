@@ -6,7 +6,7 @@ using MySqlConnector;
 namespace CafeStockManager.Services;
 
 /// <summary>
-/// Represents the outcome of an authentication attempt.
+/// Kimlik doğrulama girişiminin sonucunu (başarı durumu, kullanıcı nesnesi ve hata mesajı) kapsüller.
 /// </summary>
 public sealed class AuthResult
 {
@@ -26,8 +26,8 @@ public sealed class AuthResult
 }
 
 /// <summary>
-/// Service responsible for validating user credentials, checking account status,
-/// and managing the active <see cref="CurrentSession"/>.
+/// Kullanıcı kimlik bilgilerini doğrulamaktan, hesap aktifliğini denetlemekten
+/// ve aktif <see cref="CurrentSession"/> oturumunu yönetmekten sorumlu servis sınıfıdır.
 /// </summary>
 public sealed class AuthService
 {
@@ -42,11 +42,14 @@ public sealed class AuthService
         _userRepository = userRepository ?? throw new ArgumentNullException(nameof(userRepository));
     }
 
+    #region Giriş ve Çıkış İşlemleri
+
     /// <summary>
-    /// Attempts to authenticate a user against MySQL and start a session if valid and active.
+    /// Kullanıcıyı MySQL veritabanı üzerinden doğrular; geçerli ve aktifse oturumu başlatır.
     /// </summary>
     public AuthResult Login(string username, string password)
     {
+        // Veritabanı sorgusu öncesinde boş giriş alanları hızlıca doğrulanır.
         if (string.IsNullOrWhiteSpace(username))
         {
             return AuthResult.Failed("Lütfen kullanıcı adınızı giriniz.");
@@ -65,6 +68,7 @@ public sealed class AuthService
                 return AuthResult.Failed("Kullanıcı adı veya şifre hatalı.");
             }
 
+            // Pasif durumdaki hesapların sisteme erişimi engellenir.
             if (!user.IsActive)
             {
                 return AuthResult.Failed("Bu kullanıcı hesabı pasif durumdadır. Yönetici ile iletişime geçin.");
@@ -89,15 +93,19 @@ public sealed class AuthService
     }
 
     /// <summary>
-    /// Ends the active user session.
+    /// Aktif kullanıcı oturumunu sonlandırır.
     /// </summary>
     public void Logout()
     {
         CurrentSession.EndSession();
     }
 
+    #endregion
+
+    #region Parola Doğrulama
+
     /// <summary>
-    /// Verifies passwords against SHA-256 hashes, with safe fallback for non-hashed legacy rows.
+    /// Parolaları SHA-256 özeti üzerinden doğrular; düz metinle manuel eklenmiş eski kayıtlar için güvenli yedek kontrol sağlar.
     /// </summary>
     private static bool VerifyStoredPassword(string plainPassword, string storedPasswordValue)
     {
@@ -111,10 +119,12 @@ public sealed class AuthService
             return true;
         }
 
-        // Fallback only if a database record was manually seeded with plain text instead of a 64-char SHA-256 hex digest.
+        // Yalnızca veritabanına 64 karakterlik SHA-256 hex özeti yerine düz metin yazılmış eski kayıtlar için son çare karşılaştırmasıdır.
         bool looksLikeSha256Hex = storedPasswordValue.Length == 64 &&
                                   storedPasswordValue.All(Uri.IsHexDigit);
 
         return !looksLikeSha256Hex && string.Equals(plainPassword, storedPasswordValue, StringComparison.Ordinal);
     }
+
+    #endregion
 }

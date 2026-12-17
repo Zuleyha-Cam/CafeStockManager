@@ -1,15 +1,17 @@
 using System.Globalization;
 using CafeStockManager.Models;
-using CafeStockManager.Utils;
 using MySqlConnector;
 
 namespace CafeStockManager.DataAccess;
 
 /// <summary>
-/// Repository for CRUD operations on <see cref="Supplier"/> records.
+/// <see cref="Supplier"/> varlıkları için parametreli MySQL sorgularıyla CRUD işlemlerini gerçekleştiren repository sınıfıdır.
 /// </summary>
 public class SupplierRepository : IRepository<Supplier>
 {
+    /// <summary>
+    /// Tüm tedarikçi firmaları firma adına göre sıralı olarak listeler.
+    /// </summary>
     public List<Supplier> GetAll()
     {
         var suppliers = new List<Supplier>();
@@ -29,22 +31,15 @@ public class SupplierRepository : IRepository<Supplier>
             }
             return suppliers;
         }
-        catch (InvalidOperationException)
+        catch (Exception ex) when (ex is not InvalidOperationException)
         {
-            throw;
-        }
-        catch (MySqlException ex)
-        {
-            throw new InvalidOperationException(
-                MySqlErrorHelper.GetFriendlyErrorMessage(ex, "Tedarikçiler listelenirken veritabanı hatası oluştu."),
-                ex);
-        }
-        catch (Exception ex)
-        {
-            throw new InvalidOperationException("Tedarikçiler veritabanından alınırken hata oluştu.", ex);
+            throw DatabaseHelper.WrapException(ex, "Tedarikçiler listelenirken veritabanı hatası oluştu.");
         }
     }
 
+    /// <summary>
+    /// Belirtilen kimliğe sahip tedarikçiyi veritabanından getirir.
+    /// </summary>
     public Supplier? GetById(int id)
     {
         try
@@ -60,22 +55,15 @@ public class SupplierRepository : IRepository<Supplier>
             using var reader = command.ExecuteReader();
             return reader.Read() ? MapSupplier(reader) : null;
         }
-        catch (InvalidOperationException)
+        catch (Exception ex) when (ex is not InvalidOperationException)
         {
-            throw;
-        }
-        catch (MySqlException ex)
-        {
-            throw new InvalidOperationException(
-                MySqlErrorHelper.GetFriendlyErrorMessage(ex, $"Tedarikçi (Id: {id}) alınırken veritabanı hatası oluştu."),
-                ex);
-        }
-        catch (Exception ex)
-        {
-            throw new InvalidOperationException($"Tedarikçi (Id: {id}) alınırken hata oluştu.", ex);
+            throw DatabaseHelper.WrapException(ex, $"Tedarikçi (Id: {id}) alınırken veritabanı hatası oluştu.");
         }
     }
 
+    /// <summary>
+    /// Yeni tedarikçi kaydını ekler ve oluşturulan birincil anahtar değerini varlığa atar.
+    /// </summary>
     public int Add(Supplier entity)
     {
         ArgumentNullException.ThrowIfNull(entity);
@@ -98,22 +86,15 @@ public class SupplierRepository : IRepository<Supplier>
             entity.Id = newId;
             return newId;
         }
-        catch (InvalidOperationException)
+        catch (Exception ex) when (ex is not InvalidOperationException)
         {
-            throw;
-        }
-        catch (MySqlException ex)
-        {
-            throw new InvalidOperationException(
-                MySqlErrorHelper.GetFriendlyErrorMessage(ex, $"'{entity.CompanyName}' tedarikçisi eklenirken veritabanı hatası oluştu."),
-                ex);
-        }
-        catch (Exception ex)
-        {
-            throw new InvalidOperationException($"'{entity.CompanyName}' tedarikçisi eklenirken hata oluştu.", ex);
+            throw DatabaseHelper.WrapException(ex, $"'{entity.CompanyName}' tedarikçisi eklenirken veritabanı hatası oluştu.");
         }
     }
 
+    /// <summary>
+    /// Mevcut tedarikçinin iletişim ve firma bilgilerini günceller.
+    /// </summary>
     public bool Update(Supplier entity)
     {
         ArgumentNullException.ThrowIfNull(entity);
@@ -137,22 +118,15 @@ public class SupplierRepository : IRepository<Supplier>
 
             return command.ExecuteNonQuery() > 0;
         }
-        catch (InvalidOperationException)
+        catch (Exception ex) when (ex is not InvalidOperationException)
         {
-            throw;
-        }
-        catch (MySqlException ex)
-        {
-            throw new InvalidOperationException(
-                MySqlErrorHelper.GetFriendlyErrorMessage(ex, $"Tedarikçi (Id: {entity.Id}) güncellenirken veritabanı hatası oluştu."),
-                ex);
-        }
-        catch (Exception ex)
-        {
-            throw new InvalidOperationException($"Tedarikçi (Id: {entity.Id}) güncellenirken hata oluştu.", ex);
+            throw DatabaseHelper.WrapException(ex, $"Tedarikçi (Id: {entity.Id}) güncellenirken veritabanı hatası oluştu.");
         }
     }
 
+    /// <summary>
+    /// Bağlı ürünü olmayan tedarikçi kaydını siler; ilişkili ürün varsa MySQL RESTRICT kısıtlaması devreye girer.
+    /// </summary>
     public bool Delete(int id)
     {
         try
@@ -164,19 +138,9 @@ public class SupplierRepository : IRepository<Supplier>
 
             return command.ExecuteNonQuery() > 0;
         }
-        catch (InvalidOperationException)
+        catch (Exception ex) when (ex is not InvalidOperationException)
         {
-            throw;
-        }
-        catch (MySqlException ex)
-        {
-            throw new InvalidOperationException(
-                MySqlErrorHelper.GetFriendlyErrorMessage(ex, $"Tedarikçi (Id: {id}) silinirken veritabanı hatası oluştu."),
-                ex);
-        }
-        catch (Exception ex)
-        {
-            throw new InvalidOperationException($"Tedarikçi (Id: {id}) silinirken hata oluştu.", ex);
+            throw DatabaseHelper.WrapException(ex, $"Tedarikçi (Id: {id}) silinirken veritabanı hatası oluştu.");
         }
     }
 

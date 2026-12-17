@@ -4,12 +4,12 @@ using System.Text;
 namespace CafeStockManager.Utils;
 
 /// <summary>
-/// Provides cryptographic password hashing and verification utilities using SHA-256.
+/// Kullanıcı parolalarının güvenli saklanması ve doğrulanması için SHA-256 tabanlı kriptografik yardımcı sınıftır.
 /// </summary>
 public static class PasswordHasher
 {
     /// <summary>
-    /// Computes the lowercase hexadecimal SHA-256 hash for a plain-text password.
+    /// Düz metin parolanın küçük harfli onaltılık (hex) SHA-256 özetini hesaplar.
     /// </summary>
     public static string HashPassword(string plainTextPassword)
     {
@@ -24,7 +24,7 @@ public static class PasswordHasher
     }
 
     /// <summary>
-    /// Verifies a plain-text password against a stored SHA-256 hash using fixed-time comparison.
+    /// Girilen düz metin parolayı saklanan SHA-256 özetle sabit zamanlı (timing attack'a dayanıklı) karşılaştırmayla doğrular.
     /// </summary>
     public static bool VerifyPassword(string plainTextPassword, string storedHash)
     {

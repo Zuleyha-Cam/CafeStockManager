@@ -1,15 +1,17 @@
 using System.Globalization;
 using CafeStockManager.Models;
-using CafeStockManager.Utils;
 using MySqlConnector;
 
 namespace CafeStockManager.DataAccess;
 
 /// <summary>
-/// Repository for managing <see cref="User"/> persistence and authentication queries.
+/// <see cref="User"/> kayıtlarının kalıcılığını ve kimlik doğrulama sorgularını yöneten repository sınıfıdır.
 /// </summary>
 public class UserRepository : IRepository<User>
 {
+    /// <summary>
+    /// Tüm kullanıcı hesaplarını ad-soyad sırasıyla getirir.
+    /// </summary>
     public List<User> GetAll()
     {
         var users = new List<User>();
@@ -29,22 +31,15 @@ public class UserRepository : IRepository<User>
             }
             return users;
         }
-        catch (InvalidOperationException)
+        catch (Exception ex) when (ex is not InvalidOperationException)
         {
-            throw;
-        }
-        catch (MySqlException ex)
-        {
-            throw new InvalidOperationException(
-                MySqlErrorHelper.GetFriendlyErrorMessage(ex, "Kullanıcılar listelenirken veritabanı hatası oluştu."),
-                ex);
-        }
-        catch (Exception ex)
-        {
-            throw new InvalidOperationException("Kullanıcılar veritabanından alınırken hata oluştu.", ex);
+            throw DatabaseHelper.WrapException(ex, "Kullanıcılar listelenirken veritabanı hatası oluştu.");
         }
     }
 
+    /// <summary>
+    /// Kimlik numarasına göre tek bir kullanıcı kaydını getirir.
+    /// </summary>
     public User? GetById(int id)
     {
         try
@@ -60,22 +55,15 @@ public class UserRepository : IRepository<User>
             using var reader = command.ExecuteReader();
             return reader.Read() ? MapUser(reader) : null;
         }
-        catch (InvalidOperationException)
+        catch (Exception ex) when (ex is not InvalidOperationException)
         {
-            throw;
-        }
-        catch (MySqlException ex)
-        {
-            throw new InvalidOperationException(
-                MySqlErrorHelper.GetFriendlyErrorMessage(ex, $"Kullanıcı (Id: {id}) alınırken veritabanı hatası oluştu."),
-                ex);
-        }
-        catch (Exception ex)
-        {
-            throw new InvalidOperationException($"Kullanıcı (Id: {id}) alınırken hata oluştu.", ex);
+            throw DatabaseHelper.WrapException(ex, $"Kullanıcı (Id: {id}) alınırken veritabanı hatası oluştu.");
         }
     }
 
+    /// <summary>
+    /// Kullanıcı adına göre kullanıcı kaydını parametreli sorguyla getirir (giriş doğrulaması için kullanılır).
+    /// </summary>
     public User? GetByUsername(string username)
     {
         try
@@ -91,47 +79,15 @@ public class UserRepository : IRepository<User>
             using var reader = command.ExecuteReader();
             return reader.Read() ? MapUser(reader) : null;
         }
-        catch (InvalidOperationException)
+        catch (Exception ex) when (ex is not InvalidOperationException)
         {
-            throw;
-        }
-        catch (MySqlException ex)
-        {
-            throw new InvalidOperationException(
-                MySqlErrorHelper.GetFriendlyErrorMessage(ex, $"Kullanıcı '{username}' sorgulanırken veritabanı hatası oluştu."),
-                ex);
-        }
-        catch (Exception ex)
-        {
-            throw new InvalidOperationException($"Kullanıcı '{username}' sorgulanırken hata oluştu.", ex);
+            throw DatabaseHelper.WrapException(ex, $"Kullanıcı '{username}' sorgulanırken veritabanı hatası oluştu.");
         }
     }
 
     /// <summary>
-    /// Validates user credentials against stored SHA-256 hashes for active accounts.
+    /// Yeni kullanıcı hesabını veritabanına ekler ve üretilen kimlik değerini döndürür.
     /// </summary>
-    public User? Authenticate(string username, string plainPassword)
-    {
-        try
-        {
-            var user = GetByUsername(username);
-            if (user is null || !user.IsActive)
-            {
-                return null;
-            }
-
-            return PasswordHasher.VerifyPassword(plainPassword, user.PasswordHash) ? user : null;
-        }
-        catch (InvalidOperationException)
-        {
-            throw;
-        }
-        catch (Exception ex)
-        {
-            throw new InvalidOperationException("Kullanıcı doğrulama sırasında hata oluştu.", ex);
-        }
-    }
-
     public int Add(User entity)
     {
         ArgumentNullException.ThrowIfNull(entity);
@@ -155,22 +111,15 @@ public class UserRepository : IRepository<User>
             entity.Id = newId;
             return newId;
         }
-        catch (InvalidOperationException)
+        catch (Exception ex) when (ex is not InvalidOperationException)
         {
-            throw;
-        }
-        catch (MySqlException ex)
-        {
-            throw new InvalidOperationException(
-                MySqlErrorHelper.GetFriendlyErrorMessage(ex, $"'{entity.Username}' kullanıcısı eklenirken veritabanı hatası oluştu."),
-                ex);
-        }
-        catch (Exception ex)
-        {
-            throw new InvalidOperationException($"'{entity.Username}' kullanıcısı eklenirken hata oluştu.", ex);
+            throw DatabaseHelper.WrapException(ex, $"'{entity.Username}' kullanıcısı eklenirken veritabanı hatası oluştu.");
         }
     }
 
+    /// <summary>
+    /// Mevcut kullanıcı bilgilerini, rolünü ve aktiflik durumunu günceller.
+    /// </summary>
     public bool Update(User entity)
     {
         ArgumentNullException.ThrowIfNull(entity);
@@ -196,22 +145,15 @@ public class UserRepository : IRepository<User>
 
             return command.ExecuteNonQuery() > 0;
         }
-        catch (InvalidOperationException)
+        catch (Exception ex) when (ex is not InvalidOperationException)
         {
-            throw;
-        }
-        catch (MySqlException ex)
-        {
-            throw new InvalidOperationException(
-                MySqlErrorHelper.GetFriendlyErrorMessage(ex, $"Kullanıcı (Id: {entity.Id}) güncellenirken veritabanı hatası oluştu."),
-                ex);
-        }
-        catch (Exception ex)
-        {
-            throw new InvalidOperationException($"Kullanıcı (Id: {entity.Id}) güncellenirken hata oluştu.", ex);
+            throw DatabaseHelper.WrapException(ex, $"Kullanıcı (Id: {entity.Id}) güncellenirken veritabanı hatası oluştu.");
         }
     }
 
+    /// <summary>
+    /// Stok hareketi geçmişi bulunmayan kullanıcı kaydını veritabanından siler.
+    /// </summary>
     public bool Delete(int id)
     {
         try
@@ -223,19 +165,9 @@ public class UserRepository : IRepository<User>
 
             return command.ExecuteNonQuery() > 0;
         }
-        catch (InvalidOperationException)
+        catch (Exception ex) when (ex is not InvalidOperationException)
         {
-            throw;
-        }
-        catch (MySqlException ex)
-        {
-            throw new InvalidOperationException(
-                MySqlErrorHelper.GetFriendlyErrorMessage(ex, $"Kullanıcı (Id: {id}) silinirken veritabanı hatası oluştu."),
-                ex);
-        }
-        catch (Exception ex)
-        {
-            throw new InvalidOperationException($"Kullanıcı (Id: {id}) silinirken hata oluştu.", ex);
+            throw DatabaseHelper.WrapException(ex, $"Kullanıcı (Id: {id}) silinirken veritabanı hatası oluştu.");
         }
     }
 

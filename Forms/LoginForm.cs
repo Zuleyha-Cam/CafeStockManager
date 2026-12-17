@@ -4,8 +4,8 @@ using CafeStockManager.Utils;
 namespace CafeStockManager.Forms;
 
 /// <summary>
-/// Authentication screen that validates user credentials against MySQL
-/// and initializes the active <see cref="CurrentSession"/>.
+/// Kullanıcı bilgilerini MySQL veritabanına karşı doğrulayan ve başarılı girişte
+/// <see cref="CurrentSession"/> oturumunu başlatan giriş ekranıdır.
 /// </summary>
 public partial class LoginForm : Form
 {
@@ -22,6 +22,9 @@ public partial class LoginForm : Form
         ApplyTheme();
     }
 
+    #region Tema ve Demo Kısayolları
+
+    // Buton stillerini, girdi odaklama efektini ve yazı değiştirildiğinde hata temizleme olaylarını uygular.
     private void ApplyTheme()
     {
         ThemeHelper.StylePrimaryButton(btnLogin);
@@ -32,11 +35,13 @@ public partial class LoginForm : Form
         txtPassword.TextChanged += (_, _) => ClearError();
     }
 
+    // Sunum ve hızlı test kolaylığı için Admin demo hesabını giriş alanlarına doldurur.
     private void lnkFillAdmin_LinkClicked(object? sender, LinkLabelLinkClickedEventArgs e)
     {
         FillDemoCredentials("admin", "admin123");
     }
 
+    // Personel (Staff) yetkilerini göstermek üzere Barista demo hesabını giriş alanlarına doldurur.
     private void lnkFillBarista_LinkClicked(object? sender, LinkLabelLinkClickedEventArgs e)
     {
         FillDemoCredentials("barista", "barista123");
@@ -50,22 +55,30 @@ public partial class LoginForm : Form
         btnLogin.Focus();
     }
 
+    // Şifreyi göster/gizle onay kutusuna göre parola maskeleme karakterini değiştirir.
     private void chkShowPassword_CheckedChanged(object? sender, EventArgs e)
     {
         txtPassword.UseSystemPasswordChar = !chkShowPassword.Checked;
     }
 
+    #endregion
+
+    #region Kimlik Doğrulama İşlemleri
+
+    // Giriş butonuna basıldığında kimlik doğrulama akışını başlatır.
     private void btnLogin_Click(object? sender, EventArgs e)
     {
         AttemptLogin();
     }
 
+    // İptal butonuna basıldığında oturum açmadan formu kapatır.
     private void btnCancel_Click(object? sender, EventArgs e)
     {
         DialogResult = DialogResult.Cancel;
         Close();
     }
 
+    // Boş alan kontrolü yaptıktan sonra AuthService üzerinden giriş denemesini yürütür ve sonuçları kullanıcıya bildirir.
     private void AttemptLogin()
     {
         ClearError();
@@ -127,4 +140,6 @@ public partial class LoginForm : Form
             lblError.Visible = false;
         }
     }
+
+    #endregion
 }

@@ -5,8 +5,8 @@ using System.Drawing.Drawing2D;
 namespace CafeStockManager.Utils;
 
 /// <summary>
-/// Double-buffered container panel with smooth anti-aliased rounded corners,
-/// Pure Silk White fill, delicate Champagne border, and optional card header title or top accent stripe.
+/// Kart görünümlü arayüzler için yuvarlatılmış köşeli, hafif gölgeli, isteğe bağlı başlık
+/// ve üst vurgu şeridi destekleyen çift arabellekli özel kapsayıcı paneldir.
 /// </summary>
 public class RoundedPanel : Panel
 {
@@ -31,6 +31,8 @@ public class RoundedPanel : Panel
         BackColor = ThemeHelper.CardSurface;
         BorderStyle = BorderStyle.None;
     }
+
+    #region Özellikler
 
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public int CornerRadius
@@ -101,12 +103,20 @@ public class RoundedPanel : Panel
         }
     }
 
+    #endregion
+
+    #region Çizim İşlemleri
+
+    // Köşe dışındaki boşlukların ebeveyn arka plan rengiyle uyumlu görünmesi için arka planı temizler.
     protected override void OnPaintBackground(PaintEventArgs e)
     {
         Color parentBg = Parent?.BackColor ?? ThemeHelper.CreamBackground;
         e.Graphics.Clear(parentBg);
     }
 
+    /// <summary>
+    /// Kart gövdesini, alt gölgeyi, üst vurgu şeridini ve varsa kart başlığı ile ayırıcı çizgiyi çizer.
+    /// </summary>
     protected override void OnPaint(PaintEventArgs e)
     {
         Graphics g = e.Graphics;
@@ -159,4 +169,6 @@ public class RoundedPanel : Panel
             g.DrawPath(borderPen, cardPath);
         }
     }
+
+    #endregion
 }

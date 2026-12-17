@@ -4,8 +4,8 @@ using System.Drawing.Drawing2D;
 namespace CafeStockManager.Utils;
 
 /// <summary>
-/// Double-buffered custom button with anti-aliased rounded corners, delicate 1px border,
-/// subtle bottom elevation shadow, smooth hover tinting, and tactile pressed offset.
+/// Titremeyi önlemek için çift arabellekli (double-buffered), yumuşatılmış yuvarlak köşeli,
+/// ince kenarlıklı, alt gölgeli ve tıklama/üzerine gelme tepkili özel buton bileşeni.
 /// </summary>
 public class RoundedButton : Button
 {
@@ -23,6 +23,7 @@ public class RoundedButton : Button
     private int _verticalInset;
     private Color _activeAccentBarColor = ThemeHelper.SidebarActiveAccent;
 
+    // Özel GDI+ çizimi için gerekli kontrol stillerini ve çift arabelleği etkinleştirir.
     public RoundedButton()
     {
         SetStyle(
@@ -40,126 +41,88 @@ public class RoundedButton : Button
         UseVisualStyleBackColor = false;
     }
 
+    #region Görünüm Özellikleri
+
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public int CornerRadius
     {
         get => _cornerRadius;
-        set
-        {
-            _cornerRadius = Math.Max(2, value);
-            Invalidate();
-        }
+        set { _cornerRadius = Math.Max(2, value); Invalidate(); }
     }
 
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public Color FillColor
     {
         get => _fillColor;
-        set
-        {
-            _fillColor = value;
-            Invalidate();
-        }
+        set { _fillColor = value; Invalidate(); }
     }
 
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public Color HoverColor
     {
         get => _hoverColor;
-        set
-        {
-            _hoverColor = value;
-            Invalidate();
-        }
+        set { _hoverColor = value; Invalidate(); }
     }
 
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public Color PressedColor
     {
         get => _pressedColor;
-        set
-        {
-            _pressedColor = value;
-            Invalidate();
-        }
+        set { _pressedColor = value; Invalidate(); }
     }
 
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public Color BorderColor
     {
         get => _borderColor;
-        set
-        {
-            _borderColor = value;
-            Invalidate();
-        }
+        set { _borderColor = value; Invalidate(); }
     }
 
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public Color ShadowColor
     {
         get => _shadowColor;
-        set
-        {
-            _shadowColor = value;
-            Invalidate();
-        }
+        set { _shadowColor = value; Invalidate(); }
     }
 
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public bool ShowShadow
     {
         get => _showShadow;
-        set
-        {
-            _showShadow = value;
-            Invalidate();
-        }
+        set { _showShadow = value; Invalidate(); }
     }
 
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public bool ShowActiveAccentBar
     {
         get => _showActiveAccentBar;
-        set
-        {
-            _showActiveAccentBar = value;
-            Invalidate();
-        }
+        set { _showActiveAccentBar = value; Invalidate(); }
     }
 
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public bool IsActiveNav
     {
         get => _isActiveNav;
-        set
-        {
-            _isActiveNav = value;
-            Invalidate();
-        }
+        set { _isActiveNav = value; Invalidate(); }
     }
 
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public int VerticalInset
     {
         get => _verticalInset;
-        set
-        {
-            _verticalInset = Math.Max(0, value);
-            Invalidate();
-        }
+        set { _verticalInset = Math.Max(0, value); Invalidate(); }
     }
 
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public Color ActiveAccentBarColor
     {
         get => _activeAccentBarColor;
-        set
-        {
-            _activeAccentBarColor = value;
-            Invalidate();
-        }
+        set { _activeAccentBarColor = value; Invalidate(); }
     }
+
+    #endregion
+
+    #region Fare ve Durum Olayları
 
     protected override void OnMouseEnter(EventArgs e)
     {
@@ -207,30 +170,49 @@ public class RoundedButton : Button
         Invalidate();
     }
 
+    #endregion
+
+    #region Özel GDI+ Çizim İşlemleri
+
+    /// <summary>
+    /// Yuvarlak köşeli gövdeyi, isteğe bağlı alt gölgeyi, aktif menü vurgu çubuğunu ve metni GDI+ ile çizer.
+    /// </summary>
     protected override void OnPaint(PaintEventArgs pevent)
     {
         Graphics g = pevent.Graphics;
         g.SmoothingMode = SmoothingMode.AntiAlias;
         g.PixelOffsetMode = PixelOffsetMode.HighQuality;
-
-        Color parentBg = Parent?.BackColor ?? ThemeHelper.CreamBackground;
-        g.Clear(parentBg);
+        g.Clear(Parent?.BackColor ?? ThemeHelper.CreamBackground);
 
         int shadowOffset = _showShadow ? 2 : 0;
         int pressOffset = (_isPressed && Enabled) ? 1 : 0;
-
         int bodyWidth = Math.Max(4, Width - 1);
         int bodyHeight = Math.Max(4, Height - 1 - shadowOffset - (_verticalInset * 2));
         var bodyRect = new Rectangle(0, _verticalInset + pressOffset, bodyWidth, bodyHeight);
 
-        if (_showShadow && Enabled && !_isPressed)
+        DrawShadow(g, bodyWidth, bodyHeight);
+
+        using GraphicsPath bodyPath = CreateRoundedPath(bodyRect, _cornerRadius);
+        DrawBodyAndBorder(g, bodyPath);
+        DrawActiveAccentBar(g, bodyPath, bodyRect);
+        DrawButtonText(g, bodyRect);
+    }
+
+    private void DrawShadow(Graphics g, int bodyWidth, int bodyHeight)
+    {
+        if (!_showShadow || !Enabled || _isPressed)
         {
-            var shadowRect = new Rectangle(0, 2, bodyWidth, bodyHeight);
-            using GraphicsPath shadowPath = CreateRoundedPath(shadowRect, _cornerRadius);
-            using var shadowBrush = new SolidBrush(_shadowColor);
-            g.FillPath(shadowBrush, shadowPath);
+            return;
         }
 
+        var shadowRect = new Rectangle(0, 2, bodyWidth, bodyHeight);
+        using GraphicsPath shadowPath = CreateRoundedPath(shadowRect, _cornerRadius);
+        using var shadowBrush = new SolidBrush(_shadowColor);
+        g.FillPath(shadowBrush, shadowPath);
+    }
+
+    private void DrawBodyAndBorder(Graphics g, GraphicsPath bodyPath)
+    {
         Color fill = !Enabled
             ? Color.FromArgb(242, 238, 232)
             : _isPressed
@@ -239,36 +221,36 @@ public class RoundedButton : Button
                     ? _hoverColor
                     : _fillColor;
 
-        Color border = !Enabled
-            ? Color.FromArgb(228, 221, 212)
-            : _borderColor;
+        Color border = !Enabled ? Color.FromArgb(228, 221, 212) : _borderColor;
 
-        Color textColor = !Enabled
-            ? ThemeHelper.TextSecondary
-            : ForeColor;
-
-        using GraphicsPath bodyPath = CreateRoundedPath(bodyRect, _cornerRadius);
         using (var fillBrush = new SolidBrush(fill))
         {
             g.FillPath(fillBrush, bodyPath);
         }
 
-        if (_showActiveAccentBar && _isActiveNav)
+        using var borderPen = new Pen(border, 1f);
+        g.DrawPath(borderPen, bodyPath);
+    }
+
+    // Aktif yan menü sekmesi seçiliyse sol kenara dikey vurgu çubuğu yerleştirilir.
+    private void DrawActiveAccentBar(Graphics g, GraphicsPath bodyPath, Rectangle bodyRect)
+    {
+        if (!_showActiveAccentBar || !_isActiveNav)
         {
-            GraphicsState state = g.Save();
-            g.SetClip(bodyPath);
-            var barRect = new Rectangle(bodyRect.X + 4, bodyRect.Y + 7, 4, Math.Max(4, bodyRect.Height - 14));
-            using GraphicsPath barPath = CreateRoundedPath(barRect, 2);
-            using var barBrush = new SolidBrush(_activeAccentBarColor);
-            g.FillPath(barBrush, barPath);
-            g.Restore(state);
+            return;
         }
 
-        using (var borderPen = new Pen(border, 1f))
-        {
-            g.DrawPath(borderPen, bodyPath);
-        }
+        GraphicsState state = g.Save();
+        g.SetClip(bodyPath);
+        var barRect = new Rectangle(bodyRect.X + 4, bodyRect.Y + 7, 4, Math.Max(4, bodyRect.Height - 14));
+        using GraphicsPath barPath = CreateRoundedPath(barRect, 2);
+        using var barBrush = new SolidBrush(_activeAccentBarColor);
+        g.FillPath(barBrush, barPath);
+        g.Restore(state);
+    }
 
+    private void DrawButtonText(Graphics g, Rectangle bodyRect)
+    {
         var textRect = new Rectangle(
             bodyRect.X + Padding.Left,
             bodyRect.Y + Padding.Top,
@@ -289,9 +271,11 @@ public class RoundedButton : Button
             flags |= TextFormatFlags.HorizontalCenter;
         }
 
+        Color textColor = !Enabled ? ThemeHelper.TextSecondary : ForeColor;
         TextRenderer.DrawText(g, Text, Font, textRect, textColor, flags);
     }
 
+    // Dikdörtgen alan ve köşe yarıçapı kullanarak yumuşak köşeli GraphicsPath nesnesi oluşturur.
     internal static GraphicsPath CreateRoundedPath(Rectangle rect, int radius)
     {
         var path = new GraphicsPath();
@@ -317,4 +301,6 @@ public class RoundedButton : Button
         path.CloseFigure();
         return path;
     }
+
+    #endregion
 }

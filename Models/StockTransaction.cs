@@ -1,7 +1,8 @@
 namespace CafeStockManager.Models;
 
 /// <summary>
-/// Represents an inventory movement (IN, OUT, or WASTE) performed by a user on a product.
+/// Bir ürün üzerinde gerçekleştirilen stok giriş (IN), çıkış (OUT) veya zayi/fire (WASTE) hareketini temsil eder.
+/// <see cref="BaseEntity"/> sınıfından türetilmiştir.
 /// </summary>
 public class StockTransaction : BaseEntity
 {
@@ -31,7 +32,7 @@ public class StockTransaction : BaseEntity
     }
 
     /// <summary>
-    /// Display-only product name populated via SQL JOIN queries.
+    /// SQL JOIN sorgularıyla doldurulan, yalnızca görüntüleme amaçlı ürün adıdır.
     /// </summary>
     public string ProductName
     {
@@ -53,7 +54,7 @@ public class StockTransaction : BaseEntity
     }
 
     /// <summary>
-    /// Display-only user full name populated via SQL JOIN queries.
+    /// SQL JOIN sorgularıyla doldurulan, işlemi gerçekleştiren personelin ad-soyad bilgisidir.
     /// </summary>
     public string UserFullName
     {
@@ -62,7 +63,7 @@ public class StockTransaction : BaseEntity
     }
 
     /// <summary>
-    /// Movement type: "IN", "OUT", or "WASTE".
+    /// Hareket yönünü belirler; yalnızca "IN" (Giriş), "OUT" (Çıkış/Satış) veya "WASTE" (Fire/Zayi) olabilir.
     /// </summary>
     public string TransactionType
     {
@@ -78,6 +79,7 @@ public class StockTransaction : BaseEntity
         }
     }
 
+    // Sıfır veya negatif miktarlı anlamsız stok hareketi oluşturulmasını engeller.
     public decimal Quantity
     {
         get => _quantity;
@@ -91,6 +93,7 @@ public class StockTransaction : BaseEntity
         }
     }
 
+    // Birim fiyatın negatif olmasını engelleyerek stok maliyet hesaplarının tutarlılığını korur.
     public decimal UnitPrice
     {
         get => _unitPrice;
@@ -138,6 +141,7 @@ public class StockTransaction : BaseEntity
         Notes = notes;
     }
 
+    // Veritabanı JOIN sorgularından okunan hareket kaydını StockTransaction nesnesine dönüştürür.
     public StockTransaction(
         int id,
         int productId,
