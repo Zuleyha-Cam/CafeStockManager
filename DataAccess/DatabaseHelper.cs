@@ -1,152 +1,191 @@
 using System.Globalization;
 using CafeStockManager.Utils;
-using Microsoft.Data.Sqlite;
+using MySqlConnector;
 
 namespace CafeStockManager.DataAccess;
 
 /// <summary>
-/// Central SQLite database helper responsible for connection management,
-/// schema initialization, foreign-key enforcement, and initial cafe seed data.
+/// Central MySQL database helper responsible for connection management,
+/// database/schema initialization, InnoDB foreign-key constraints, and initial cafe seed data.
 /// </summary>
 public static class DatabaseHelper
 {
-    private const string DatabaseFileName = "cafestock.db";
+    /// <summary>
+    /// Gets the configured MySQL database name.
+    /// </summary>
+    public static string DatabaseName => MySqlConfig.DatabaseName;
 
     /// <summary>
-    /// Gets the full file path to cafestock.db inside the application startup directory.
+    /// Gets the MySQL connection string targeting the configured CafeStockManager database.
     /// </summary>
-    public static string DatabasePath =>
-        Path.Combine(AppDomain.CurrentDomain.BaseDirectory, DatabaseFileName);
+    public static string ConnectionString => MySqlConfig.ConnectionString;
 
     /// <summary>
-    /// Gets the SQLite connection string targeting cafestock.db.
+    /// Creates and opens a MySQL connection targeting the configured database.
     /// </summary>
-    public static string ConnectionString =>
-        new SqliteConnectionStringBuilder
-        {
-            DataSource = DatabasePath,
-            Mode = SqliteOpenMode.ReadWriteCreate
-        }.ToString();
-
-    /// <summary>
-    /// Creates, opens, and configures a SQLite connection with foreign key constraints enabled.
-    /// </summary>
-    public static SqliteConnection CreateOpenConnection()
+    public static MySqlConnection CreateOpenConnection()
     {
-        var connection = new SqliteConnection(ConnectionString);
+        var connection = new MySqlConnection(ConnectionString);
         try
         {
             connection.Open();
-
-            // SQLite disables foreign key enforcement per connection unless explicitly enabled.
-            using var pragmaCommand = connection.CreateCommand();
-            pragmaCommand.CommandText = "PRAGMA foreign_keys = ON;";
-            pragmaCommand.ExecuteNonQuery();
-
             return connection;
+        }
+        catch (MySqlException ex)
+        {
+            connection.Dispose();
+            throw new InvalidOperationException(
+                MySqlErrorHelper.GetFriendlyErrorMessage(ex, "MySQL veritabanı bağlantısı açılamadı."),
+                ex);
         }
         catch (Exception ex)
         {
             connection.Dispose();
-            throw new InvalidOperationException("Failed to open SQLite database connection.", ex);
+            throw new InvalidOperationException(
+                MySqlErrorHelper.GetFriendlyErrorMessage(ex, "Veritabanı bağlantısı açılamadı."),
+                ex);
         }
     }
 
     /// <summary>
-    /// Ensures the SQLite database file, relational tables, and initial seed records exist.
+    /// Ensures the MySQL database, relational InnoDB tables, and initial seed records exist.
     /// Safe to invoke on every application startup.
     /// </summary>
     public static void InitializeDatabase()
     {
         try
         {
+            EnsureDatabaseExists();
+
             using var connection = CreateOpenConnection();
             CreateTables(connection);
             SeedInitialData(connection);
         }
+        catch (InvalidOperationException)
+        {
+            throw;
+        }
+        catch (MySqlException ex)
+        {
+            throw new InvalidOperationException(
+                MySqlErrorHelper.GetFriendlyErrorMessage(ex, "Veritabanı başlatma işlemi başarısız oldu."),
+                ex);
+        }
         catch (Exception ex)
         {
-            throw new InvalidOperationException("Database initialization failed.", ex);
+            throw new InvalidOperationException(
+                MySqlErrorHelper.GetFriendlyErrorMessage(ex, "Veritabanı başlatma işlemi başarısız oldu."),
+                ex);
+        }
+    }
+
+    private static void EnsureDatabaseExists()
+    {
+        using var serverConnection = new MySqlConnection(MySqlConfig.ServerConnectionString);
+        try
+        {
+            serverConnection.Open();
+
+            string safeDbName = MySqlConfig.DatabaseName.Replace("`", "``", StringComparison.Ordinal);
+            using var command = serverConnection.CreateCommand();
+            command.CommandText = $@"
+                CREATE DATABASE IF NOT EXISTS `{safeDbName}`
+                CHARACTER SET utf8mb4
+                COLLATE utf8mb4_unicode_ci;";
+            command.ExecuteNonQuery();
+        }
+        catch (MySqlException ex)
+        {
+            throw new InvalidOperationException(
+                MySqlErrorHelper.GetFriendlyErrorMessage(ex, $"'{MySqlConfig.DatabaseName}' veritabanı oluşturulamadı."),
+                ex);
         }
     }
 
     /// <summary>
-    /// Creates all 5 relational tables with primary keys, unique constraints, and RESTRICT foreign keys.
+    /// Creates all 5 relational InnoDB tables with primary keys, unique constraints, and RESTRICT foreign keys.
     /// </summary>
-    private static void CreateTables(SqliteConnection connection)
+    private static void CreateTables(MySqlConnection connection)
     {
-        const string createTablesSql = @"
-            CREATE TABLE IF NOT EXISTS Users (
-                Id INTEGER PRIMARY KEY AUTOINCREMENT,
-                Username TEXT NOT NULL UNIQUE,
-                PasswordHash TEXT NOT NULL,
-                FullName TEXT NOT NULL,
-                Role TEXT NOT NULL CHECK (Role IN ('Admin', 'Staff')),
-                IsActive INTEGER NOT NULL DEFAULT 1,
-                CreatedAt TEXT NOT NULL
-            );
+        string[] createTableStatements =
+        [
+            @"CREATE TABLE IF NOT EXISTS Users (
+                Id INT AUTO_INCREMENT PRIMARY KEY,
+                Username VARCHAR(100) NOT NULL UNIQUE,
+                PasswordHash VARCHAR(255) NOT NULL,
+                FullName VARCHAR(150) NOT NULL,
+                Role VARCHAR(20) NOT NULL CHECK (Role IN ('Admin', 'Staff')),
+                IsActive TINYINT(1) NOT NULL DEFAULT 1,
+                CreatedAt DATETIME NOT NULL
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
 
-            CREATE TABLE IF NOT EXISTS Categories (
-                Id INTEGER PRIMARY KEY AUTOINCREMENT,
-                Name TEXT NOT NULL UNIQUE,
-                Description TEXT NOT NULL DEFAULT '',
-                CreatedAt TEXT NOT NULL
-            );
+            @"CREATE TABLE IF NOT EXISTS Categories (
+                Id INT AUTO_INCREMENT PRIMARY KEY,
+                Name VARCHAR(150) NOT NULL UNIQUE,
+                Description VARCHAR(500) NOT NULL DEFAULT '',
+                CreatedAt DATETIME NOT NULL
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
 
-            CREATE TABLE IF NOT EXISTS Suppliers (
-                Id INTEGER PRIMARY KEY AUTOINCREMENT,
-                CompanyName TEXT NOT NULL UNIQUE,
-                ContactPerson TEXT NOT NULL,
-                Phone TEXT NOT NULL,
-                Email TEXT NOT NULL,
-                CreatedAt TEXT NOT NULL
-            );
+            @"CREATE TABLE IF NOT EXISTS Suppliers (
+                Id INT AUTO_INCREMENT PRIMARY KEY,
+                CompanyName VARCHAR(200) NOT NULL UNIQUE,
+                ContactPerson VARCHAR(150) NOT NULL,
+                Phone VARCHAR(50) NOT NULL,
+                Email VARCHAR(150) NOT NULL,
+                CreatedAt DATETIME NOT NULL
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
 
-            CREATE TABLE IF NOT EXISTS Products (
-                Id INTEGER PRIMARY KEY AUTOINCREMENT,
-                Name TEXT NOT NULL,
-                SKU TEXT NOT NULL UNIQUE,
-                CategoryId INTEGER NOT NULL,
-                SupplierId INTEGER NOT NULL,
-                Unit TEXT NOT NULL CHECK (Unit IN ('kg', 'litre', 'adet', 'paket')),
-                UnitPrice REAL NOT NULL CHECK (UnitPrice >= 0),
-                CurrentStock REAL NOT NULL CHECK (CurrentStock >= 0),
-                MinStockLevel REAL NOT NULL CHECK (MinStockLevel >= 0),
-                CreatedAt TEXT NOT NULL,
-                FOREIGN KEY (CategoryId) REFERENCES Categories(Id) ON DELETE RESTRICT,
-                FOREIGN KEY (SupplierId) REFERENCES Suppliers(Id) ON DELETE RESTRICT
-            );
+            @"CREATE TABLE IF NOT EXISTS Products (
+                Id INT AUTO_INCREMENT PRIMARY KEY,
+                Name VARCHAR(200) NOT NULL,
+                SKU VARCHAR(50) NOT NULL UNIQUE,
+                CategoryId INT NOT NULL,
+                SupplierId INT NOT NULL,
+                Unit VARCHAR(20) NOT NULL CHECK (Unit IN ('kg', 'litre', 'adet', 'paket')),
+                UnitPrice DECIMAL(12,2) NOT NULL CHECK (UnitPrice >= 0),
+                CurrentStock DECIMAL(12,2) NOT NULL CHECK (CurrentStock >= 0),
+                MinStockLevel DECIMAL(12,2) NOT NULL CHECK (MinStockLevel >= 0),
+                CreatedAt DATETIME NOT NULL,
+                CONSTRAINT FK_Products_Categories FOREIGN KEY (CategoryId) REFERENCES Categories(Id) ON DELETE RESTRICT,
+                CONSTRAINT FK_Products_Suppliers FOREIGN KEY (SupplierId) REFERENCES Suppliers(Id) ON DELETE RESTRICT
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
 
-            CREATE TABLE IF NOT EXISTS StockTransactions (
-                Id INTEGER PRIMARY KEY AUTOINCREMENT,
-                ProductId INTEGER NOT NULL,
-                UserId INTEGER NOT NULL,
-                TransactionType TEXT NOT NULL CHECK (TransactionType IN ('IN', 'OUT', 'WASTE')),
-                Quantity REAL NOT NULL CHECK (Quantity > 0),
-                UnitPrice REAL NOT NULL CHECK (UnitPrice >= 0),
-                TransactionDate TEXT NOT NULL,
-                Notes TEXT NOT NULL DEFAULT '',
-                CreatedAt TEXT NOT NULL,
-                FOREIGN KEY (ProductId) REFERENCES Products(Id) ON DELETE RESTRICT,
-                FOREIGN KEY (UserId) REFERENCES Users(Id) ON DELETE RESTRICT
-            );";
+            @"CREATE TABLE IF NOT EXISTS StockTransactions (
+                Id INT AUTO_INCREMENT PRIMARY KEY,
+                ProductId INT NOT NULL,
+                UserId INT NOT NULL,
+                TransactionType VARCHAR(20) NOT NULL CHECK (TransactionType IN ('IN', 'OUT', 'WASTE')),
+                Quantity DECIMAL(12,2) NOT NULL CHECK (Quantity > 0),
+                UnitPrice DECIMAL(12,2) NOT NULL CHECK (UnitPrice >= 0),
+                TransactionDate DATETIME NOT NULL,
+                Notes VARCHAR(500) NOT NULL DEFAULT '',
+                CreatedAt DATETIME NOT NULL,
+                CONSTRAINT FK_StockTransactions_Products FOREIGN KEY (ProductId) REFERENCES Products(Id) ON DELETE RESTRICT,
+                CONSTRAINT FK_StockTransactions_Users FOREIGN KEY (UserId) REFERENCES Users(Id) ON DELETE RESTRICT
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;"
+        ];
 
         try
         {
-            using var command = connection.CreateCommand();
-            command.CommandText = createTablesSql;
-            command.ExecuteNonQuery();
+            foreach (string sql in createTableStatements)
+            {
+                using var command = connection.CreateCommand();
+                command.CommandText = sql;
+                command.ExecuteNonQuery();
+            }
         }
-        catch (Exception ex)
+        catch (MySqlException ex)
         {
-            throw new InvalidOperationException("Failed to create relational database tables.", ex);
+            throw new InvalidOperationException(
+                MySqlErrorHelper.GetFriendlyErrorMessage(ex, "İlişkisel veritabanı tabloları oluşturulamadı."),
+                ex);
         }
     }
 
     /// <summary>
     /// Seeds realistic initial cafe data on first run if the core tables are empty.
     /// </summary>
-    private static void SeedInitialData(SqliteConnection connection)
+    private static void SeedInitialData(MySqlConnection connection)
     {
         try
         {
@@ -161,40 +200,40 @@ public static class DatabaseHelper
             using var transaction = connection.BeginTransaction();
             try
             {
-                string nowIso = DateTime.Now.ToString("O", CultureInfo.InvariantCulture);
+                DateTime now = DateTime.Now;
 
                 // 1. Seed 2 users (Admin & Staff)
-                int adminId = InsertUser(connection, transaction, "admin", "admin123", "Kafe Müdürü", "Admin", true, nowIso);
-                int baristaId = InsertUser(connection, transaction, "barista", "barista123", "Baş Barista", "Staff", true, nowIso);
+                int adminId = InsertUser(connection, transaction, "admin", "admin123", "Kafe Müdürü", "Admin", true, now);
+                int baristaId = InsertUser(connection, transaction, "barista", "barista123", "Baş Barista", "Staff", true, now);
 
                 // 2. Seed 5 categories
-                int catCoffeeId = InsertCategory(connection, transaction, "Kahve Çekirdekleri", "Espresso, filtre ve yöresel kahve çekirdekleri", nowIso);
-                int catDairyId = InsertCategory(connection, transaction, "Süt ve Süt Ürünleri", "Günlük sütler ve bitkisel süt alternatifleri", nowIso);
-                int catSyrupId = InsertCategory(connection, transaction, "Şuruplar ve Soslar", "Aromalı kahve şurupları ve tatlı sosları", nowIso);
-                int catPastryId = InsertCategory(connection, transaction, "Pastane ve Tatlı", "Günlük pasta, cheesecake ve fırın ürünleri", nowIso);
-                int catSuppliesId = InsertCategory(connection, transaction, "Sarf Malzeme", "Bardak, kapak, peçete ve paket servis malzemeleri", nowIso);
+                int catCoffeeId = InsertCategory(connection, transaction, "Kahve Çekirdekleri", "Espresso, filtre ve yöresel kahve çekirdekleri", now);
+                int catDairyId = InsertCategory(connection, transaction, "Süt ve Süt Ürünleri", "Günlük sütler ve bitkisel süt alternatifleri", now);
+                int catSyrupId = InsertCategory(connection, transaction, "Şuruplar ve Soslar", "Aromalı kahve şurupları ve tatlı sosları", now);
+                int catPastryId = InsertCategory(connection, transaction, "Pastane ve Tatlı", "Günlük pasta, cheesecake ve fırın ürünleri", now);
+                int catSuppliesId = InsertCategory(connection, transaction, "Sarf Malzeme", "Bardak, kapak, peçete ve paket servis malzemeleri", now);
 
                 // 3. Seed 3 suppliers
-                int supRoasterId = InsertSupplier(connection, transaction, "Anadolu Kavurma A.Ş.", "Mehmet Kaya", "+90 212 555 0101", "siparis@anadolukavurma.com", nowIso);
-                int supDairyId = InsertSupplier(connection, transaction, "Taze Çiftlik Süt Ürünleri", "Ayşe Demir", "+90 216 555 0202", "satis@tazeciftlik.com", nowIso);
-                int supBaristaId = InsertSupplier(connection, transaction, "Gurme Barista Tedarik", "Can Yılmaz", "+90 212 555 0303", "destek@gurmebarista.com", nowIso);
+                int supRoasterId = InsertSupplier(connection, transaction, "Anadolu Kavurma A.Ş.", "Mehmet Kaya", "+90 212 555 0101", "siparis@anadolukavurma.com", now);
+                int supDairyId = InsertSupplier(connection, transaction, "Taze Çiftlik Süt Ürünleri", "Ayşe Demir", "+90 216 555 0202", "satis@tazeciftlik.com", now);
+                int supBaristaId = InsertSupplier(connection, transaction, "Gurme Barista Tedarik", "Can Yılmaz", "+90 212 555 0303", "destek@gurmebarista.com", now);
 
                 // 4. Seed 8 realistic cafe products (including 3 low-stock items where CurrentStock <= MinStockLevel)
-                int prodEspressoId = InsertProduct(connection, transaction, "Espresso Çekirdek 1kg", "KAH-001", catCoffeeId, supRoasterId, "paket", 650.00m, 18m, 8m, nowIso);
-                int prodFilterId = InsertProduct(connection, transaction, "Filtre Kahve Çekirdek 1kg", "KAH-002", catCoffeeId, supRoasterId, "paket", 580.00m, 4m, 5m, nowIso);
-                int prodMilkId = InsertProduct(connection, transaction, "Tam Yağlı Süt 1L", "SUT-001", catDairyId, supDairyId, "litre", 42.50m, 36m, 15m, nowIso);
-                int prodOatMilkId = InsertProduct(connection, transaction, "Yulaf Sütü 1L", "SUT-002", catDairyId, supDairyId, "litre", 95.00m, 6m, 10m, nowIso);
-                int prodCaramelId = InsertProduct(connection, transaction, "Karamel Şurubu 700ml", "SUR-001", catSyrupId, supBaristaId, "adet", 285.00m, 12m, 4m, nowIso);
-                InsertProduct(connection, transaction, "Beyaz Çikolata Sosu 1kg", "SUR-002", catSyrupId, supBaristaId, "kg", 340.00m, 5m, 3m, nowIso);
-                int prodCheesecakeId = InsertProduct(connection, transaction, "San Sebastian Cheesecake", "PAS-001", catPastryId, supBaristaId, "adet", 120.00m, 4m, 6m, nowIso);
-                InsertProduct(connection, transaction, "Karton Bardak 8oz (50'li)", "SRF-001", catSuppliesId, supBaristaId, "paket", 145.00m, 25m, 10m, nowIso);
+                int prodEspressoId = InsertProduct(connection, transaction, "Espresso Çekirdek 1kg", "KAH-001", catCoffeeId, supRoasterId, "paket", 650.00m, 18m, 8m, now);
+                InsertProduct(connection, transaction, "Filtre Kahve Çekirdek 1kg", "KAH-002", catCoffeeId, supRoasterId, "paket", 580.00m, 4m, 5m, now);
+                int prodMilkId = InsertProduct(connection, transaction, "Tam Yağlı Süt 1L", "SUT-001", catDairyId, supDairyId, "litre", 42.50m, 36m, 15m, now);
+                int prodOatMilkId = InsertProduct(connection, transaction, "Yulaf Sütü 1L", "SUT-002", catDairyId, supDairyId, "litre", 95.00m, 6m, 10m, now);
+                InsertProduct(connection, transaction, "Karamel Şurubu 700ml", "SUR-001", catSyrupId, supBaristaId, "adet", 285.00m, 12m, 4m, now);
+                InsertProduct(connection, transaction, "Beyaz Çikolata Sosu 1kg", "SUR-002", catSyrupId, supBaristaId, "kg", 340.00m, 5m, 3m, now);
+                int prodCheesecakeId = InsertProduct(connection, transaction, "San Sebastian Cheesecake", "PAS-001", catPastryId, supBaristaId, "adet", 120.00m, 4m, 6m, now);
+                InsertProduct(connection, transaction, "Karton Bardak 8oz (50'li)", "SRF-001", catSuppliesId, supBaristaId, "paket", 145.00m, 25m, 10m, now);
 
                 // 5. Seed 5 sample stock transactions (IN, OUT, WASTE)
-                InsertTransaction(connection, transaction, prodEspressoId, adminId, "IN", 20m, 650.00m, DateTime.Now.AddDays(-5), "Haftalık kavrum sevkiyatı teslim alındı.", nowIso);
-                InsertTransaction(connection, transaction, prodEspressoId, baristaId, "OUT", 2m, 650.00m, DateTime.Now.AddDays(-2), "Sabah vardiya espresso barı kullanımı.", nowIso);
-                InsertTransaction(connection, transaction, prodMilkId, adminId, "IN", 40m, 42.50m, DateTime.Now.AddDays(-3), "Soğuk zincir süt teslimatı.", nowIso);
-                InsertTransaction(connection, transaction, prodOatMilkId, baristaId, "OUT", 4m, 95.00m, DateTime.Now.AddDays(-1), "Günlük yulaf sütlü içecek tüketimi.", nowIso);
-                InsertTransaction(connection, transaction, prodCheesecakeId, baristaId, "WASTE", 2m, 120.00m, DateTime.Now.AddHours(-6), "Son kullanma tarihi yaklaşan dilimler zayi edildi.", nowIso);
+                InsertTransaction(connection, transaction, prodEspressoId, adminId, "IN", 20m, 650.00m, now.AddDays(-5), "Haftalık kavrum sevkiyatı teslim alındı.", now);
+                InsertTransaction(connection, transaction, prodEspressoId, baristaId, "OUT", 2m, 650.00m, now.AddDays(-2), "Sabah vardiya espresso barı kullanımı.", now);
+                InsertTransaction(connection, transaction, prodMilkId, adminId, "IN", 40m, 42.50m, now.AddDays(-3), "Soğuk zincir süt teslimatı.", now);
+                InsertTransaction(connection, transaction, prodOatMilkId, baristaId, "OUT", 4m, 95.00m, now.AddDays(-1), "Günlük yulaf sütlü içecek tüketimi.", now);
+                InsertTransaction(connection, transaction, prodCheesecakeId, baristaId, "WASTE", 2m, 120.00m, now.AddHours(-6), "Son kullanma tarihi yaklaşan dilimler zayi edildi.", now);
 
                 transaction.Commit();
             }
@@ -204,36 +243,42 @@ public static class DatabaseHelper
                 throw;
             }
         }
+        catch (MySqlException ex)
+        {
+            throw new InvalidOperationException(
+                MySqlErrorHelper.GetFriendlyErrorMessage(ex, "Başlangıç verileri yüklenemedi."),
+                ex);
+        }
         catch (Exception ex)
         {
-            throw new InvalidOperationException("Failed to seed initial database records.", ex);
+            throw new InvalidOperationException("Başlangıç verileri yüklenirken hata oluştu.", ex);
         }
     }
 
-    private static bool IsTableEmpty(SqliteConnection connection, string tableName)
+    private static bool IsTableEmpty(MySqlConnection connection, string tableName)
     {
         using var command = connection.CreateCommand();
-        command.CommandText = $"SELECT COUNT(1) FROM {tableName};";
+        command.CommandText = $"SELECT COUNT(1) FROM `{tableName}`;";
         long count = Convert.ToInt64(command.ExecuteScalar(), CultureInfo.InvariantCulture);
         return count == 0;
     }
 
     private static int InsertUser(
-        SqliteConnection connection,
-        SqliteTransaction transaction,
+        MySqlConnection connection,
+        MySqlTransaction transaction,
         string username,
         string plainPassword,
         string fullName,
         string role,
         bool isActive,
-        string createdAt)
+        DateTime createdAt)
     {
         using var cmd = connection.CreateCommand();
         cmd.Transaction = transaction;
         cmd.CommandText = @"
             INSERT INTO Users (Username, PasswordHash, FullName, Role, IsActive, CreatedAt)
             VALUES (@Username, @PasswordHash, @FullName, @Role, @IsActive, @CreatedAt);
-            SELECT last_insert_rowid();";
+            SELECT LAST_INSERT_ID();";
         cmd.Parameters.AddWithValue("@Username", username);
         cmd.Parameters.AddWithValue("@PasswordHash", PasswordHasher.HashPassword(plainPassword));
         cmd.Parameters.AddWithValue("@FullName", fullName);
@@ -244,18 +289,18 @@ public static class DatabaseHelper
     }
 
     private static int InsertCategory(
-        SqliteConnection connection,
-        SqliteTransaction transaction,
+        MySqlConnection connection,
+        MySqlTransaction transaction,
         string name,
         string description,
-        string createdAt)
+        DateTime createdAt)
     {
         using var cmd = connection.CreateCommand();
         cmd.Transaction = transaction;
         cmd.CommandText = @"
             INSERT INTO Categories (Name, Description, CreatedAt)
             VALUES (@Name, @Description, @CreatedAt);
-            SELECT last_insert_rowid();";
+            SELECT LAST_INSERT_ID();";
         cmd.Parameters.AddWithValue("@Name", name);
         cmd.Parameters.AddWithValue("@Description", description);
         cmd.Parameters.AddWithValue("@CreatedAt", createdAt);
@@ -263,20 +308,20 @@ public static class DatabaseHelper
     }
 
     private static int InsertSupplier(
-        SqliteConnection connection,
-        SqliteTransaction transaction,
+        MySqlConnection connection,
+        MySqlTransaction transaction,
         string companyName,
         string contactPerson,
         string phone,
         string email,
-        string createdAt)
+        DateTime createdAt)
     {
         using var cmd = connection.CreateCommand();
         cmd.Transaction = transaction;
         cmd.CommandText = @"
             INSERT INTO Suppliers (CompanyName, ContactPerson, Phone, Email, CreatedAt)
             VALUES (@CompanyName, @ContactPerson, @Phone, @Email, @CreatedAt);
-            SELECT last_insert_rowid();";
+            SELECT LAST_INSERT_ID();";
         cmd.Parameters.AddWithValue("@CompanyName", companyName);
         cmd.Parameters.AddWithValue("@ContactPerson", contactPerson);
         cmd.Parameters.AddWithValue("@Phone", phone);
@@ -286,8 +331,8 @@ public static class DatabaseHelper
     }
 
     private static int InsertProduct(
-        SqliteConnection connection,
-        SqliteTransaction transaction,
+        MySqlConnection connection,
+        MySqlTransaction transaction,
         string name,
         string sku,
         int categoryId,
@@ -296,14 +341,14 @@ public static class DatabaseHelper
         decimal unitPrice,
         decimal currentStock,
         decimal minStockLevel,
-        string createdAt)
+        DateTime createdAt)
     {
         using var cmd = connection.CreateCommand();
         cmd.Transaction = transaction;
         cmd.CommandText = @"
             INSERT INTO Products (Name, SKU, CategoryId, SupplierId, Unit, UnitPrice, CurrentStock, MinStockLevel, CreatedAt)
             VALUES (@Name, @SKU, @CategoryId, @SupplierId, @Unit, @UnitPrice, @CurrentStock, @MinStockLevel, @CreatedAt);
-            SELECT last_insert_rowid();";
+            SELECT LAST_INSERT_ID();";
         cmd.Parameters.AddWithValue("@Name", name);
         cmd.Parameters.AddWithValue("@SKU", sku);
         cmd.Parameters.AddWithValue("@CategoryId", categoryId);
@@ -317,8 +362,8 @@ public static class DatabaseHelper
     }
 
     private static void InsertTransaction(
-        SqliteConnection connection,
-        SqliteTransaction transaction,
+        MySqlConnection connection,
+        MySqlTransaction transaction,
         int productId,
         int userId,
         string transactionType,
@@ -326,7 +371,7 @@ public static class DatabaseHelper
         decimal unitPrice,
         DateTime transactionDate,
         string notes,
-        string createdAt)
+        DateTime createdAt)
     {
         using var cmd = connection.CreateCommand();
         cmd.Transaction = transaction;
@@ -338,7 +383,7 @@ public static class DatabaseHelper
         cmd.Parameters.AddWithValue("@TransactionType", transactionType);
         cmd.Parameters.AddWithValue("@Quantity", quantity);
         cmd.Parameters.AddWithValue("@UnitPrice", unitPrice);
-        cmd.Parameters.AddWithValue("@TransactionDate", transactionDate.ToString("O", CultureInfo.InvariantCulture));
+        cmd.Parameters.AddWithValue("@TransactionDate", transactionDate);
         cmd.Parameters.AddWithValue("@Notes", notes);
         cmd.Parameters.AddWithValue("@CreatedAt", createdAt);
         cmd.ExecuteNonQuery();

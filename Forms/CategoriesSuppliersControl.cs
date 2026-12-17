@@ -37,18 +37,25 @@ public partial class CategoriesSuppliersControl : UserControl
 
     private void ApplyTheme()
     {
+        ThemeHelper.StyleCardPanel(grpCatGrid);
+        ThemeHelper.StyleCardPanel(grpCatEditor);
+        ThemeHelper.StyleCardPanel(grpSupGrid);
+        ThemeHelper.StyleCardPanel(grpSupEditor);
+
         ThemeHelper.StyleDataGridView(dgvCategories);
         ThemeHelper.StyleDataGridView(dgvSuppliers);
 
         ThemeHelper.StyleSecondaryButton(btnCatNew);
         ThemeHelper.StylePrimaryButton(btnCatAdd);
-        ThemeHelper.StylePrimaryButton(btnCatUpdate);
+        ThemeHelper.StyleAccentButton(btnCatUpdate);
         ThemeHelper.StyleDangerButton(btnCatDelete);
 
         ThemeHelper.StyleSecondaryButton(btnSupNew);
         ThemeHelper.StylePrimaryButton(btnSupAdd);
-        ThemeHelper.StylePrimaryButton(btnSupUpdate);
+        ThemeHelper.StyleAccentButton(btnSupUpdate);
         ThemeHelper.StyleDangerButton(btnSupDelete);
+
+        ThemeHelper.ApplyInputFocusFeedback(this);
     }
 
     private void ConfigureGrids()
@@ -221,7 +228,7 @@ public partial class CategoriesSuppliersControl : UserControl
         }
         catch (Exception ex)
         {
-            string msg = SqliteErrorHelper.IsUniqueViolation(ex)
+            string msg = MySqlErrorHelper.IsUniqueViolation(ex)
                 ? "Bu isimde bir kategori zaten mevcuttur."
                 : $"Kategori eklenirken hata oluştu:\n{ex.Message}";
             MessageBox.Show(msg, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
@@ -258,7 +265,7 @@ public partial class CategoriesSuppliersControl : UserControl
         }
         catch (Exception ex)
         {
-            string msg = SqliteErrorHelper.IsUniqueViolation(ex)
+            string msg = MySqlErrorHelper.IsUniqueViolation(ex)
                 ? "Bu isimde başka bir kategori zaten mevcuttur."
                 : $"Kategori güncellenirken hata oluştu:\n{ex.Message}";
             MessageBox.Show(msg, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
@@ -294,7 +301,7 @@ public partial class CategoriesSuppliersControl : UserControl
         }
         catch (Exception ex)
         {
-            string msg = SqliteErrorHelper.IsForeignKeyViolation(ex)
+            string msg = MySqlErrorHelper.IsForeignKeyViolation(ex)
                 ? "Bu kayda bağlı ürünler bulunduğu için silinemez."
                 : $"Kategori silinirken hata oluştu:\n{ex.Message}";
             MessageBox.Show(msg, "Silme Engellendi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -413,7 +420,7 @@ public partial class CategoriesSuppliersControl : UserControl
         }
         catch (Exception ex)
         {
-            string msg = SqliteErrorHelper.IsUniqueViolation(ex)
+            string msg = MySqlErrorHelper.IsUniqueViolation(ex)
                 ? "Bu firma adına sahip bir tedarikçi zaten mevcuttur."
                 : $"Tedarikçi eklenirken hata oluştu:\n{ex.Message}";
             MessageBox.Show(msg, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
@@ -449,7 +456,7 @@ public partial class CategoriesSuppliersControl : UserControl
         }
         catch (Exception ex)
         {
-            string msg = SqliteErrorHelper.IsUniqueViolation(ex)
+            string msg = MySqlErrorHelper.IsUniqueViolation(ex)
                 ? "Bu firma adına sahip başka bir tedarikçi zaten mevcuttur."
                 : $"Tedarikçi güncellenirken hata oluştu:\n{ex.Message}";
             MessageBox.Show(msg, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
@@ -485,7 +492,7 @@ public partial class CategoriesSuppliersControl : UserControl
         }
         catch (Exception ex)
         {
-            string msg = SqliteErrorHelper.IsForeignKeyViolation(ex)
+            string msg = MySqlErrorHelper.IsForeignKeyViolation(ex)
                 ? "Bu kayda bağlı ürünler bulunduğu için silinemez."
                 : $"Tedarikçi silinirken hata oluştu:\n{ex.Message}";
             MessageBox.Show(msg, "Silme Engellendi", MessageBoxButtons.OK, MessageBoxIcon.Warning);

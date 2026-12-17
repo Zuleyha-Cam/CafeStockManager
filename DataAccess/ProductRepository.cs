@@ -1,6 +1,7 @@
 using System.Globalization;
 using CafeStockManager.Models;
-using Microsoft.Data.Sqlite;
+using CafeStockManager.Utils;
+using MySqlConnector;
 
 namespace CafeStockManager.DataAccess;
 
@@ -42,9 +43,19 @@ public class ProductRepository : IRepository<Product>
             }
             return products;
         }
+        catch (InvalidOperationException)
+        {
+            throw;
+        }
+        catch (MySqlException ex)
+        {
+            throw new InvalidOperationException(
+                MySqlErrorHelper.GetFriendlyErrorMessage(ex, "Ürünler listelenirken veritabanı hatası oluştu."),
+                ex);
+        }
         catch (Exception ex)
         {
-            throw new InvalidOperationException("Error retrieving products from database.", ex);
+            throw new InvalidOperationException("Ürünler veritabanından alınırken hata oluştu.", ex);
         }
     }
 
@@ -60,9 +71,19 @@ public class ProductRepository : IRepository<Product>
             using var reader = command.ExecuteReader();
             return reader.Read() ? MapProduct(reader) : null;
         }
+        catch (InvalidOperationException)
+        {
+            throw;
+        }
+        catch (MySqlException ex)
+        {
+            throw new InvalidOperationException(
+                MySqlErrorHelper.GetFriendlyErrorMessage(ex, $"Ürün (Id: {id}) alınırken veritabanı hatası oluştu."),
+                ex);
+        }
         catch (Exception ex)
         {
-            throw new InvalidOperationException($"Error retrieving product with Id {id}.", ex);
+            throw new InvalidOperationException($"Ürün (Id: {id}) alınırken hata oluştu.", ex);
         }
     }
 
@@ -88,9 +109,19 @@ public class ProductRepository : IRepository<Product>
             }
             return products;
         }
+        catch (InvalidOperationException)
+        {
+            throw;
+        }
+        catch (MySqlException ex)
+        {
+            throw new InvalidOperationException(
+                MySqlErrorHelper.GetFriendlyErrorMessage(ex, "Kritik stok ürünleri alınırken veritabanı hatası oluştu."),
+                ex);
+        }
         catch (Exception ex)
         {
-            throw new InvalidOperationException("Error retrieving low-stock products.", ex);
+            throw new InvalidOperationException("Kritik stok ürünleri alınırken hata oluştu.", ex);
         }
     }
 
@@ -122,9 +153,19 @@ public class ProductRepository : IRepository<Product>
             }
             return products;
         }
+        catch (InvalidOperationException)
+        {
+            throw;
+        }
+        catch (MySqlException ex)
+        {
+            throw new InvalidOperationException(
+                MySqlErrorHelper.GetFriendlyErrorMessage(ex, "Ürün araması sırasında veritabanı hatası oluştu."),
+                ex);
+        }
         catch (Exception ex)
         {
-            throw new InvalidOperationException("Error searching products.", ex);
+            throw new InvalidOperationException("Ürün araması sırasında hata oluştu.", ex);
         }
     }
 
@@ -138,7 +179,7 @@ public class ProductRepository : IRepository<Product>
             command.CommandText = @"
                 INSERT INTO Products (Name, SKU, CategoryId, SupplierId, Unit, UnitPrice, CurrentStock, MinStockLevel, CreatedAt)
                 VALUES (@Name, @SKU, @CategoryId, @SupplierId, @Unit, @UnitPrice, @CurrentStock, @MinStockLevel, @CreatedAt);
-                SELECT last_insert_rowid();";
+                SELECT LAST_INSERT_ID();";
 
             command.Parameters.AddWithValue("@Name", entity.Name);
             command.Parameters.AddWithValue("@SKU", entity.SKU);
@@ -148,15 +189,25 @@ public class ProductRepository : IRepository<Product>
             command.Parameters.AddWithValue("@UnitPrice", entity.UnitPrice);
             command.Parameters.AddWithValue("@CurrentStock", entity.CurrentStock);
             command.Parameters.AddWithValue("@MinStockLevel", entity.MinStockLevel);
-            command.Parameters.AddWithValue("@CreatedAt", entity.CreatedAt.ToString("O", CultureInfo.InvariantCulture));
+            command.Parameters.AddWithValue("@CreatedAt", entity.CreatedAt);
 
             int newId = Convert.ToInt32(command.ExecuteScalar(), CultureInfo.InvariantCulture);
             entity.Id = newId;
             return newId;
         }
+        catch (InvalidOperationException)
+        {
+            throw;
+        }
+        catch (MySqlException ex)
+        {
+            throw new InvalidOperationException(
+                MySqlErrorHelper.GetFriendlyErrorMessage(ex, $"'{entity.Name}' ürünü eklenirken veritabanı hatası oluştu."),
+                ex);
+        }
         catch (Exception ex)
         {
-            throw new InvalidOperationException($"Error adding product '{entity.Name}'.", ex);
+            throw new InvalidOperationException($"'{entity.Name}' ürünü eklenirken hata oluştu.", ex);
         }
     }
 
@@ -191,9 +242,19 @@ public class ProductRepository : IRepository<Product>
 
             return command.ExecuteNonQuery() > 0;
         }
+        catch (InvalidOperationException)
+        {
+            throw;
+        }
+        catch (MySqlException ex)
+        {
+            throw new InvalidOperationException(
+                MySqlErrorHelper.GetFriendlyErrorMessage(ex, $"Ürün (Id: {entity.Id}) güncellenirken veritabanı hatası oluştu."),
+                ex);
+        }
         catch (Exception ex)
         {
-            throw new InvalidOperationException($"Error updating product with Id {entity.Id}.", ex);
+            throw new InvalidOperationException($"Ürün (Id: {entity.Id}) güncellenirken hata oluştu.", ex);
         }
     }
 
@@ -208,13 +269,23 @@ public class ProductRepository : IRepository<Product>
 
             return command.ExecuteNonQuery() > 0;
         }
+        catch (InvalidOperationException)
+        {
+            throw;
+        }
+        catch (MySqlException ex)
+        {
+            throw new InvalidOperationException(
+                MySqlErrorHelper.GetFriendlyErrorMessage(ex, $"Ürün (Id: {id}) silinirken veritabanı hatası oluştu."),
+                ex);
+        }
         catch (Exception ex)
         {
-            throw new InvalidOperationException($"Error deleting product with Id {id}.", ex);
+            throw new InvalidOperationException($"Ürün (Id: {id}) silinirken hata oluştu.", ex);
         }
     }
 
-    private static Product MapProduct(SqliteDataReader reader)
+    private static Product MapProduct(MySqlDataReader reader)
     {
         return new Product(
             id: reader.GetInt32(0),
@@ -228,7 +299,7 @@ public class ProductRepository : IRepository<Product>
             unitPrice: reader.GetDecimal(8),
             currentStock: reader.GetDecimal(9),
             minStockLevel: reader.GetDecimal(10),
-            createdAt: DateTime.Parse(reader.GetString(11), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind)
+            createdAt: reader.GetDateTime(11)
         );
     }
 }

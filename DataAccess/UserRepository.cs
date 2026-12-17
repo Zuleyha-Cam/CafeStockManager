@@ -1,7 +1,7 @@
 using System.Globalization;
 using CafeStockManager.Models;
 using CafeStockManager.Utils;
-using Microsoft.Data.Sqlite;
+using MySqlConnector;
 
 namespace CafeStockManager.DataAccess;
 
@@ -29,9 +29,19 @@ public class UserRepository : IRepository<User>
             }
             return users;
         }
+        catch (InvalidOperationException)
+        {
+            throw;
+        }
+        catch (MySqlException ex)
+        {
+            throw new InvalidOperationException(
+                MySqlErrorHelper.GetFriendlyErrorMessage(ex, "Kullanıcılar listelenirken veritabanı hatası oluştu."),
+                ex);
+        }
         catch (Exception ex)
         {
-            throw new InvalidOperationException("Error retrieving users from database.", ex);
+            throw new InvalidOperationException("Kullanıcılar veritabanından alınırken hata oluştu.", ex);
         }
     }
 
@@ -50,9 +60,19 @@ public class UserRepository : IRepository<User>
             using var reader = command.ExecuteReader();
             return reader.Read() ? MapUser(reader) : null;
         }
+        catch (InvalidOperationException)
+        {
+            throw;
+        }
+        catch (MySqlException ex)
+        {
+            throw new InvalidOperationException(
+                MySqlErrorHelper.GetFriendlyErrorMessage(ex, $"Kullanıcı (Id: {id}) alınırken veritabanı hatası oluştu."),
+                ex);
+        }
         catch (Exception ex)
         {
-            throw new InvalidOperationException($"Error retrieving user with Id {id}.", ex);
+            throw new InvalidOperationException($"Kullanıcı (Id: {id}) alınırken hata oluştu.", ex);
         }
     }
 
@@ -71,9 +91,19 @@ public class UserRepository : IRepository<User>
             using var reader = command.ExecuteReader();
             return reader.Read() ? MapUser(reader) : null;
         }
+        catch (InvalidOperationException)
+        {
+            throw;
+        }
+        catch (MySqlException ex)
+        {
+            throw new InvalidOperationException(
+                MySqlErrorHelper.GetFriendlyErrorMessage(ex, $"Kullanıcı '{username}' sorgulanırken veritabanı hatası oluştu."),
+                ex);
+        }
         catch (Exception ex)
         {
-            throw new InvalidOperationException($"Error retrieving user '{username}'.", ex);
+            throw new InvalidOperationException($"Kullanıcı '{username}' sorgulanırken hata oluştu.", ex);
         }
     }
 
@@ -92,9 +122,13 @@ public class UserRepository : IRepository<User>
 
             return PasswordHasher.VerifyPassword(plainPassword, user.PasswordHash) ? user : null;
         }
+        catch (InvalidOperationException)
+        {
+            throw;
+        }
         catch (Exception ex)
         {
-            throw new InvalidOperationException("Error authenticating user.", ex);
+            throw new InvalidOperationException("Kullanıcı doğrulama sırasında hata oluştu.", ex);
         }
     }
 
@@ -108,22 +142,32 @@ public class UserRepository : IRepository<User>
             command.CommandText = @"
                 INSERT INTO Users (Username, PasswordHash, FullName, Role, IsActive, CreatedAt)
                 VALUES (@Username, @PasswordHash, @FullName, @Role, @IsActive, @CreatedAt);
-                SELECT last_insert_rowid();";
+                SELECT LAST_INSERT_ID();";
 
             command.Parameters.AddWithValue("@Username", entity.Username);
             command.Parameters.AddWithValue("@PasswordHash", entity.PasswordHash);
             command.Parameters.AddWithValue("@FullName", entity.FullName);
             command.Parameters.AddWithValue("@Role", entity.Role);
             command.Parameters.AddWithValue("@IsActive", entity.IsActive ? 1 : 0);
-            command.Parameters.AddWithValue("@CreatedAt", entity.CreatedAt.ToString("O", CultureInfo.InvariantCulture));
+            command.Parameters.AddWithValue("@CreatedAt", entity.CreatedAt);
 
             int newId = Convert.ToInt32(command.ExecuteScalar(), CultureInfo.InvariantCulture);
             entity.Id = newId;
             return newId;
         }
+        catch (InvalidOperationException)
+        {
+            throw;
+        }
+        catch (MySqlException ex)
+        {
+            throw new InvalidOperationException(
+                MySqlErrorHelper.GetFriendlyErrorMessage(ex, $"'{entity.Username}' kullanıcısı eklenirken veritabanı hatası oluştu."),
+                ex);
+        }
         catch (Exception ex)
         {
-            throw new InvalidOperationException($"Error adding user '{entity.Username}'.", ex);
+            throw new InvalidOperationException($"'{entity.Username}' kullanıcısı eklenirken hata oluştu.", ex);
         }
     }
 
@@ -152,9 +196,19 @@ public class UserRepository : IRepository<User>
 
             return command.ExecuteNonQuery() > 0;
         }
+        catch (InvalidOperationException)
+        {
+            throw;
+        }
+        catch (MySqlException ex)
+        {
+            throw new InvalidOperationException(
+                MySqlErrorHelper.GetFriendlyErrorMessage(ex, $"Kullanıcı (Id: {entity.Id}) güncellenirken veritabanı hatası oluştu."),
+                ex);
+        }
         catch (Exception ex)
         {
-            throw new InvalidOperationException($"Error updating user with Id {entity.Id}.", ex);
+            throw new InvalidOperationException($"Kullanıcı (Id: {entity.Id}) güncellenirken hata oluştu.", ex);
         }
     }
 
@@ -169,13 +223,23 @@ public class UserRepository : IRepository<User>
 
             return command.ExecuteNonQuery() > 0;
         }
+        catch (InvalidOperationException)
+        {
+            throw;
+        }
+        catch (MySqlException ex)
+        {
+            throw new InvalidOperationException(
+                MySqlErrorHelper.GetFriendlyErrorMessage(ex, $"Kullanıcı (Id: {id}) silinirken veritabanı hatası oluştu."),
+                ex);
+        }
         catch (Exception ex)
         {
-            throw new InvalidOperationException($"Error deleting user with Id {id}.", ex);
+            throw new InvalidOperationException($"Kullanıcı (Id: {id}) silinirken hata oluştu.", ex);
         }
     }
 
-    private static User MapUser(SqliteDataReader reader)
+    private static User MapUser(MySqlDataReader reader)
     {
         return new User(
             id: reader.GetInt32(0),
@@ -183,8 +247,8 @@ public class UserRepository : IRepository<User>
             passwordHash: reader.GetString(2),
             fullName: reader.GetString(3),
             role: reader.GetString(4),
-            isActive: reader.GetInt32(5) == 1,
-            createdAt: DateTime.Parse(reader.GetString(6), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind)
+            isActive: reader.GetBoolean(5),
+            createdAt: reader.GetDateTime(6)
         );
     }
 }

@@ -47,6 +47,7 @@ public partial class MainForm : Form
     private void ApplyThemeAndSessionState()
     {
         ThemeHelper.StyleSecondaryButton(btnHeaderLogout);
+        ThemeHelper.StyleSecondaryButton(btnSidebarLogout);
 
         string fullName = CurrentSession.DisplayName;
         string roleText = CurrentSession.RoleDisplayName;
@@ -54,11 +55,39 @@ public partial class MainForm : Form
 
         lblUserGreeting.Text = fullName;
         lblRoleBadge.Text = isAdmin ? "ADMIN • Tam Yetki" : "STAFF • Operasyonel Yetki";
-        lblRoleBadge.BackColor = isAdmin ? ThemeHelper.SuccessGreen : ThemeHelper.InfoBlue;
+        lblRoleBadge.BackColor = isAdmin ? ThemeHelper.RoastAccent : ThemeHelper.ChampagneGold;
+
+        pnlHeader.BorderStyle = BorderStyle.None;
+        pnlHeader.Paint += (_, e) =>
+        {
+            using var pen = new Pen(ThemeHelper.SubtleBorder, 1);
+            e.Graphics.DrawLine(pen, 0, pnlHeader.Height - 1, pnlHeader.Width, pnlHeader.Height - 1);
+        };
+
+        pnlSidebar.Paint += (_, e) =>
+        {
+            using var pen = new Pen(ThemeHelper.SubtleBorder, 1);
+            e.Graphics.DrawLine(pen, pnlSidebar.Width - 1, 0, pnlSidebar.Width - 1, pnlSidebar.Height);
+        };
+
+        pnlSidebarBrand.Paint += (_, e) =>
+        {
+            using var pen = new Pen(ThemeHelper.SubtleBorder, 1);
+            e.Graphics.DrawLine(pen, 16, pnlSidebarBrand.Height - 1, pnlSidebarBrand.Width - 16, pnlSidebarBrand.Height - 1);
+        };
+
+        pnlSidebarFooter.Paint += (_, e) =>
+        {
+            using var pen = new Pen(ThemeHelper.SubtleBorder, 1);
+            e.Graphics.DrawLine(pen, 16, 0, pnlSidebarFooter.Width - 16, 0);
+        };
+
+        menuStripMain.ForeColor = ThemeHelper.TextPrimary;
+        statusStripMain.ForeColor = ThemeHelper.TextSecondary;
 
         tsslUser.Text = $"Kullanıcı: {fullName} ({CurrentSession.CurrentUser?.Username ?? "-"})";
         tsslRole.Text = $"Rol: {roleText}";
-        tsslDatabase.Text = $"Veritabanı: {Path.GetFileName(DatabaseHelper.DatabasePath)} (Bağlı)";
+        tsslDatabase.Text = $"MySQL: {DatabaseHelper.DatabaseName} (Bağlı)";
 
         // Reflect role privileges visually in sidebar & menu labels
         if (!isAdmin)
@@ -95,7 +124,9 @@ public partial class MainForm : Form
         switch (module)
         {
             case AppModule.Dashboard:
-                ShowModuleControl("Dashboard (Özet Paneli)", new DashboardUserControl());
+                var dashboardControl = new DashboardUserControl();
+                dashboardControl.QuickNavigateRequested += NavigateToModule;
+                ShowModuleControl("Dashboard (Özet Paneli)", dashboardControl);
                 break;
 
             case AppModule.Products:

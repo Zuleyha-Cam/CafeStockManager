@@ -47,12 +47,16 @@ public partial class ProductsControl : UserControl
 
     private void ApplyTheme()
     {
-        ThemeHelper.StyleSecondaryButton(btnRefresh);
+        ThemeHelper.StyleRefreshButton(btnRefresh);
         ThemeHelper.StyleSecondaryButton(btnClear);
         ThemeHelper.StylePrimaryButton(btnAdd);
-        ThemeHelper.StylePrimaryButton(btnUpdate);
+        ThemeHelper.StyleAccentButton(btnUpdate);
         ThemeHelper.StyleDangerButton(btnDelete);
+        ThemeHelper.StyleCardPanel(pnlFilterBar);
+        ThemeHelper.StyleCardPanel(grpGrid);
+        ThemeHelper.StyleCardPanel(grpEditor);
         ThemeHelper.StyleDataGridView(dgvProducts);
+        ThemeHelper.ApplyInputFocusFeedback(this);
     }
 
     private void ConfigureUnits()
@@ -410,7 +414,7 @@ public partial class ProductsControl : UserControl
         }
         catch (Exception ex)
         {
-            string msg = SqliteErrorHelper.IsUniqueViolation(ex)
+            string msg = MySqlErrorHelper.IsUniqueViolation(ex)
                 ? "Bu SKU koduna sahip bir ürün zaten mevcuttur."
                 : $"Ürün eklenirken hata oluştu:\n{ex.Message}";
             MessageBox.Show(msg, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
@@ -453,7 +457,7 @@ public partial class ProductsControl : UserControl
         }
         catch (Exception ex)
         {
-            string msg = SqliteErrorHelper.IsUniqueViolation(ex)
+            string msg = MySqlErrorHelper.IsUniqueViolation(ex)
                 ? "Bu SKU koduna sahip başka bir ürün zaten mevcuttur."
                 : $"Ürün güncellenirken hata oluştu:\n{ex.Message}";
             MessageBox.Show(msg, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
@@ -496,7 +500,7 @@ public partial class ProductsControl : UserControl
         }
         catch (Exception ex)
         {
-            string msg = SqliteErrorHelper.IsForeignKeyViolation(ex)
+            string msg = MySqlErrorHelper.IsForeignKeyViolation(ex)
                 ? "Bu ürüne ait stok hareketleri bulunduğu için silinemez."
                 : $"Ürün silinirken hata oluştu:\n{ex.Message}";
             MessageBox.Show(msg, "Silme Engellendi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -518,12 +522,12 @@ public partial class ProductsControl : UserControl
         if (product.IsLowStock)
         {
             e.CellStyle ??= new DataGridViewCellStyle();
-            e.CellStyle.BackColor = Color.FromArgb(255, 234, 236);
-            e.CellStyle.SelectionBackColor = Color.FromArgb(252, 210, 214);
+            e.CellStyle.BackColor = ThemeHelper.LowStockRowBack;
+            e.CellStyle.SelectionBackColor = ThemeHelper.LowStockSelectionBack;
 
             if (dgvProducts.Columns[e.ColumnIndex].Name == "colCurrentStock")
             {
-                e.CellStyle.ForeColor = ThemeHelper.DangerRed;
+                e.CellStyle.ForeColor = ThemeHelper.LowStockAlertText;
                 e.CellStyle.Font = ThemeHelper.BodyBoldFont;
             }
         }

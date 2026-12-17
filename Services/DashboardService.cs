@@ -1,6 +1,8 @@
 using System.Globalization;
 using CafeStockManager.DataAccess;
 using CafeStockManager.Models;
+using CafeStockManager.Utils;
+using MySqlConnector;
 
 namespace CafeStockManager.Services;
 
@@ -31,7 +33,7 @@ public sealed class DashboardSummary
 }
 
 /// <summary>
-/// Service that queries cafestock.db via repositories and SQL aggregations
+/// Service that queries cafestock_db via repositories and MySQL aggregations
 /// to produce live Dashboard metrics.
 /// </summary>
 public sealed class DashboardService
@@ -49,7 +51,7 @@ public sealed class DashboardService
 
     /// <summary>
     /// Fetches live KPI counts, estimated total inventory value, critical low-stock items,
-    /// and category-wise stock summaries from cafestock.db.
+    /// and category-wise stock summaries from cafestock_db.
     /// </summary>
     public DashboardSummary GetDashboardSummary()
     {
@@ -68,7 +70,7 @@ public sealed class DashboardService
                 using var reader = productStatsCmd.ExecuteReader();
                 if (reader.Read())
                 {
-                    totalProductsCount = reader.GetInt32(0);
+                    totalProductsCount = Convert.ToInt32(reader.GetValue(0), CultureInfo.InvariantCulture);
                     totalInventoryValue = reader.GetDecimal(1);
                 }
                 else
@@ -80,19 +82,21 @@ public sealed class DashboardService
 
             int totalTransactionsCount;
             int todayTransactionsCount;
-            string todayPrefix = DateTime.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+            DateTime todayStart = DateTime.Today;
+            DateTime tomorrowStart = todayStart.AddDays(1);
             using (var txStatsCmd = connection.CreateCommand())
             {
                 txStatsCmd.CommandText = @"
                     SELECT COUNT(1),
-                           COALESCE(SUM(CASE WHEN substr(TransactionDate, 1, 10) = @TodayDate THEN 1 ELSE 0 END), 0)
+                           COALESCE(SUM(CASE WHEN TransactionDate >= @TodayStart AND TransactionDate < @TomorrowStart THEN 1 ELSE 0 END), 0)
                     FROM StockTransactions;";
-                txStatsCmd.Parameters.AddWithValue("@TodayDate", todayPrefix);
+                txStatsCmd.Parameters.AddWithValue("@TodayStart", todayStart);
+                txStatsCmd.Parameters.AddWithValue("@TomorrowStart", tomorrowStart);
                 using var reader = txStatsCmd.ExecuteReader();
                 if (reader.Read())
                 {
-                    totalTransactionsCount = reader.GetInt32(0);
-                    todayTransactionsCount = reader.GetInt32(1);
+                    totalTransactionsCount = Convert.ToInt32(reader.GetValue(0), CultureInfo.InvariantCulture);
+                    todayTransactionsCount = Convert.ToInt32(reader.GetValue(1), CultureInfo.InvariantCulture);
                 }
                 else
                 {
@@ -124,7 +128,7 @@ public sealed class DashboardService
                     {
                         CategoryId = reader.GetInt32(0),
                         CategoryName = reader.GetString(1),
-                        ProductCount = reader.GetInt32(2),
+                        ProductCount = Convert.ToInt32(reader.GetValue(2), CultureInfo.InvariantCulture),
                         TotalStockQuantity = reader.GetDecimal(3),
                         TotalInventoryValue = reader.GetDecimal(4)
                     });
@@ -141,6 +145,16 @@ public sealed class DashboardService
                 LowStockProducts = lowStockProducts,
                 CategorySummaries = categorySummaries
             };
+        }
+        catch (InvalidOperationException)
+        {
+            throw;
+        }
+        catch (MySqlException ex)
+        {
+            throw new InvalidOperationException(
+                MySqlErrorHelper.GetFriendlyErrorMessage(ex, "Dashboard verileri yüklenirken veritabanı hatası oluştu."),
+                ex);
         }
         catch (Exception ex)
         {

@@ -1,6 +1,7 @@
 using System.Globalization;
 using CafeStockManager.Models;
-using Microsoft.Data.Sqlite;
+using CafeStockManager.Utils;
+using MySqlConnector;
 
 namespace CafeStockManager.DataAccess;
 
@@ -41,9 +42,19 @@ public class StockTransactionRepository : IRepository<StockTransaction>
             }
             return transactions;
         }
+        catch (InvalidOperationException)
+        {
+            throw;
+        }
+        catch (MySqlException ex)
+        {
+            throw new InvalidOperationException(
+                MySqlErrorHelper.GetFriendlyErrorMessage(ex, "Stok hareketleri listelenirken veritabanı hatası oluştu."),
+                ex);
+        }
         catch (Exception ex)
         {
-            throw new InvalidOperationException("Error retrieving stock transactions from database.", ex);
+            throw new InvalidOperationException("Stok hareketleri veritabanından alınırken hata oluştu.", ex);
         }
     }
 
@@ -59,9 +70,19 @@ public class StockTransactionRepository : IRepository<StockTransaction>
             using var reader = command.ExecuteReader();
             return reader.Read() ? MapTransaction(reader) : null;
         }
+        catch (InvalidOperationException)
+        {
+            throw;
+        }
+        catch (MySqlException ex)
+        {
+            throw new InvalidOperationException(
+                MySqlErrorHelper.GetFriendlyErrorMessage(ex, $"Stok hareketi (Id: {id}) alınırken veritabanı hatası oluştu."),
+                ex);
+        }
         catch (Exception ex)
         {
-            throw new InvalidOperationException($"Error retrieving stock transaction with Id {id}.", ex);
+            throw new InvalidOperationException($"Stok hareketi (Id: {id}) alınırken hata oluştu.", ex);
         }
     }
 
@@ -85,9 +106,19 @@ public class StockTransactionRepository : IRepository<StockTransaction>
             }
             return transactions;
         }
+        catch (InvalidOperationException)
+        {
+            throw;
+        }
+        catch (MySqlException ex)
+        {
+            throw new InvalidOperationException(
+                MySqlErrorHelper.GetFriendlyErrorMessage(ex, $"Ürün (Id: {productId}) stok hareketleri alınırken veritabanı hatası oluştu."),
+                ex);
+        }
         catch (Exception ex)
         {
-            throw new InvalidOperationException($"Error retrieving stock transactions for product Id {productId}.", ex);
+            throw new InvalidOperationException($"Ürün (Id: {productId}) stok hareketleri alınırken hata oluştu.", ex);
         }
     }
 
@@ -110,19 +141,19 @@ public class StockTransactionRepository : IRepository<StockTransaction>
                 using (var stockCheckCmd = connection.CreateCommand())
                 {
                     stockCheckCmd.Transaction = dbTransaction;
-                    stockCheckCmd.CommandText = "SELECT CurrentStock FROM Products WHERE Id = @ProductId;";
+                    stockCheckCmd.CommandText = "SELECT CurrentStock FROM Products WHERE Id = @ProductId FOR UPDATE;";
                     stockCheckCmd.Parameters.AddWithValue("@ProductId", entity.ProductId);
 
                     object? result = stockCheckCmd.ExecuteScalar();
                     if (result is null || result == DBNull.Value)
                     {
-                        throw new InvalidOperationException($"Product with Id {entity.ProductId} does not exist.");
+                        throw new InvalidOperationException($"Id değeri {entity.ProductId} olan ürün veritabanında bulunamadı.");
                     }
 
                     decimal currentStock = Convert.ToDecimal(result, CultureInfo.InvariantCulture);
                     if (currentStock + stockDelta < 0)
                     {
-                        throw new InvalidOperationException("Insufficient stock for the requested OUT/WASTE transaction.");
+                        throw new InvalidOperationException("Çıkış veya fire işlemi için mevcut stok yetersiz.");
                     }
                 }
 
@@ -145,16 +176,16 @@ public class StockTransactionRepository : IRepository<StockTransaction>
                     insertCmd.CommandText = @"
                         INSERT INTO StockTransactions (ProductId, UserId, TransactionType, Quantity, UnitPrice, TransactionDate, Notes, CreatedAt)
                         VALUES (@ProductId, @UserId, @TransactionType, @Quantity, @UnitPrice, @TransactionDate, @Notes, @CreatedAt);
-                        SELECT last_insert_rowid();";
+                        SELECT LAST_INSERT_ID();";
 
                     insertCmd.Parameters.AddWithValue("@ProductId", entity.ProductId);
                     insertCmd.Parameters.AddWithValue("@UserId", entity.UserId);
                     insertCmd.Parameters.AddWithValue("@TransactionType", entity.TransactionType);
                     insertCmd.Parameters.AddWithValue("@Quantity", entity.Quantity);
                     insertCmd.Parameters.AddWithValue("@UnitPrice", entity.UnitPrice);
-                    insertCmd.Parameters.AddWithValue("@TransactionDate", entity.TransactionDate.ToString("O", CultureInfo.InvariantCulture));
+                    insertCmd.Parameters.AddWithValue("@TransactionDate", entity.TransactionDate);
                     insertCmd.Parameters.AddWithValue("@Notes", entity.Notes);
-                    insertCmd.Parameters.AddWithValue("@CreatedAt", entity.CreatedAt.ToString("O", CultureInfo.InvariantCulture));
+                    insertCmd.Parameters.AddWithValue("@CreatedAt", entity.CreatedAt);
 
                     newId = Convert.ToInt32(insertCmd.ExecuteScalar(), CultureInfo.InvariantCulture);
                 }
@@ -169,9 +200,19 @@ public class StockTransactionRepository : IRepository<StockTransaction>
                 throw;
             }
         }
+        catch (InvalidOperationException)
+        {
+            throw;
+        }
+        catch (MySqlException ex)
+        {
+            throw new InvalidOperationException(
+                MySqlErrorHelper.GetFriendlyErrorMessage(ex, "Stok hareketi eklenirken veritabanı hatası oluştu."),
+                ex);
+        }
         catch (Exception ex)
         {
-            throw new InvalidOperationException("Error adding stock transaction.", ex);
+            throw new InvalidOperationException("Stok hareketi eklenirken hata oluştu.", ex);
         }
     }
 
@@ -199,14 +240,24 @@ public class StockTransactionRepository : IRepository<StockTransaction>
             command.Parameters.AddWithValue("@TransactionType", entity.TransactionType);
             command.Parameters.AddWithValue("@Quantity", entity.Quantity);
             command.Parameters.AddWithValue("@UnitPrice", entity.UnitPrice);
-            command.Parameters.AddWithValue("@TransactionDate", entity.TransactionDate.ToString("O", CultureInfo.InvariantCulture));
+            command.Parameters.AddWithValue("@TransactionDate", entity.TransactionDate);
             command.Parameters.AddWithValue("@Notes", entity.Notes);
 
             return command.ExecuteNonQuery() > 0;
         }
+        catch (InvalidOperationException)
+        {
+            throw;
+        }
+        catch (MySqlException ex)
+        {
+            throw new InvalidOperationException(
+                MySqlErrorHelper.GetFriendlyErrorMessage(ex, $"Stok hareketi (Id: {entity.Id}) güncellenirken veritabanı hatası oluştu."),
+                ex);
+        }
         catch (Exception ex)
         {
-            throw new InvalidOperationException($"Error updating stock transaction with Id {entity.Id}.", ex);
+            throw new InvalidOperationException($"Stok hareketi (Id: {entity.Id}) güncellenirken hata oluştu.", ex);
         }
     }
 
@@ -221,13 +272,23 @@ public class StockTransactionRepository : IRepository<StockTransaction>
 
             return command.ExecuteNonQuery() > 0;
         }
+        catch (InvalidOperationException)
+        {
+            throw;
+        }
+        catch (MySqlException ex)
+        {
+            throw new InvalidOperationException(
+                MySqlErrorHelper.GetFriendlyErrorMessage(ex, $"Stok hareketi (Id: {id}) silinirken veritabanı hatası oluştu."),
+                ex);
+        }
         catch (Exception ex)
         {
-            throw new InvalidOperationException($"Error deleting stock transaction with Id {id}.", ex);
+            throw new InvalidOperationException($"Stok hareketi (Id: {id}) silinirken hata oluştu.", ex);
         }
     }
 
-    private static StockTransaction MapTransaction(SqliteDataReader reader)
+    private static StockTransaction MapTransaction(MySqlDataReader reader)
     {
         return new StockTransaction(
             id: reader.GetInt32(0),
@@ -238,9 +299,9 @@ public class StockTransactionRepository : IRepository<StockTransaction>
             transactionType: reader.GetString(5),
             quantity: reader.GetDecimal(6),
             unitPrice: reader.GetDecimal(7),
-            transactionDate: DateTime.Parse(reader.GetString(8), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind),
+            transactionDate: reader.GetDateTime(8),
             notes: reader.GetString(9),
-            createdAt: DateTime.Parse(reader.GetString(10), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind)
+            createdAt: reader.GetDateTime(10)
         );
     }
 }

@@ -1,7 +1,8 @@
 using System.Globalization;
 using CafeStockManager.DataAccess;
 using CafeStockManager.Models;
-using Microsoft.Data.Sqlite;
+using CafeStockManager.Utils;
+using MySqlConnector;
 
 namespace CafeStockManager.Services;
 
@@ -14,7 +15,7 @@ public sealed class StockTransactionService
     private static readonly string[] AllowedTypes = ["IN", "OUT", "WASTE"];
 
     /// <summary>
-    /// Records a stock movement inside a SQLite transaction and updates Products.CurrentStock atomically.
+    /// Records a stock movement inside a MySQL transaction and updates Products.CurrentStock atomically.
     /// </summary>
     public int RecordMovement(
         int productId,
@@ -68,7 +69,8 @@ public sealed class StockTransactionService
                     checkCmd.CommandText = @"
                         SELECT Name, Unit, CurrentStock
                         FROM Products
-                        WHERE Id = @ProductId;";
+                        WHERE Id = @ProductId
+                        FOR UPDATE;";
                     checkCmd.Parameters.AddWithValue("@ProductId", productId);
 
                     using var reader = checkCmd.ExecuteReader();
@@ -109,16 +111,16 @@ public sealed class StockTransactionService
                     insertCmd.CommandText = @"
                         INSERT INTO StockTransactions (ProductId, UserId, TransactionType, Quantity, UnitPrice, TransactionDate, Notes, CreatedAt)
                         VALUES (@ProductId, @UserId, @TransactionType, @Quantity, @UnitPrice, @TransactionDate, @Notes, @CreatedAt);
-                        SELECT last_insert_rowid();";
+                        SELECT LAST_INSERT_ID();";
 
                     insertCmd.Parameters.AddWithValue("@ProductId", productId);
                     insertCmd.Parameters.AddWithValue("@UserId", userId);
                     insertCmd.Parameters.AddWithValue("@TransactionType", normalizedType);
                     insertCmd.Parameters.AddWithValue("@Quantity", quantity);
                     insertCmd.Parameters.AddWithValue("@UnitPrice", unitPrice);
-                    insertCmd.Parameters.AddWithValue("@TransactionDate", transactionDate.ToString("O", CultureInfo.InvariantCulture));
+                    insertCmd.Parameters.AddWithValue("@TransactionDate", transactionDate);
                     insertCmd.Parameters.AddWithValue("@Notes", notes?.Trim() ?? string.Empty);
-                    insertCmd.Parameters.AddWithValue("@CreatedAt", DateTime.Now.ToString("O", CultureInfo.InvariantCulture));
+                    insertCmd.Parameters.AddWithValue("@CreatedAt", DateTime.Now);
 
                     newTransactionId = Convert.ToInt32(insertCmd.ExecuteScalar(), CultureInfo.InvariantCulture);
                 }
@@ -139,6 +141,12 @@ public sealed class StockTransactionService
         catch (ArgumentException)
         {
             throw;
+        }
+        catch (MySqlException ex)
+        {
+            throw new InvalidOperationException(
+                MySqlErrorHelper.GetFriendlyErrorMessage(ex, "Stok hareketi kaydedilirken veritabanı hatası oluştu."),
+                ex);
         }
         catch (Exception ex)
         {
@@ -170,8 +178,8 @@ public sealed class StockTransactionService
                 ? null
                 : $"%{searchKeyword.Trim()}%";
 
-            string? startStr = startDate?.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-            string? endStr = endDate?.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+            DateTime? startDateTime = startDate?.Date;
+            DateTime? endDateExclusive = endDate?.Date.AddDays(1);
 
             command.CommandText = @"
                 SELECT st.Id,
@@ -188,14 +196,14 @@ public sealed class StockTransactionService
                 FROM StockTransactions st
                 INNER JOIN Products p ON st.ProductId = p.Id
                 INNER JOIN Users u ON st.UserId = u.Id
-                WHERE (@StartDate IS NULL OR substr(st.TransactionDate, 1, 10) >= @StartDate)
-                  AND (@EndDate IS NULL OR substr(st.TransactionDate, 1, 10) <= @EndDate)
+                WHERE (@StartDateTime IS NULL OR st.TransactionDate >= @StartDateTime)
+                  AND (@EndDateExclusive IS NULL OR st.TransactionDate < @EndDateExclusive)
                   AND (@TransactionType IS NULL OR st.TransactionType = @TransactionType)
                   AND (@Search IS NULL OR p.Name LIKE @Search OR p.SKU LIKE @Search OR st.Notes LIKE @Search OR u.FullName LIKE @Search)
                 ORDER BY st.TransactionDate DESC, st.Id DESC;";
 
-            command.Parameters.AddWithValue("@StartDate", (object?)startStr ?? DBNull.Value);
-            command.Parameters.AddWithValue("@EndDate", (object?)endStr ?? DBNull.Value);
+            command.Parameters.AddWithValue("@StartDateTime", (object?)startDateTime ?? DBNull.Value);
+            command.Parameters.AddWithValue("@EndDateExclusive", (object?)endDateExclusive ?? DBNull.Value);
             command.Parameters.AddWithValue("@TransactionType", (object?)normalizedType ?? DBNull.Value);
             command.Parameters.AddWithValue("@Search", (object?)pattern ?? DBNull.Value);
 
@@ -206,13 +214,23 @@ public sealed class StockTransactionService
             }
             return results;
         }
+        catch (InvalidOperationException)
+        {
+            throw;
+        }
+        catch (MySqlException ex)
+        {
+            throw new InvalidOperationException(
+                MySqlErrorHelper.GetFriendlyErrorMessage(ex, "Stok hareket geçmişi yüklenirken veritabanı hatası oluştu."),
+                ex);
+        }
         catch (Exception ex)
         {
             throw new InvalidOperationException("Stok hareket geçmişi yüklenirken hata oluştu.", ex);
         }
     }
 
-    private static StockTransaction MapTransaction(SqliteDataReader reader)
+    private static StockTransaction MapTransaction(MySqlDataReader reader)
     {
         return new StockTransaction(
             id: reader.GetInt32(0),
@@ -223,9 +241,9 @@ public sealed class StockTransactionService
             transactionType: reader.GetString(5),
             quantity: reader.GetDecimal(6),
             unitPrice: reader.GetDecimal(7),
-            transactionDate: DateTime.Parse(reader.GetString(8), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind),
+            transactionDate: reader.GetDateTime(8),
             notes: reader.GetString(9),
-            createdAt: DateTime.Parse(reader.GetString(10), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind)
+            createdAt: reader.GetDateTime(10)
         );
     }
 }

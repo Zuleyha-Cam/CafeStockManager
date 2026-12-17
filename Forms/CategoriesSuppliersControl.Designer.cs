@@ -12,24 +12,26 @@ partial class CategoriesSuppliersControl
 
     // Categories Tab Controls
     private Panel pnlCatBody = null!;
-    private GroupBox grpCatGrid = null!;
+    private Panel pnlCatSpacer = null!;
+    private RoundedPanel grpCatGrid = null!;
     private DataGridView dgvCategories = null!;
-    private GroupBox grpCatEditor = null!;
+    private RoundedPanel grpCatEditor = null!;
     private Label lblCatName = null!;
     private TextBox txtCatName = null!;
     private Label lblCatDesc = null!;
     private TextBox txtCatDesc = null!;
     private Label lblCatRoleNotice = null!;
-    private Button btnCatNew = null!;
-    private Button btnCatAdd = null!;
-    private Button btnCatUpdate = null!;
-    private Button btnCatDelete = null!;
+    private RoundedButton btnCatNew = null!;
+    private RoundedButton btnCatAdd = null!;
+    private RoundedButton btnCatUpdate = null!;
+    private RoundedButton btnCatDelete = null!;
 
     // Suppliers Tab Controls
     private Panel pnlSupBody = null!;
-    private GroupBox grpSupGrid = null!;
+    private Panel pnlSupSpacer = null!;
+    private RoundedPanel grpSupGrid = null!;
     private DataGridView dgvSuppliers = null!;
-    private GroupBox grpSupEditor = null!;
+    private RoundedPanel grpSupEditor = null!;
     private Label lblCompanyName = null!;
     private TextBox txtCompanyName = null!;
     private Label lblContactPerson = null!;
@@ -39,10 +41,10 @@ partial class CategoriesSuppliersControl
     private Label lblEmail = null!;
     private TextBox txtEmail = null!;
     private Label lblSupRoleNotice = null!;
-    private Button btnSupNew = null!;
-    private Button btnSupAdd = null!;
-    private Button btnSupUpdate = null!;
-    private Button btnSupDelete = null!;
+    private RoundedButton btnSupNew = null!;
+    private RoundedButton btnSupAdd = null!;
+    private RoundedButton btnSupUpdate = null!;
+    private RoundedButton btnSupDelete = null!;
 
     protected override void Dispose(bool disposing)
     {
@@ -60,13 +62,14 @@ partial class CategoriesSuppliersControl
         tabMain = new TabControl();
         tabCategories = new TabPage();
         pnlCatBody = new Panel();
-        grpCatGrid = new GroupBox();
+        pnlCatSpacer = new Panel();
+        grpCatGrid = new RoundedPanel();
         dgvCategories = new DataGridView();
-        grpCatEditor = new GroupBox();
-        btnCatDelete = new Button();
-        btnCatUpdate = new Button();
-        btnCatAdd = new Button();
-        btnCatNew = new Button();
+        grpCatEditor = new RoundedPanel();
+        btnCatDelete = new RoundedButton();
+        btnCatUpdate = new RoundedButton();
+        btnCatAdd = new RoundedButton();
+        btnCatNew = new RoundedButton();
         lblCatRoleNotice = new Label();
         txtCatDesc = new TextBox();
         lblCatDesc = new Label();
@@ -74,13 +77,14 @@ partial class CategoriesSuppliersControl
         lblCatName = new Label();
         tabSuppliers = new TabPage();
         pnlSupBody = new Panel();
-        grpSupGrid = new GroupBox();
+        pnlSupSpacer = new Panel();
+        grpSupGrid = new RoundedPanel();
         dgvSuppliers = new DataGridView();
-        grpSupEditor = new GroupBox();
-        btnSupDelete = new Button();
-        btnSupUpdate = new Button();
-        btnSupAdd = new Button();
-        btnSupNew = new Button();
+        grpSupEditor = new RoundedPanel();
+        btnSupDelete = new RoundedButton();
+        btnSupUpdate = new RoundedButton();
+        btnSupAdd = new RoundedButton();
+        btnSupNew = new RoundedButton();
         lblSupRoleNotice = new Label();
         txtEmail = new TextBox();
         lblEmail = new Label();
@@ -128,7 +132,9 @@ partial class CategoriesSuppliersControl
         // 
         // pnlCatBody
         // 
+        pnlCatBody.BackColor = ThemeHelper.CreamBackground;
         pnlCatBody.Controls.Add(grpCatGrid);
+        pnlCatBody.Controls.Add(pnlCatSpacer);
         pnlCatBody.Controls.Add(grpCatEditor);
         pnlCatBody.Dock = DockStyle.Fill;
         pnlCatBody.Location = new Point(12, 12);
@@ -138,31 +144,37 @@ partial class CategoriesSuppliersControl
         // 
         // grpCatGrid
         // 
-        grpCatGrid.BackColor = ThemeHelper.CardSurface;
+        grpCatGrid.CornerRadius = 14;
         grpCatGrid.Controls.Add(dgvCategories);
         grpCatGrid.Dock = DockStyle.Fill;
-        grpCatGrid.Font = ThemeHelper.SubtitleFont;
-        grpCatGrid.ForeColor = ThemeHelper.TextPrimary;
         grpCatGrid.Location = new Point(0, 0);
         grpCatGrid.Name = "grpCatGrid";
-        grpCatGrid.Padding = new Padding(10);
-        grpCatGrid.Size = new Size(516, 511);
+        grpCatGrid.Padding = new Padding(14, 46, 14, 14);
+        grpCatGrid.Size = new Size(502, 511);
         grpCatGrid.TabIndex = 0;
-        grpCatGrid.TabStop = false;
         grpCatGrid.Text = "Kategori Listesi";
         // 
         // dgvCategories
         // 
         dgvCategories.Dock = DockStyle.Fill;
-        dgvCategories.Location = new Point(10, 26);
+        dgvCategories.Location = new Point(14, 46);
         dgvCategories.Name = "dgvCategories";
-        dgvCategories.Size = new Size(496, 475);
+        dgvCategories.Size = new Size(474, 451);
         dgvCategories.TabIndex = 0;
         dgvCategories.CellClick += dgvCategories_CellClick;
         // 
+        // pnlCatSpacer
+        // 
+        pnlCatSpacer.BackColor = ThemeHelper.CreamBackground;
+        pnlCatSpacer.Dock = DockStyle.Right;
+        pnlCatSpacer.Location = new Point(502, 0);
+        pnlCatSpacer.Name = "pnlCatSpacer";
+        pnlCatSpacer.Size = new Size(14, 511);
+        pnlCatSpacer.TabIndex = 2;
+        // 
         // grpCatEditor
         // 
-        grpCatEditor.BackColor = ThemeHelper.CardSurface;
+        grpCatEditor.CornerRadius = 14;
         grpCatEditor.Controls.Add(btnCatDelete);
         grpCatEditor.Controls.Add(btnCatUpdate);
         grpCatEditor.Controls.Add(btnCatAdd);
@@ -173,21 +185,19 @@ partial class CategoriesSuppliersControl
         grpCatEditor.Controls.Add(txtCatName);
         grpCatEditor.Controls.Add(lblCatName);
         grpCatEditor.Dock = DockStyle.Right;
-        grpCatEditor.Font = ThemeHelper.SubtitleFont;
-        grpCatEditor.ForeColor = ThemeHelper.TextPrimary;
         grpCatEditor.Location = new Point(516, 0);
         grpCatEditor.Name = "grpCatEditor";
-        grpCatEditor.Padding = new Padding(12);
+        grpCatEditor.Padding = new Padding(16, 46, 16, 16);
         grpCatEditor.Size = new Size(340, 511);
         grpCatEditor.TabIndex = 1;
-        grpCatEditor.TabStop = false;
         grpCatEditor.Text = "Kategori Bilgileri";
         // 
         // lblCatName
         // 
         lblCatName.AutoSize = true;
         lblCatName.Font = ThemeHelper.BodyBoldFont;
-        lblCatName.Location = new Point(16, 36);
+        lblCatName.ForeColor = ThemeHelper.TextPrimary;
+        lblCatName.Location = new Point(16, 50);
         lblCatName.Name = "lblCatName";
         lblCatName.Size = new Size(88, 17);
         lblCatName.TabIndex = 0;
@@ -196,17 +206,18 @@ partial class CategoriesSuppliersControl
         // txtCatName
         // 
         txtCatName.BorderStyle = BorderStyle.FixedSingle;
-        txtCatName.Font = ThemeHelper.BodyFont;
-        txtCatName.Location = new Point(16, 56);
+        txtCatName.Font = ThemeHelper.InputFont;
+        txtCatName.Location = new Point(16, 70);
         txtCatName.Name = "txtCatName";
-        txtCatName.Size = new Size(306, 24);
+        txtCatName.Size = new Size(306, 26);
         txtCatName.TabIndex = 1;
         // 
         // lblCatDesc
         // 
         lblCatDesc.AutoSize = true;
         lblCatDesc.Font = ThemeHelper.BodyBoldFont;
-        lblCatDesc.Location = new Point(16, 94);
+        lblCatDesc.ForeColor = ThemeHelper.TextPrimary;
+        lblCatDesc.Location = new Point(16, 108);
         lblCatDesc.Name = "lblCatDesc";
         lblCatDesc.Size = new Size(68, 17);
         lblCatDesc.TabIndex = 2;
@@ -215,8 +226,8 @@ partial class CategoriesSuppliersControl
         // txtCatDesc
         // 
         txtCatDesc.BorderStyle = BorderStyle.FixedSingle;
-        txtCatDesc.Font = ThemeHelper.BodyFont;
-        txtCatDesc.Location = new Point(16, 114);
+        txtCatDesc.Font = ThemeHelper.InputFont;
+        txtCatDesc.Location = new Point(16, 128);
         txtCatDesc.Multiline = true;
         txtCatDesc.Name = "txtCatDesc";
         txtCatDesc.Size = new Size(306, 92);
@@ -226,7 +237,7 @@ partial class CategoriesSuppliersControl
         // 
         lblCatRoleNotice.Font = ThemeHelper.CaptionFont;
         lblCatRoleNotice.ForeColor = ThemeHelper.WarningAmber;
-        lblCatRoleNotice.Location = new Point(16, 224);
+        lblCatRoleNotice.Location = new Point(16, 232);
         lblCatRoleNotice.Name = "lblCatRoleNotice";
         lblCatRoleNotice.Size = new Size(306, 34);
         lblCatRoleNotice.TabIndex = 4;
@@ -235,7 +246,7 @@ partial class CategoriesSuppliersControl
         // 
         // btnCatNew
         // 
-        btnCatNew.Location = new Point(16, 274);
+        btnCatNew.Location = new Point(16, 278);
         btnCatNew.Name = "btnCatNew";
         btnCatNew.Size = new Size(146, 36);
         btnCatNew.TabIndex = 5;
@@ -244,29 +255,29 @@ partial class CategoriesSuppliersControl
         // 
         // btnCatAdd
         // 
-        btnCatAdd.Location = new Point(176, 274);
+        btnCatAdd.Location = new Point(176, 278);
         btnCatAdd.Name = "btnCatAdd";
         btnCatAdd.Size = new Size(146, 36);
         btnCatAdd.TabIndex = 6;
-        btnCatAdd.Text = "Ekle";
+        btnCatAdd.Text = "+ Ekle";
         btnCatAdd.Click += btnCatAdd_Click;
         // 
         // btnCatUpdate
         // 
-        btnCatUpdate.Location = new Point(16, 322);
+        btnCatUpdate.Location = new Point(16, 326);
         btnCatUpdate.Name = "btnCatUpdate";
         btnCatUpdate.Size = new Size(146, 36);
         btnCatUpdate.TabIndex = 7;
-        btnCatUpdate.Text = "Güncelle";
+        btnCatUpdate.Text = "✎ Güncelle";
         btnCatUpdate.Click += btnCatUpdate_Click;
         // 
         // btnCatDelete
         // 
-        btnCatDelete.Location = new Point(176, 322);
+        btnCatDelete.Location = new Point(176, 326);
         btnCatDelete.Name = "btnCatDelete";
         btnCatDelete.Size = new Size(146, 36);
         btnCatDelete.TabIndex = 8;
-        btnCatDelete.Text = "Sil";
+        btnCatDelete.Text = "✕ Sil";
         btnCatDelete.Click += btnCatDelete_Click;
         // 
         // tabSuppliers
@@ -282,7 +293,9 @@ partial class CategoriesSuppliersControl
         // 
         // pnlSupBody
         // 
+        pnlSupBody.BackColor = ThemeHelper.CreamBackground;
         pnlSupBody.Controls.Add(grpSupGrid);
+        pnlSupBody.Controls.Add(pnlSupSpacer);
         pnlSupBody.Controls.Add(grpSupEditor);
         pnlSupBody.Dock = DockStyle.Fill;
         pnlSupBody.Location = new Point(12, 12);
@@ -292,31 +305,37 @@ partial class CategoriesSuppliersControl
         // 
         // grpSupGrid
         // 
-        grpSupGrid.BackColor = ThemeHelper.CardSurface;
+        grpSupGrid.CornerRadius = 14;
         grpSupGrid.Controls.Add(dgvSuppliers);
         grpSupGrid.Dock = DockStyle.Fill;
-        grpSupGrid.Font = ThemeHelper.SubtitleFont;
-        grpSupGrid.ForeColor = ThemeHelper.TextPrimary;
         grpSupGrid.Location = new Point(0, 0);
         grpSupGrid.Name = "grpSupGrid";
-        grpSupGrid.Padding = new Padding(10);
-        grpSupGrid.Size = new Size(516, 511);
+        grpSupGrid.Padding = new Padding(14, 46, 14, 14);
+        grpSupGrid.Size = new Size(502, 511);
         grpSupGrid.TabIndex = 0;
-        grpSupGrid.TabStop = false;
         grpSupGrid.Text = "Tedarikçi Listesi";
         // 
         // dgvSuppliers
         // 
         dgvSuppliers.Dock = DockStyle.Fill;
-        dgvSuppliers.Location = new Point(10, 26);
+        dgvSuppliers.Location = new Point(14, 46);
         dgvSuppliers.Name = "dgvSuppliers";
-        dgvSuppliers.Size = new Size(496, 475);
+        dgvSuppliers.Size = new Size(474, 451);
         dgvSuppliers.TabIndex = 0;
         dgvSuppliers.CellClick += dgvSuppliers_CellClick;
         // 
+        // pnlSupSpacer
+        // 
+        pnlSupSpacer.BackColor = ThemeHelper.CreamBackground;
+        pnlSupSpacer.Dock = DockStyle.Right;
+        pnlSupSpacer.Location = new Point(502, 0);
+        pnlSupSpacer.Name = "pnlSupSpacer";
+        pnlSupSpacer.Size = new Size(14, 511);
+        pnlSupSpacer.TabIndex = 2;
+        // 
         // grpSupEditor
         // 
-        grpSupEditor.BackColor = ThemeHelper.CardSurface;
+        grpSupEditor.CornerRadius = 14;
         grpSupEditor.Controls.Add(btnSupDelete);
         grpSupEditor.Controls.Add(btnSupUpdate);
         grpSupEditor.Controls.Add(btnSupAdd);
@@ -331,21 +350,19 @@ partial class CategoriesSuppliersControl
         grpSupEditor.Controls.Add(txtCompanyName);
         grpSupEditor.Controls.Add(lblCompanyName);
         grpSupEditor.Dock = DockStyle.Right;
-        grpSupEditor.Font = ThemeHelper.SubtitleFont;
-        grpSupEditor.ForeColor = ThemeHelper.TextPrimary;
         grpSupEditor.Location = new Point(516, 0);
         grpSupEditor.Name = "grpSupEditor";
-        grpSupEditor.Padding = new Padding(12);
+        grpSupEditor.Padding = new Padding(16, 46, 16, 16);
         grpSupEditor.Size = new Size(340, 511);
         grpSupEditor.TabIndex = 1;
-        grpSupEditor.TabStop = false;
         grpSupEditor.Text = "Tedarikçi Bilgileri";
         // 
         // lblCompanyName
         // 
         lblCompanyName.AutoSize = true;
         lblCompanyName.Font = ThemeHelper.BodyBoldFont;
-        lblCompanyName.Location = new Point(16, 34);
+        lblCompanyName.ForeColor = ThemeHelper.TextPrimary;
+        lblCompanyName.Location = new Point(16, 50);
         lblCompanyName.Name = "lblCompanyName";
         lblCompanyName.Size = new Size(79, 17);
         lblCompanyName.TabIndex = 0;
@@ -354,17 +371,18 @@ partial class CategoriesSuppliersControl
         // txtCompanyName
         // 
         txtCompanyName.BorderStyle = BorderStyle.FixedSingle;
-        txtCompanyName.Font = ThemeHelper.BodyFont;
-        txtCompanyName.Location = new Point(16, 54);
+        txtCompanyName.Font = ThemeHelper.InputFont;
+        txtCompanyName.Location = new Point(16, 70);
         txtCompanyName.Name = "txtCompanyName";
-        txtCompanyName.Size = new Size(306, 24);
+        txtCompanyName.Size = new Size(306, 26);
         txtCompanyName.TabIndex = 1;
         // 
         // lblContactPerson
         // 
         lblContactPerson.AutoSize = true;
         lblContactPerson.Font = ThemeHelper.BodyBoldFont;
-        lblContactPerson.Location = new Point(16, 90);
+        lblContactPerson.ForeColor = ThemeHelper.TextPrimary;
+        lblContactPerson.Location = new Point(16, 106);
         lblContactPerson.Name = "lblContactPerson";
         lblContactPerson.Size = new Size(88, 17);
         lblContactPerson.TabIndex = 2;
@@ -373,17 +391,18 @@ partial class CategoriesSuppliersControl
         // txtContactPerson
         // 
         txtContactPerson.BorderStyle = BorderStyle.FixedSingle;
-        txtContactPerson.Font = ThemeHelper.BodyFont;
-        txtContactPerson.Location = new Point(16, 110);
+        txtContactPerson.Font = ThemeHelper.InputFont;
+        txtContactPerson.Location = new Point(16, 126);
         txtContactPerson.Name = "txtContactPerson";
-        txtContactPerson.Size = new Size(306, 24);
+        txtContactPerson.Size = new Size(306, 26);
         txtContactPerson.TabIndex = 3;
         // 
         // lblPhone
         // 
         lblPhone.AutoSize = true;
         lblPhone.Font = ThemeHelper.BodyBoldFont;
-        lblPhone.Location = new Point(16, 146);
+        lblPhone.ForeColor = ThemeHelper.TextPrimary;
+        lblPhone.Location = new Point(16, 162);
         lblPhone.Name = "lblPhone";
         lblPhone.Size = new Size(60, 17);
         lblPhone.TabIndex = 4;
@@ -392,17 +411,18 @@ partial class CategoriesSuppliersControl
         // txtPhone
         // 
         txtPhone.BorderStyle = BorderStyle.FixedSingle;
-        txtPhone.Font = ThemeHelper.BodyFont;
-        txtPhone.Location = new Point(16, 166);
+        txtPhone.Font = ThemeHelper.InputFont;
+        txtPhone.Location = new Point(16, 182);
         txtPhone.Name = "txtPhone";
-        txtPhone.Size = new Size(306, 24);
+        txtPhone.Size = new Size(306, 26);
         txtPhone.TabIndex = 5;
         // 
         // lblEmail
         // 
         lblEmail.AutoSize = true;
         lblEmail.Font = ThemeHelper.BodyBoldFont;
-        lblEmail.Location = new Point(16, 202);
+        lblEmail.ForeColor = ThemeHelper.TextPrimary;
+        lblEmail.Location = new Point(16, 218);
         lblEmail.Name = "lblEmail";
         lblEmail.Size = new Size(57, 17);
         lblEmail.TabIndex = 6;
@@ -411,17 +431,17 @@ partial class CategoriesSuppliersControl
         // txtEmail
         // 
         txtEmail.BorderStyle = BorderStyle.FixedSingle;
-        txtEmail.Font = ThemeHelper.BodyFont;
-        txtEmail.Location = new Point(16, 222);
+        txtEmail.Font = ThemeHelper.InputFont;
+        txtEmail.Location = new Point(16, 238);
         txtEmail.Name = "txtEmail";
-        txtEmail.Size = new Size(306, 24);
+        txtEmail.Size = new Size(306, 26);
         txtEmail.TabIndex = 7;
         // 
         // lblSupRoleNotice
         // 
         lblSupRoleNotice.Font = ThemeHelper.CaptionFont;
         lblSupRoleNotice.ForeColor = ThemeHelper.WarningAmber;
-        lblSupRoleNotice.Location = new Point(16, 260);
+        lblSupRoleNotice.Location = new Point(16, 274);
         lblSupRoleNotice.Name = "lblSupRoleNotice";
         lblSupRoleNotice.Size = new Size(306, 34);
         lblSupRoleNotice.TabIndex = 8;
@@ -430,7 +450,7 @@ partial class CategoriesSuppliersControl
         // 
         // btnSupNew
         // 
-        btnSupNew.Location = new Point(16, 306);
+        btnSupNew.Location = new Point(16, 318);
         btnSupNew.Name = "btnSupNew";
         btnSupNew.Size = new Size(146, 36);
         btnSupNew.TabIndex = 9;
@@ -439,29 +459,29 @@ partial class CategoriesSuppliersControl
         // 
         // btnSupAdd
         // 
-        btnSupAdd.Location = new Point(176, 306);
+        btnSupAdd.Location = new Point(176, 318);
         btnSupAdd.Name = "btnSupAdd";
         btnSupAdd.Size = new Size(146, 36);
         btnSupAdd.TabIndex = 10;
-        btnSupAdd.Text = "Ekle";
+        btnSupAdd.Text = "+ Ekle";
         btnSupAdd.Click += btnSupAdd_Click;
         // 
         // btnSupUpdate
         // 
-        btnSupUpdate.Location = new Point(16, 354);
+        btnSupUpdate.Location = new Point(16, 366);
         btnSupUpdate.Name = "btnSupUpdate";
         btnSupUpdate.Size = new Size(146, 36);
         btnSupUpdate.TabIndex = 11;
-        btnSupUpdate.Text = "Güncelle";
+        btnSupUpdate.Text = "✎ Güncelle";
         btnSupUpdate.Click += btnSupUpdate_Click;
         // 
         // btnSupDelete
         // 
-        btnSupDelete.Location = new Point(176, 354);
+        btnSupDelete.Location = new Point(176, 366);
         btnSupDelete.Name = "btnSupDelete";
         btnSupDelete.Size = new Size(146, 36);
         btnSupDelete.TabIndex = 12;
-        btnSupDelete.Text = "Sil";
+        btnSupDelete.Text = "✕ Sil";
         btnSupDelete.Click += btnSupDelete_Click;
         // 
         // CategoriesSuppliersControl

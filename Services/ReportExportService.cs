@@ -6,6 +6,7 @@ using System.Text;
 using CafeStockManager.DataAccess;
 using CafeStockManager.Models;
 using CafeStockManager.Utils;
+using MySqlConnector;
 
 namespace CafeStockManager.Services;
 
@@ -56,7 +57,7 @@ public sealed class ReportData
 }
 
 /// <summary>
-/// Generates live inventory reports from cafestock.db and exports them to UTF-8 BOM CSV and PDF 1.4.
+/// Generates live inventory reports from cafestock_db and exports them to UTF-8 BOM CSV and PDF 1.4.
 /// </summary>
 public sealed class ReportExportService
 {
@@ -84,7 +85,7 @@ public sealed class ReportExportService
     }
 
     /// <summary>
-    /// Builds the requested report from live SQLite data.
+    /// Builds the requested report from live MySQL data.
     /// </summary>
     public ReportData GenerateReport(ReportType reportType, DateTime? startDate = null, DateTime? endDate = null)
     {
@@ -97,6 +98,16 @@ public sealed class ReportExportService
                 ReportType.CategoryStockValue => BuildCategoryValueReport(),
                 _ => throw new ArgumentOutOfRangeException(nameof(reportType), "Geçersiz rapor türü.")
             };
+        }
+        catch (InvalidOperationException)
+        {
+            throw;
+        }
+        catch (MySqlException ex)
+        {
+            throw new InvalidOperationException(
+                MySqlErrorHelper.GetFriendlyErrorMessage(ex, "Rapor oluşturulurken veritabanı hatası oluştu."),
+                ex);
         }
         catch (Exception ex)
         {
@@ -308,9 +319,11 @@ public sealed class ReportExportService
 
             if (pageNum == 1)
             {
-                // Top espresso header band
+                // Top cashmere header band
                 using var headerBrush = new SolidBrush(ThemeHelper.EspressoDark);
+                using var headerBorderPen = new Pen(ThemeHelper.SidebarActiveAccent, 2);
                 g.FillRectangle(headerBrush, marginX, cursorY, tableWidth, 92);
+                g.DrawLine(headerBorderPen, marginX, cursorY + 92, marginX + tableWidth, cursorY + 92);
 
                 using var titleFont = new Font("Segoe UI", 22F, FontStyle.Bold);
                 using var subFont = new Font("Segoe UI", 12F, FontStyle.Regular);
@@ -321,7 +334,7 @@ public sealed class ReportExportService
                     $"CafeStockManager — {report.Title}",
                     titleFont,
                     new Rectangle(marginX + 20, cursorY + 12, tableWidth - 40, 38),
-                    ThemeHelper.TextOnDark,
+                    ThemeHelper.TextPrimary,
                     TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
 
                 TextRenderer.DrawText(
@@ -329,7 +342,7 @@ public sealed class ReportExportService
                     report.Subtitle,
                     subFont,
                     new Rectangle(marginX + 20, cursorY + 52, tableWidth - 300, 28),
-                    ThemeHelper.CaramelHighlight,
+                    ThemeHelper.TextSecondary,
                     TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
 
                 TextRenderer.DrawText(
@@ -337,7 +350,7 @@ public sealed class ReportExportService
                     $"Oluşturulma: {report.GeneratedAt:dd.MM.yyyy HH:mm}",
                     metaFont,
                     new Rectangle(pageW - marginX - 280, cursorY + 52, 260, 28),
-                    ThemeHelper.TextOnDark,
+                    ThemeHelper.TextSecondary,
                     TextFormatFlags.Right | TextFormatFlags.VerticalCenter);
 
                 cursorY += 108;
@@ -394,7 +407,7 @@ public sealed class ReportExportService
 
             // Table rows
             using var rowFont = new Font("Segoe UI", 10F, FontStyle.Regular);
-            using var zebraBrush = new SolidBrush(Color.FromArgb(249, 246, 243));
+            using var zebraBrush = new SolidBrush(ThemeHelper.AlternatingRowTint);
             using var gridPen = new Pen(ThemeHelper.SubtleBorder, 1);
 
             if (totalRows == 0)

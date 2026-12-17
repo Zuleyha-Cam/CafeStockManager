@@ -1,6 +1,7 @@
 using System.Globalization;
 using CafeStockManager.Models;
-using Microsoft.Data.Sqlite;
+using CafeStockManager.Utils;
+using MySqlConnector;
 
 namespace CafeStockManager.DataAccess;
 
@@ -28,9 +29,19 @@ public class SupplierRepository : IRepository<Supplier>
             }
             return suppliers;
         }
+        catch (InvalidOperationException)
+        {
+            throw;
+        }
+        catch (MySqlException ex)
+        {
+            throw new InvalidOperationException(
+                MySqlErrorHelper.GetFriendlyErrorMessage(ex, "Tedarikçiler listelenirken veritabanı hatası oluştu."),
+                ex);
+        }
         catch (Exception ex)
         {
-            throw new InvalidOperationException("Error retrieving suppliers from database.", ex);
+            throw new InvalidOperationException("Tedarikçiler veritabanından alınırken hata oluştu.", ex);
         }
     }
 
@@ -49,9 +60,19 @@ public class SupplierRepository : IRepository<Supplier>
             using var reader = command.ExecuteReader();
             return reader.Read() ? MapSupplier(reader) : null;
         }
+        catch (InvalidOperationException)
+        {
+            throw;
+        }
+        catch (MySqlException ex)
+        {
+            throw new InvalidOperationException(
+                MySqlErrorHelper.GetFriendlyErrorMessage(ex, $"Tedarikçi (Id: {id}) alınırken veritabanı hatası oluştu."),
+                ex);
+        }
         catch (Exception ex)
         {
-            throw new InvalidOperationException($"Error retrieving supplier with Id {id}.", ex);
+            throw new InvalidOperationException($"Tedarikçi (Id: {id}) alınırken hata oluştu.", ex);
         }
     }
 
@@ -65,21 +86,31 @@ public class SupplierRepository : IRepository<Supplier>
             command.CommandText = @"
                 INSERT INTO Suppliers (CompanyName, ContactPerson, Phone, Email, CreatedAt)
                 VALUES (@CompanyName, @ContactPerson, @Phone, @Email, @CreatedAt);
-                SELECT last_insert_rowid();";
+                SELECT LAST_INSERT_ID();";
 
             command.Parameters.AddWithValue("@CompanyName", entity.CompanyName);
             command.Parameters.AddWithValue("@ContactPerson", entity.ContactPerson);
             command.Parameters.AddWithValue("@Phone", entity.Phone);
             command.Parameters.AddWithValue("@Email", entity.Email);
-            command.Parameters.AddWithValue("@CreatedAt", entity.CreatedAt.ToString("O", CultureInfo.InvariantCulture));
+            command.Parameters.AddWithValue("@CreatedAt", entity.CreatedAt);
 
             int newId = Convert.ToInt32(command.ExecuteScalar(), CultureInfo.InvariantCulture);
             entity.Id = newId;
             return newId;
         }
+        catch (InvalidOperationException)
+        {
+            throw;
+        }
+        catch (MySqlException ex)
+        {
+            throw new InvalidOperationException(
+                MySqlErrorHelper.GetFriendlyErrorMessage(ex, $"'{entity.CompanyName}' tedarikçisi eklenirken veritabanı hatası oluştu."),
+                ex);
+        }
         catch (Exception ex)
         {
-            throw new InvalidOperationException($"Error adding supplier '{entity.CompanyName}'.", ex);
+            throw new InvalidOperationException($"'{entity.CompanyName}' tedarikçisi eklenirken hata oluştu.", ex);
         }
     }
 
@@ -106,9 +137,19 @@ public class SupplierRepository : IRepository<Supplier>
 
             return command.ExecuteNonQuery() > 0;
         }
+        catch (InvalidOperationException)
+        {
+            throw;
+        }
+        catch (MySqlException ex)
+        {
+            throw new InvalidOperationException(
+                MySqlErrorHelper.GetFriendlyErrorMessage(ex, $"Tedarikçi (Id: {entity.Id}) güncellenirken veritabanı hatası oluştu."),
+                ex);
+        }
         catch (Exception ex)
         {
-            throw new InvalidOperationException($"Error updating supplier with Id {entity.Id}.", ex);
+            throw new InvalidOperationException($"Tedarikçi (Id: {entity.Id}) güncellenirken hata oluştu.", ex);
         }
     }
 
@@ -123,13 +164,23 @@ public class SupplierRepository : IRepository<Supplier>
 
             return command.ExecuteNonQuery() > 0;
         }
+        catch (InvalidOperationException)
+        {
+            throw;
+        }
+        catch (MySqlException ex)
+        {
+            throw new InvalidOperationException(
+                MySqlErrorHelper.GetFriendlyErrorMessage(ex, $"Tedarikçi (Id: {id}) silinirken veritabanı hatası oluştu."),
+                ex);
+        }
         catch (Exception ex)
         {
-            throw new InvalidOperationException($"Error deleting supplier with Id {id}.", ex);
+            throw new InvalidOperationException($"Tedarikçi (Id: {id}) silinirken hata oluştu.", ex);
         }
     }
 
-    private static Supplier MapSupplier(SqliteDataReader reader)
+    private static Supplier MapSupplier(MySqlDataReader reader)
     {
         return new Supplier(
             id: reader.GetInt32(0),
@@ -137,7 +188,7 @@ public class SupplierRepository : IRepository<Supplier>
             contactPerson: reader.GetString(2),
             phone: reader.GetString(3),
             email: reader.GetString(4),
-            createdAt: DateTime.Parse(reader.GetString(5), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind)
+            createdAt: reader.GetDateTime(5)
         );
     }
 }

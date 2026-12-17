@@ -28,10 +28,14 @@ public partial class ReportsExportControl : UserControl
 
     private void ApplyTheme()
     {
-        ThemeHelper.StylePrimaryButton(btnGenerate);
-        ThemeHelper.StyleSecondaryButton(btnExportCsv);
-        ThemeHelper.StyleSecondaryButton(btnExportPdf);
+        ThemeHelper.StyleAccentButton(btnGenerate);
+        ThemeHelper.StylePrimaryButton(btnExportCsv);
+        ThemeHelper.StylePrimaryButton(btnExportPdf);
+        ThemeHelper.StyleCardPanel(pnlTopControls);
+        ThemeHelper.StyleCardPanel(pnlSummary);
+        ThemeHelper.StyleCardPanel(grpPreview);
         ThemeHelper.StyleDataGridView(dgvReportPreview);
+        ThemeHelper.ApplyInputFocusFeedback(this);
 
         // Keep top action controls aligned cleanly even when resized
         pnlTopControls.Resize += (_, _) => PositionTopButtons();
@@ -40,10 +44,10 @@ public partial class ReportsExportControl : UserControl
 
     private void PositionTopButtons()
     {
-        int rightMargin = 16;
-        btnExportPdf.Location = new Point(pnlTopControls.ClientSize.Width - btnExportPdf.Width - rightMargin, 30);
-        btnExportCsv.Location = new Point(btnExportPdf.Left - btnExportCsv.Width - 8, 30);
-        btnGenerate.Location = new Point(Math.Max(556, btnExportCsv.Left - btnGenerate.Width - 10), 29);
+        int rightMargin = 14;
+        btnExportPdf.Location = new Point(pnlTopControls.ClientSize.Width - btnExportPdf.Width - rightMargin, 22);
+        btnExportCsv.Location = new Point(btnExportPdf.Left - btnExportCsv.Width - 8, 22);
+        btnGenerate.Location = new Point(Math.Max(492, btnExportCsv.Left - btnGenerate.Width - 8), 22);
     }
 
     private void ConfigureControls()
@@ -216,11 +220,11 @@ public partial class ReportsExportControl : UserControl
         if (string.Equals(statusValue?.ToString(), "KRİTİK", StringComparison.OrdinalIgnoreCase))
         {
             e.CellStyle ??= new DataGridViewCellStyle();
-            e.CellStyle.BackColor = Color.FromArgb(255, 234, 236);
-            e.CellStyle.SelectionBackColor = Color.FromArgb(252, 210, 214);
+            e.CellStyle.BackColor = ThemeHelper.LowStockRowBack;
+            e.CellStyle.SelectionBackColor = ThemeHelper.LowStockSelectionBack;
             if (dgvReportPreview.Columns[e.ColumnIndex].Name == "Durum")
             {
-                e.CellStyle.ForeColor = ThemeHelper.DangerRed;
+                e.CellStyle.ForeColor = ThemeHelper.LowStockAlertText;
                 e.CellStyle.Font = ThemeHelper.BodyBoldFont;
             }
         }

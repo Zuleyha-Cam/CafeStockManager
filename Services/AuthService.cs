@@ -1,6 +1,7 @@
 using CafeStockManager.DataAccess;
 using CafeStockManager.Models;
 using CafeStockManager.Utils;
+using MySqlConnector;
 
 namespace CafeStockManager.Services;
 
@@ -42,7 +43,7 @@ public sealed class AuthService
     }
 
     /// <summary>
-    /// Attempts to authenticate a user against SQLite and start a session if valid and active.
+    /// Attempts to authenticate a user against MySQL and start a session if valid and active.
     /// </summary>
     public AuthResult Login(string username, string password)
     {
@@ -76,6 +77,10 @@ public sealed class AuthService
 
             CurrentSession.StartSession(user);
             return AuthResult.Succeeded(user);
+        }
+        catch (MySqlException ex)
+        {
+            return AuthResult.Failed(MySqlErrorHelper.GetFriendlyErrorMessage(ex, "Giriş sırasında veritabanı hatası oluştu."));
         }
         catch (Exception ex)
         {

@@ -1,6 +1,7 @@
 using System.Globalization;
 using CafeStockManager.Models;
-using Microsoft.Data.Sqlite;
+using CafeStockManager.Utils;
+using MySqlConnector;
 
 namespace CafeStockManager.DataAccess;
 
@@ -28,9 +29,19 @@ public class CategoryRepository : IRepository<Category>
             }
             return categories;
         }
+        catch (InvalidOperationException)
+        {
+            throw;
+        }
+        catch (MySqlException ex)
+        {
+            throw new InvalidOperationException(
+                MySqlErrorHelper.GetFriendlyErrorMessage(ex, "Kategoriler listelenirken veritabanı hatası oluştu."),
+                ex);
+        }
         catch (Exception ex)
         {
-            throw new InvalidOperationException("Error retrieving categories from database.", ex);
+            throw new InvalidOperationException("Kategoriler veritabanından alınırken hata oluştu.", ex);
         }
     }
 
@@ -49,9 +60,19 @@ public class CategoryRepository : IRepository<Category>
             using var reader = command.ExecuteReader();
             return reader.Read() ? MapCategory(reader) : null;
         }
+        catch (InvalidOperationException)
+        {
+            throw;
+        }
+        catch (MySqlException ex)
+        {
+            throw new InvalidOperationException(
+                MySqlErrorHelper.GetFriendlyErrorMessage(ex, $"Kategori (Id: {id}) alınırken veritabanı hatası oluştu."),
+                ex);
+        }
         catch (Exception ex)
         {
-            throw new InvalidOperationException($"Error retrieving category with Id {id}.", ex);
+            throw new InvalidOperationException($"Kategori (Id: {id}) alınırken hata oluştu.", ex);
         }
     }
 
@@ -65,19 +86,29 @@ public class CategoryRepository : IRepository<Category>
             command.CommandText = @"
                 INSERT INTO Categories (Name, Description, CreatedAt)
                 VALUES (@Name, @Description, @CreatedAt);
-                SELECT last_insert_rowid();";
+                SELECT LAST_INSERT_ID();";
 
             command.Parameters.AddWithValue("@Name", entity.Name);
             command.Parameters.AddWithValue("@Description", entity.Description);
-            command.Parameters.AddWithValue("@CreatedAt", entity.CreatedAt.ToString("O", CultureInfo.InvariantCulture));
+            command.Parameters.AddWithValue("@CreatedAt", entity.CreatedAt);
 
             int newId = Convert.ToInt32(command.ExecuteScalar(), CultureInfo.InvariantCulture);
             entity.Id = newId;
             return newId;
         }
+        catch (InvalidOperationException)
+        {
+            throw;
+        }
+        catch (MySqlException ex)
+        {
+            throw new InvalidOperationException(
+                MySqlErrorHelper.GetFriendlyErrorMessage(ex, $"'{entity.Name}' kategorisi eklenirken veritabanı hatası oluştu."),
+                ex);
+        }
         catch (Exception ex)
         {
-            throw new InvalidOperationException($"Error adding category '{entity.Name}'.", ex);
+            throw new InvalidOperationException($"'{entity.Name}' kategorisi eklenirken hata oluştu.", ex);
         }
     }
 
@@ -100,9 +131,19 @@ public class CategoryRepository : IRepository<Category>
 
             return command.ExecuteNonQuery() > 0;
         }
+        catch (InvalidOperationException)
+        {
+            throw;
+        }
+        catch (MySqlException ex)
+        {
+            throw new InvalidOperationException(
+                MySqlErrorHelper.GetFriendlyErrorMessage(ex, $"Kategori (Id: {entity.Id}) güncellenirken veritabanı hatası oluştu."),
+                ex);
+        }
         catch (Exception ex)
         {
-            throw new InvalidOperationException($"Error updating category with Id {entity.Id}.", ex);
+            throw new InvalidOperationException($"Kategori (Id: {entity.Id}) güncellenirken hata oluştu.", ex);
         }
     }
 
@@ -117,19 +158,29 @@ public class CategoryRepository : IRepository<Category>
 
             return command.ExecuteNonQuery() > 0;
         }
+        catch (InvalidOperationException)
+        {
+            throw;
+        }
+        catch (MySqlException ex)
+        {
+            throw new InvalidOperationException(
+                MySqlErrorHelper.GetFriendlyErrorMessage(ex, $"Kategori (Id: {id}) silinirken veritabanı hatası oluştu."),
+                ex);
+        }
         catch (Exception ex)
         {
-            throw new InvalidOperationException($"Error deleting category with Id {id}.", ex);
+            throw new InvalidOperationException($"Kategori (Id: {id}) silinirken hata oluştu.", ex);
         }
     }
 
-    private static Category MapCategory(SqliteDataReader reader)
+    private static Category MapCategory(MySqlDataReader reader)
     {
         return new Category(
             id: reader.GetInt32(0),
             name: reader.GetString(1),
             description: reader.GetString(2),
-            createdAt: DateTime.Parse(reader.GetString(3), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind)
+            createdAt: reader.GetDateTime(3)
         );
     }
 }

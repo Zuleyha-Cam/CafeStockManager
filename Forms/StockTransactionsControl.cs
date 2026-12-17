@@ -39,9 +39,12 @@ public partial class StockTransactionsControl : UserControl
 
     private void ApplyTheme()
     {
+        ThemeHelper.StyleCardPanel(grpEntry);
+        ThemeHelper.StyleCardPanel(grpHistory);
         ThemeHelper.StylePrimaryButton(btnSaveMovement);
-        ThemeHelper.StyleSecondaryButton(btnRefresh);
+        ThemeHelper.StyleRefreshButton(btnRefresh);
         ThemeHelper.StyleDataGridView(dgvTransactions);
+        ThemeHelper.ApplyInputFocusFeedback(this);
     }
 
     private void ConfigureControls()
@@ -349,9 +352,9 @@ public partial class StockTransactionsControl : UserControl
             e.CellStyle.Font = ThemeHelper.BodyBoldFont;
             e.CellStyle.ForeColor = tx.TransactionType switch
             {
-                "IN" => ThemeHelper.SuccessGreen,
-                "OUT" => ThemeHelper.InfoBlue,
-                "WASTE" => ThemeHelper.DangerRed,
+                "IN" => ThemeHelper.SuccessText,
+                "OUT" => ThemeHelper.WarningAmber,
+                "WASTE" => ThemeHelper.LowStockAlertText,
                 _ => ThemeHelper.TextPrimary
             };
         }

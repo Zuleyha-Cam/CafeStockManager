@@ -7,7 +7,8 @@ partial class StockTransactionsControl
 {
     private System.ComponentModel.IContainer? components = null;
 
-    private GroupBox grpEntry = null!;
+    private RoundedPanel grpEntry = null!;
+    private Panel pnlBodySpacer = null!;
     private Label lblProduct = null!;
     private ComboBox cmbProduct = null!;
     private Label lblCurrentStockInfo = null!;
@@ -23,9 +24,9 @@ partial class StockTransactionsControl
     private DateTimePicker dtpTransactionDate = null!;
     private Label lblNotes = null!;
     private TextBox txtNotes = null!;
-    private Button btnSaveMovement = null!;
+    private RoundedButton btnSaveMovement = null!;
 
-    private GroupBox grpHistory = null!;
+    private RoundedPanel grpHistory = null!;
     private Panel pnlHistoryFilter = null!;
     private Label lblStartDate = null!;
     private DateTimePicker dtpStartDate = null!;
@@ -34,7 +35,7 @@ partial class StockTransactionsControl
     private Label lblFilterType = null!;
     private ComboBox cmbFilterType = null!;
     private TextBox txtSearch = null!;
-    private Button btnRefresh = null!;
+    private RoundedButton btnRefresh = null!;
     private DataGridView dgvTransactions = null!;
 
     protected override void Dispose(bool disposing)
@@ -50,8 +51,9 @@ partial class StockTransactionsControl
 
     private void InitializeComponent()
     {
-        grpEntry = new GroupBox();
-        btnSaveMovement = new Button();
+        grpEntry = new RoundedPanel();
+        pnlBodySpacer = new Panel();
+        btnSaveMovement = new RoundedButton();
         txtNotes = new TextBox();
         lblNotes = new Label();
         dtpTransactionDate = new DateTimePicker();
@@ -67,10 +69,10 @@ partial class StockTransactionsControl
         lblCurrentStockInfo = new Label();
         cmbProduct = new ComboBox();
         lblProduct = new Label();
-        grpHistory = new GroupBox();
+        grpHistory = new RoundedPanel();
         dgvTransactions = new DataGridView();
         pnlHistoryFilter = new Panel();
-        btnRefresh = new Button();
+        btnRefresh = new RoundedButton();
         txtSearch = new TextBox();
         cmbFilterType = new ComboBox();
         lblFilterType = new Label();
@@ -88,7 +90,7 @@ partial class StockTransactionsControl
         // 
         // grpEntry
         // 
-        grpEntry.BackColor = ThemeHelper.CardSurface;
+        grpEntry.CornerRadius = 14;
         grpEntry.Controls.Add(btnSaveMovement);
         grpEntry.Controls.Add(txtNotes);
         grpEntry.Controls.Add(lblNotes);
@@ -106,21 +108,19 @@ partial class StockTransactionsControl
         grpEntry.Controls.Add(cmbProduct);
         grpEntry.Controls.Add(lblProduct);
         grpEntry.Dock = DockStyle.Left;
-        grpEntry.Font = ThemeHelper.SubtitleFont;
-        grpEntry.ForeColor = ThemeHelper.TextPrimary;
         grpEntry.Location = new Point(16, 16);
         grpEntry.Name = "grpEntry";
-        grpEntry.Padding = new Padding(12);
+        grpEntry.Padding = new Padding(16, 46, 16, 16);
         grpEntry.Size = new Size(340, 568);
         grpEntry.TabIndex = 0;
-        grpEntry.TabStop = false;
         grpEntry.Text = "Yeni Stok Hareketi";
         // 
         // lblProduct
         // 
         lblProduct.AutoSize = true;
         lblProduct.Font = ThemeHelper.BodyBoldFont;
-        lblProduct.Location = new Point(16, 32);
+        lblProduct.ForeColor = ThemeHelper.TextPrimary;
+        lblProduct.Location = new Point(16, 48);
         lblProduct.Name = "lblProduct";
         lblProduct.Size = new Size(88, 17);
         lblProduct.TabIndex = 0;
@@ -129,11 +129,11 @@ partial class StockTransactionsControl
         // cmbProduct
         // 
         cmbProduct.DropDownStyle = ComboBoxStyle.DropDownList;
-        cmbProduct.Font = ThemeHelper.BodyFont;
+        cmbProduct.Font = ThemeHelper.InputFont;
         cmbProduct.FormattingEnabled = true;
-        cmbProduct.Location = new Point(16, 52);
+        cmbProduct.Location = new Point(16, 68);
         cmbProduct.Name = "cmbProduct";
-        cmbProduct.Size = new Size(306, 24);
+        cmbProduct.Size = new Size(306, 25);
         cmbProduct.TabIndex = 1;
         cmbProduct.SelectedIndexChanged += cmbProduct_SelectedIndexChanged;
         // 
@@ -141,8 +141,8 @@ partial class StockTransactionsControl
         // 
         lblCurrentStockInfo.AutoSize = true;
         lblCurrentStockInfo.Font = ThemeHelper.CaptionFont;
-        lblCurrentStockInfo.ForeColor = ThemeHelper.InfoBlue;
-        lblCurrentStockInfo.Location = new Point(16, 80);
+        lblCurrentStockInfo.ForeColor = ThemeHelper.TextSecondary;
+        lblCurrentStockInfo.Location = new Point(16, 98);
         lblCurrentStockInfo.Name = "lblCurrentStockInfo";
         lblCurrentStockInfo.Size = new Size(100, 15);
         lblCurrentStockInfo.TabIndex = 2;
@@ -152,7 +152,8 @@ partial class StockTransactionsControl
         // 
         lblType.AutoSize = true;
         lblType.Font = ThemeHelper.BodyBoldFont;
-        lblType.Location = new Point(16, 108);
+        lblType.ForeColor = ThemeHelper.TextPrimary;
+        lblType.Location = new Point(16, 124);
         lblType.Name = "lblType";
         lblType.Size = new Size(85, 17);
         lblType.TabIndex = 3;
@@ -163,8 +164,8 @@ partial class StockTransactionsControl
         rbIn.AutoSize = true;
         rbIn.Checked = true;
         rbIn.Font = ThemeHelper.BodyFont;
-        rbIn.ForeColor = ThemeHelper.SuccessGreen;
-        rbIn.Location = new Point(18, 130);
+        rbIn.ForeColor = ThemeHelper.SuccessText;
+        rbIn.Location = new Point(18, 146);
         rbIn.Name = "rbIn";
         rbIn.Size = new Size(165, 21);
         rbIn.TabIndex = 4;
@@ -176,8 +177,8 @@ partial class StockTransactionsControl
         // 
         rbOut.AutoSize = true;
         rbOut.Font = ThemeHelper.BodyFont;
-        rbOut.ForeColor = ThemeHelper.InfoBlue;
-        rbOut.Location = new Point(18, 155);
+        rbOut.ForeColor = ThemeHelper.WarningAmber;
+        rbOut.Location = new Point(18, 171);
         rbOut.Name = "rbOut";
         rbOut.Size = new Size(195, 21);
         rbOut.TabIndex = 5;
@@ -188,8 +189,8 @@ partial class StockTransactionsControl
         // 
         rbWaste.AutoSize = true;
         rbWaste.Font = ThemeHelper.BodyFont;
-        rbWaste.ForeColor = ThemeHelper.DangerRed;
-        rbWaste.Location = new Point(18, 180);
+        rbWaste.ForeColor = ThemeHelper.LowStockAlertText;
+        rbWaste.Location = new Point(18, 196);
         rbWaste.Name = "rbWaste";
         rbWaste.Size = new Size(176, 21);
         rbWaste.TabIndex = 6;
@@ -200,7 +201,8 @@ partial class StockTransactionsControl
         // 
         lblQuantity.AutoSize = true;
         lblQuantity.Font = ThemeHelper.BodyBoldFont;
-        lblQuantity.Location = new Point(16, 214);
+        lblQuantity.ForeColor = ThemeHelper.TextPrimary;
+        lblQuantity.Location = new Point(16, 228);
         lblQuantity.Name = "lblQuantity";
         lblQuantity.Size = new Size(54, 17);
         lblQuantity.TabIndex = 7;
@@ -209,12 +211,12 @@ partial class StockTransactionsControl
         // nudQuantity
         // 
         nudQuantity.DecimalPlaces = 2;
-        nudQuantity.Font = ThemeHelper.BodyFont;
-        nudQuantity.Location = new Point(16, 234);
+        nudQuantity.Font = ThemeHelper.InputFont;
+        nudQuantity.Location = new Point(16, 248);
         nudQuantity.Maximum = new decimal(new int[] { 999999, 0, 0, 0 });
         nudQuantity.Minimum = new decimal(new int[] { 1, 0, 0, 131072 });
         nudQuantity.Name = "nudQuantity";
-        nudQuantity.Size = new Size(146, 24);
+        nudQuantity.Size = new Size(146, 26);
         nudQuantity.TabIndex = 8;
         nudQuantity.Value = new decimal(new int[] { 1, 0, 0, 0 });
         // 
@@ -222,7 +224,8 @@ partial class StockTransactionsControl
         // 
         lblUnitPrice.AutoSize = true;
         lblUnitPrice.Font = ThemeHelper.BodyBoldFont;
-        lblUnitPrice.Location = new Point(176, 214);
+        lblUnitPrice.ForeColor = ThemeHelper.TextPrimary;
+        lblUnitPrice.Location = new Point(176, 228);
         lblUnitPrice.Name = "lblUnitPrice";
         lblUnitPrice.Size = new Size(105, 17);
         lblUnitPrice.TabIndex = 9;
@@ -231,18 +234,19 @@ partial class StockTransactionsControl
         // nudUnitPrice
         // 
         nudUnitPrice.DecimalPlaces = 2;
-        nudUnitPrice.Font = ThemeHelper.BodyFont;
-        nudUnitPrice.Location = new Point(176, 234);
+        nudUnitPrice.Font = ThemeHelper.InputFont;
+        nudUnitPrice.Location = new Point(176, 248);
         nudUnitPrice.Maximum = new decimal(new int[] { 999999, 0, 0, 0 });
         nudUnitPrice.Name = "nudUnitPrice";
-        nudUnitPrice.Size = new Size(146, 24);
+        nudUnitPrice.Size = new Size(146, 26);
         nudUnitPrice.TabIndex = 10;
         // 
         // lblDate
         // 
         lblDate.AutoSize = true;
         lblDate.Font = ThemeHelper.BodyBoldFont;
-        lblDate.Location = new Point(16, 270);
+        lblDate.ForeColor = ThemeHelper.TextPrimary;
+        lblDate.Location = new Point(16, 284);
         lblDate.Name = "lblDate";
         lblDate.Size = new Size(88, 17);
         lblDate.TabIndex = 11;
@@ -251,18 +255,19 @@ partial class StockTransactionsControl
         // dtpTransactionDate
         // 
         dtpTransactionDate.CustomFormat = "dd.MM.yyyy HH:mm";
-        dtpTransactionDate.Font = ThemeHelper.BodyFont;
+        dtpTransactionDate.Font = ThemeHelper.InputFont;
         dtpTransactionDate.Format = DateTimePickerFormat.Custom;
-        dtpTransactionDate.Location = new Point(16, 290);
+        dtpTransactionDate.Location = new Point(16, 304);
         dtpTransactionDate.Name = "dtpTransactionDate";
-        dtpTransactionDate.Size = new Size(306, 24);
+        dtpTransactionDate.Size = new Size(306, 26);
         dtpTransactionDate.TabIndex = 12;
         // 
         // lblNotes
         // 
         lblNotes.AutoSize = true;
         lblNotes.Font = ThemeHelper.BodyBoldFont;
-        lblNotes.Location = new Point(16, 326);
+        lblNotes.ForeColor = ThemeHelper.TextPrimary;
+        lblNotes.Location = new Point(16, 340);
         lblNotes.Name = "lblNotes";
         lblNotes.Size = new Size(118, 17);
         lblNotes.TabIndex = 13;
@@ -271,41 +276,48 @@ partial class StockTransactionsControl
         // txtNotes
         // 
         txtNotes.BorderStyle = BorderStyle.FixedSingle;
-        txtNotes.Font = ThemeHelper.BodyFont;
-        txtNotes.Location = new Point(16, 346);
+        txtNotes.Font = ThemeHelper.InputFont;
+        txtNotes.Location = new Point(16, 360);
         txtNotes.Multiline = true;
         txtNotes.Name = "txtNotes";
         txtNotes.PlaceholderText = "Örn: Haftalık teslimat, sabah bar kullanımı...";
-        txtNotes.Size = new Size(306, 86);
+        txtNotes.Size = new Size(306, 84);
         txtNotes.TabIndex = 14;
         // 
         // btnSaveMovement
         // 
-        btnSaveMovement.Location = new Point(16, 448);
+        btnSaveMovement.Location = new Point(16, 458);
         btnSaveMovement.Name = "btnSaveMovement";
-        btnSaveMovement.Size = new Size(306, 38);
+        btnSaveMovement.Size = new Size(306, 40);
         btnSaveMovement.TabIndex = 15;
-        btnSaveMovement.Text = "Hareketi Kaydet";
+        btnSaveMovement.Text = "✓ Hareketi Kaydet";
         btnSaveMovement.Click += btnSaveMovement_Click;
+        // 
+        // pnlBodySpacer
+        // 
+        pnlBodySpacer.BackColor = ThemeHelper.CreamBackground;
+        pnlBodySpacer.Dock = DockStyle.Left;
+        pnlBodySpacer.Location = new Point(356, 16);
+        pnlBodySpacer.Name = "pnlBodySpacer";
+        pnlBodySpacer.Size = new Size(14, 568);
+        pnlBodySpacer.TabIndex = 2;
         // 
         // grpHistory
         // 
-        grpHistory.BackColor = ThemeHelper.CardSurface;
+        grpHistory.CornerRadius = 14;
         grpHistory.Controls.Add(dgvTransactions);
         grpHistory.Controls.Add(pnlHistoryFilter);
         grpHistory.Dock = DockStyle.Fill;
-        grpHistory.Font = ThemeHelper.SubtitleFont;
-        grpHistory.ForeColor = ThemeHelper.TextPrimary;
-        grpHistory.Location = new Point(356, 16);
+        grpHistory.Location = new Point(370, 16);
         grpHistory.Name = "grpHistory";
-        grpHistory.Padding = new Padding(12);
-        grpHistory.Size = new Size(548, 568);
+        grpHistory.Padding = new Padding(14, 44, 14, 14);
+        grpHistory.Size = new Size(534, 568);
         grpHistory.TabIndex = 1;
-        grpHistory.TabStop = false;
         grpHistory.Text = "Stok Hareket Geçmişi";
         // 
         // pnlHistoryFilter
         // 
+        pnlHistoryFilter.BackColor = ThemeHelper.CardSurface;
         pnlHistoryFilter.Controls.Add(btnRefresh);
         pnlHistoryFilter.Controls.Add(txtSearch);
         pnlHistoryFilter.Controls.Add(cmbFilterType);
@@ -315,9 +327,9 @@ partial class StockTransactionsControl
         pnlHistoryFilter.Controls.Add(dtpStartDate);
         pnlHistoryFilter.Controls.Add(lblStartDate);
         pnlHistoryFilter.Dock = DockStyle.Top;
-        pnlHistoryFilter.Location = new Point(12, 23);
+        pnlHistoryFilter.Location = new Point(14, 44);
         pnlHistoryFilter.Name = "pnlHistoryFilter";
-        pnlHistoryFilter.Size = new Size(524, 78);
+        pnlHistoryFilter.Size = new Size(506, 82);
         pnlHistoryFilter.TabIndex = 0;
         // 
         // lblStartDate
@@ -333,11 +345,11 @@ partial class StockTransactionsControl
         // 
         // dtpStartDate
         // 
-        dtpStartDate.Font = ThemeHelper.BodyFont;
+        dtpStartDate.Font = ThemeHelper.InputFont;
         dtpStartDate.Format = DateTimePickerFormat.Short;
         dtpStartDate.Location = new Point(2, 22);
         dtpStartDate.Name = "dtpStartDate";
-        dtpStartDate.Size = new Size(108, 24);
+        dtpStartDate.Size = new Size(108, 25);
         dtpStartDate.TabIndex = 1;
         dtpStartDate.ValueChanged += FilterChanged;
         // 
@@ -354,11 +366,11 @@ partial class StockTransactionsControl
         // 
         // dtpEndDate
         // 
-        dtpEndDate.Font = ThemeHelper.BodyFont;
+        dtpEndDate.Font = ThemeHelper.InputFont;
         dtpEndDate.Format = DateTimePickerFormat.Short;
         dtpEndDate.Location = new Point(116, 22);
         dtpEndDate.Name = "dtpEndDate";
-        dtpEndDate.Size = new Size(108, 24);
+        dtpEndDate.Size = new Size(108, 25);
         dtpEndDate.TabIndex = 3;
         dtpEndDate.ValueChanged += FilterChanged;
         // 
@@ -376,41 +388,41 @@ partial class StockTransactionsControl
         // cmbFilterType
         // 
         cmbFilterType.DropDownStyle = ComboBoxStyle.DropDownList;
-        cmbFilterType.Font = ThemeHelper.BodyFont;
+        cmbFilterType.Font = ThemeHelper.InputFont;
         cmbFilterType.FormattingEnabled = true;
         cmbFilterType.Location = new Point(230, 22);
         cmbFilterType.Name = "cmbFilterType";
-        cmbFilterType.Size = new Size(92, 24);
+        cmbFilterType.Size = new Size(96, 25);
         cmbFilterType.TabIndex = 5;
         cmbFilterType.SelectedIndexChanged += FilterChanged;
         // 
         // txtSearch
         // 
         txtSearch.BorderStyle = BorderStyle.FixedSingle;
-        txtSearch.Font = ThemeHelper.BodyFont;
-        txtSearch.Location = new Point(2, 50);
+        txtSearch.Font = ThemeHelper.InputFont;
+        txtSearch.Location = new Point(2, 52);
         txtSearch.Name = "txtSearch";
         txtSearch.PlaceholderText = "Ürün adı, SKU, personel veya not ara...";
-        txtSearch.Size = new Size(320, 24);
+        txtSearch.Size = new Size(324, 26);
         txtSearch.TabIndex = 6;
         txtSearch.TextChanged += FilterChanged;
         // 
         // btnRefresh
         // 
         btnRefresh.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        btnRefresh.Location = new Point(432, 20);
+        btnRefresh.Location = new Point(410, 18);
         btnRefresh.Name = "btnRefresh";
-        btnRefresh.Size = new Size(90, 30);
+        btnRefresh.Size = new Size(94, 34);
         btnRefresh.TabIndex = 7;
-        btnRefresh.Text = "Yenile";
+        btnRefresh.Text = "↻ Yenile";
         btnRefresh.Click += btnRefresh_Click;
         // 
         // dgvTransactions
         // 
         dgvTransactions.Dock = DockStyle.Fill;
-        dgvTransactions.Location = new Point(12, 101);
+        dgvTransactions.Location = new Point(14, 126);
         dgvTransactions.Name = "dgvTransactions";
-        dgvTransactions.Size = new Size(524, 455);
+        dgvTransactions.Size = new Size(506, 428);
         dgvTransactions.TabIndex = 1;
         dgvTransactions.CellFormatting += dgvTransactions_CellFormatting;
         // 
@@ -419,6 +431,7 @@ partial class StockTransactionsControl
         AutoScaleMode = AutoScaleMode.Font;
         BackColor = ThemeHelper.CreamBackground;
         Controls.Add(grpHistory);
+        Controls.Add(pnlBodySpacer);
         Controls.Add(grpEntry);
         Name = "StockTransactionsControl";
         Padding = new Padding(16);

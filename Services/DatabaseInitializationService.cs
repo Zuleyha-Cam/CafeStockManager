@@ -1,9 +1,10 @@
 using CafeStockManager.DataAccess;
+using CafeStockManager.Utils;
 
 namespace CafeStockManager.Services;
 
 /// <summary>
-/// Application startup service responsible for initializing the SQLite database
+/// Application startup service responsible for initializing the MySQL database
 /// and exposing repository summary diagnostics.
 /// </summary>
 public sealed class DatabaseInitializationService
@@ -28,8 +29,8 @@ public sealed class DatabaseInitializationService
         int lowStockCount = productRepo.GetLowStockProducts().Count;
         int transactionsCount = transactionRepo.GetAll().Count;
 
-        return $"CafeStockManager - Step 1 Core Architecture Initialized\n\n" +
-               $"Database: {DatabaseHelper.DatabasePath}\n\n" +
+        return $"CafeStockManager - Core Architecture Initialized\n\n" +
+               $"Database: MySQL - {MySqlConfig.DisplayTarget}\n\n" +
                $"Users: {usersCount}\n" +
                $"Categories: {categoriesCount}\n" +
                $"Suppliers: {suppliersCount}\n" +

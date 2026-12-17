@@ -6,22 +6,24 @@ namespace CafeStockManager.Forms;
 partial class ReportsExportControl
 {
     private System.ComponentModel.IContainer? components = null;
-    private Panel pnlTopControls = null!;
+    private RoundedPanel pnlTopControls = null!;
+    private Panel pnlTopSpacer = null!;
     private Label lblReportType = null!;
     private ComboBox cmbReportType = null!;
     private Label lblStartDate = null!;
     private DateTimePicker dtpStartDate = null!;
     private Label lblEndDate = null!;
     private DateTimePicker dtpEndDate = null!;
-    private Button btnGenerate = null!;
-    private Button btnExportCsv = null!;
-    private Button btnExportPdf = null!;
+    private RoundedButton btnGenerate = null!;
+    private RoundedButton btnExportCsv = null!;
+    private RoundedButton btnExportPdf = null!;
 
-    private Panel pnlSummary = null!;
+    private RoundedPanel pnlSummary = null!;
+    private Panel pnlSummarySpacer = null!;
     private Label lblSummaryTitle = null!;
     private Label lblSummary = null!;
 
-    private GroupBox grpPreview = null!;
+    private RoundedPanel grpPreview = null!;
     private DataGridView dgvReportPreview = null!;
 
     protected override void Dispose(bool disposing)
@@ -37,20 +39,22 @@ partial class ReportsExportControl
 
     private void InitializeComponent()
     {
-        pnlTopControls = new Panel();
-        btnExportPdf = new Button();
-        btnExportCsv = new Button();
-        btnGenerate = new Button();
+        pnlTopControls = new RoundedPanel();
+        pnlTopSpacer = new Panel();
+        btnExportPdf = new RoundedButton();
+        btnExportCsv = new RoundedButton();
+        btnGenerate = new RoundedButton();
         dtpEndDate = new DateTimePicker();
         lblEndDate = new Label();
         dtpStartDate = new DateTimePicker();
         lblStartDate = new Label();
         cmbReportType = new ComboBox();
         lblReportType = new Label();
-        pnlSummary = new Panel();
+        pnlSummary = new RoundedPanel();
+        pnlSummarySpacer = new Panel();
         lblSummary = new Label();
         lblSummaryTitle = new Label();
-        grpPreview = new GroupBox();
+        grpPreview = new RoundedPanel();
         dgvReportPreview = new DataGridView();
         pnlTopControls.SuspendLayout();
         pnlSummary.SuspendLayout();
@@ -60,8 +64,7 @@ partial class ReportsExportControl
         // 
         // pnlTopControls
         // 
-        pnlTopControls.BackColor = ThemeHelper.CardSurface;
-        pnlTopControls.BorderStyle = BorderStyle.FixedSingle;
+        pnlTopControls.CornerRadius = 14;
         pnlTopControls.Controls.Add(btnExportPdf);
         pnlTopControls.Controls.Add(btnExportCsv);
         pnlTopControls.Controls.Add(btnGenerate);
@@ -74,108 +77,116 @@ partial class ReportsExportControl
         pnlTopControls.Dock = DockStyle.Top;
         pnlTopControls.Location = new Point(16, 16);
         pnlTopControls.Name = "pnlTopControls";
-        pnlTopControls.Size = new Size(888, 96);
+        pnlTopControls.Size = new Size(888, 76);
         pnlTopControls.TabIndex = 0;
         // 
         // lblReportType
         // 
         lblReportType.AutoSize = true;
-        lblReportType.Font = ThemeHelper.BodyBoldFont;
-        lblReportType.ForeColor = ThemeHelper.TextPrimary;
-        lblReportType.Location = new Point(16, 14);
+        lblReportType.Font = ThemeHelper.CaptionFont;
+        lblReportType.ForeColor = ThemeHelper.TextSecondary;
+        lblReportType.Location = new Point(16, 10);
         lblReportType.Name = "lblReportType";
-        lblReportType.Size = new Size(84, 17);
+        lblReportType.Size = new Size(68, 15);
         lblReportType.TabIndex = 0;
         lblReportType.Text = "Rapor Türü:";
         // 
         // cmbReportType
         // 
         cmbReportType.DropDownStyle = ComboBoxStyle.DropDownList;
-        cmbReportType.Font = ThemeHelper.BodyFont;
+        cmbReportType.Font = ThemeHelper.InputFont;
         cmbReportType.FormattingEnabled = true;
-        cmbReportType.Location = new Point(16, 34);
+        cmbReportType.Location = new Point(16, 28);
         cmbReportType.Name = "cmbReportType";
-        cmbReportType.Size = new Size(276, 24);
+        cmbReportType.Size = new Size(230, 25);
         cmbReportType.TabIndex = 1;
         cmbReportType.SelectedIndexChanged += cmbReportType_SelectedIndexChanged;
         // 
         // lblStartDate
         // 
         lblStartDate.AutoSize = true;
-        lblStartDate.Font = ThemeHelper.BodyBoldFont;
-        lblStartDate.ForeColor = ThemeHelper.TextPrimary;
-        lblStartDate.Location = new Point(308, 14);
+        lblStartDate.Font = ThemeHelper.CaptionFont;
+        lblStartDate.ForeColor = ThemeHelper.TextSecondary;
+        lblStartDate.Location = new Point(258, 10);
         lblStartDate.Name = "lblStartDate";
-        lblStartDate.Size = new Size(68, 17);
+        lblStartDate.Size = new Size(55, 15);
         lblStartDate.TabIndex = 2;
         lblStartDate.Text = "Başlangıç:";
         // 
         // dtpStartDate
         // 
-        dtpStartDate.Font = ThemeHelper.BodyFont;
+        dtpStartDate.Font = ThemeHelper.InputFont;
         dtpStartDate.Format = DateTimePickerFormat.Short;
-        dtpStartDate.Location = new Point(308, 34);
+        dtpStartDate.Location = new Point(258, 28);
         dtpStartDate.Name = "dtpStartDate";
-        dtpStartDate.Size = new Size(112, 24);
+        dtpStartDate.Size = new Size(106, 25);
         dtpStartDate.TabIndex = 3;
         // 
         // lblEndDate
         // 
         lblEndDate.AutoSize = true;
-        lblEndDate.Font = ThemeHelper.BodyBoldFont;
-        lblEndDate.ForeColor = ThemeHelper.TextPrimary;
-        lblEndDate.Location = new Point(430, 14);
+        lblEndDate.Font = ThemeHelper.CaptionFont;
+        lblEndDate.ForeColor = ThemeHelper.TextSecondary;
+        lblEndDate.Location = new Point(374, 10);
         lblEndDate.Name = "lblEndDate";
-        lblEndDate.Size = new Size(41, 17);
+        lblEndDate.Size = new Size(34, 15);
         lblEndDate.TabIndex = 4;
         lblEndDate.Text = "Bitiş:";
         // 
         // dtpEndDate
         // 
-        dtpEndDate.Font = ThemeHelper.BodyFont;
+        dtpEndDate.Font = ThemeHelper.InputFont;
         dtpEndDate.Format = DateTimePickerFormat.Short;
-        dtpEndDate.Location = new Point(430, 34);
+        dtpEndDate.Location = new Point(374, 28);
         dtpEndDate.Name = "dtpEndDate";
-        dtpEndDate.Size = new Size(112, 24);
+        dtpEndDate.Size = new Size(106, 25);
         dtpEndDate.TabIndex = 5;
         // 
         // btnGenerate
         // 
-        btnGenerate.Location = new Point(558, 28);
+        btnGenerate.Location = new Point(496, 22);
         btnGenerate.Name = "btnGenerate";
-        btnGenerate.Size = new Size(118, 34);
+        btnGenerate.Size = new Size(124, 34);
         btnGenerate.TabIndex = 6;
-        btnGenerate.Text = "Rapor Oluştur";
+        btnGenerate.Text = "↻ Rapor Oluştur";
         btnGenerate.Click += btnGenerate_Click;
         // 
         // btnExportCsv
         // 
         btnExportCsv.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        btnExportCsv.Location = new Point(620, 56);
+        btnExportCsv.Location = new Point(628, 22);
         btnExportCsv.Name = "btnExportCsv";
-        btnExportCsv.Size = new Size(146, 32);
+        btnExportCsv.Size = new Size(144, 34);
         btnExportCsv.TabIndex = 7;
-        btnExportCsv.Text = "Excel'e Aktar (CSV)";
+        btnExportCsv.Text = "↓ Excel (CSV)";
         btnExportCsv.Click += btnExportCsv_Click;
         // 
         // btnExportPdf
         // 
         btnExportPdf.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        btnExportPdf.Location = new Point(774, 56);
+        btnExportPdf.Location = new Point(780, 22);
         btnExportPdf.Name = "btnExportPdf";
-        btnExportPdf.Size = new Size(100, 32);
+        btnExportPdf.Size = new Size(100, 34);
         btnExportPdf.TabIndex = 8;
-        btnExportPdf.Text = "PDF'e Aktar";
+        btnExportPdf.Text = "↓ PDF";
         btnExportPdf.Click += btnExportPdf_Click;
+        // 
+        // pnlTopSpacer
+        // 
+        pnlTopSpacer.BackColor = ThemeHelper.CreamBackground;
+        pnlTopSpacer.Dock = DockStyle.Top;
+        pnlTopSpacer.Location = new Point(16, 92);
+        pnlTopSpacer.Name = "pnlTopSpacer";
+        pnlTopSpacer.Size = new Size(888, 12);
+        pnlTopSpacer.TabIndex = 3;
         // 
         // pnlSummary
         // 
-        pnlSummary.BackColor = ThemeHelper.CardSurface;
-        pnlSummary.BorderStyle = BorderStyle.FixedSingle;
+        pnlSummary.CornerRadius = 14;
         pnlSummary.Controls.Add(lblSummary);
         pnlSummary.Controls.Add(lblSummaryTitle);
         pnlSummary.Dock = DockStyle.Top;
-        pnlSummary.Location = new Point(16, 112);
+        pnlSummary.Location = new Point(16, 104);
         pnlSummary.Name = "pnlSummary";
         pnlSummary.Padding = new Padding(16, 10, 16, 10);
         pnlSummary.Size = new Size(888, 62);
@@ -203,27 +214,33 @@ partial class ReportsExportControl
         lblSummary.TabIndex = 1;
         lblSummary.Text = "-";
         // 
+        // pnlSummarySpacer
+        // 
+        pnlSummarySpacer.BackColor = ThemeHelper.CreamBackground;
+        pnlSummarySpacer.Dock = DockStyle.Top;
+        pnlSummarySpacer.Location = new Point(16, 166);
+        pnlSummarySpacer.Name = "pnlSummarySpacer";
+        pnlSummarySpacer.Size = new Size(888, 12);
+        pnlSummarySpacer.TabIndex = 4;
+        // 
         // grpPreview
         // 
-        grpPreview.BackColor = ThemeHelper.CardSurface;
+        grpPreview.CornerRadius = 14;
         grpPreview.Controls.Add(dgvReportPreview);
         grpPreview.Dock = DockStyle.Fill;
-        grpPreview.Font = ThemeHelper.SubtitleFont;
-        grpPreview.ForeColor = ThemeHelper.TextPrimary;
-        grpPreview.Location = new Point(16, 174);
+        grpPreview.Location = new Point(16, 178);
         grpPreview.Name = "grpPreview";
-        grpPreview.Padding = new Padding(12);
-        grpPreview.Size = new Size(888, 410);
+        grpPreview.Padding = new Padding(14, 46, 14, 14);
+        grpPreview.Size = new Size(888, 406);
         grpPreview.TabIndex = 2;
-        grpPreview.TabStop = false;
         grpPreview.Text = "Rapor Önizleme";
         // 
         // dgvReportPreview
         // 
         dgvReportPreview.Dock = DockStyle.Fill;
-        dgvReportPreview.Location = new Point(12, 26);
+        dgvReportPreview.Location = new Point(14, 46);
         dgvReportPreview.Name = "dgvReportPreview";
-        dgvReportPreview.Size = new Size(864, 372);
+        dgvReportPreview.Size = new Size(860, 346);
         dgvReportPreview.TabIndex = 0;
         dgvReportPreview.CellFormatting += dgvReportPreview_CellFormatting;
         // 
@@ -232,7 +249,9 @@ partial class ReportsExportControl
         AutoScaleMode = AutoScaleMode.Font;
         BackColor = ThemeHelper.CreamBackground;
         Controls.Add(grpPreview);
+        Controls.Add(pnlSummarySpacer);
         Controls.Add(pnlSummary);
+        Controls.Add(pnlTopSpacer);
         Controls.Add(pnlTopControls);
         Name = "ReportsExportControl";
         Padding = new Padding(16);

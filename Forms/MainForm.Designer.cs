@@ -19,21 +19,22 @@ partial class MainForm
 
     private Panel pnlSidebar = null!;
     private Panel pnlSidebarBrand = null!;
+    private Panel pnlSidebarNav = null!;
     private Label lblAppName = null!;
     private Label lblAppTagline = null!;
-    private Button btnNavDashboard = null!;
-    private Button btnNavProducts = null!;
-    private Button btnNavCategoriesSuppliers = null!;
-    private Button btnNavTransactions = null!;
-    private Button btnNavReports = null!;
+    private RoundedButton btnNavDashboard = null!;
+    private RoundedButton btnNavProducts = null!;
+    private RoundedButton btnNavCategoriesSuppliers = null!;
+    private RoundedButton btnNavTransactions = null!;
+    private RoundedButton btnNavReports = null!;
     private Panel pnlSidebarFooter = null!;
-    private Button btnSidebarLogout = null!;
+    private RoundedButton btnSidebarLogout = null!;
 
     private Panel pnlHeader = null!;
     private Label lblActiveModule = null!;
     private Label lblRoleBadge = null!;
     private Label lblUserGreeting = null!;
-    private Button btnHeaderLogout = null!;
+    private RoundedButton btnHeaderLogout = null!;
 
     private Panel pnlContent = null!;
 
@@ -67,17 +68,18 @@ partial class MainForm
         mnuNavReports = new ToolStripMenuItem();
         pnlSidebar = new Panel();
         pnlSidebarFooter = new Panel();
-        btnSidebarLogout = new Button();
-        btnNavReports = new Button();
-        btnNavTransactions = new Button();
-        btnNavCategoriesSuppliers = new Button();
-        btnNavProducts = new Button();
-        btnNavDashboard = new Button();
+        btnSidebarLogout = new RoundedButton();
+        pnlSidebarNav = new Panel();
+        btnNavReports = new RoundedButton();
+        btnNavTransactions = new RoundedButton();
+        btnNavCategoriesSuppliers = new RoundedButton();
+        btnNavProducts = new RoundedButton();
+        btnNavDashboard = new RoundedButton();
         pnlSidebarBrand = new Panel();
         lblAppTagline = new Label();
         lblAppName = new Label();
         pnlHeader = new Panel();
-        btnHeaderLogout = new Button();
+        btnHeaderLogout = new RoundedButton();
         lblUserGreeting = new Label();
         lblRoleBadge = new Label();
         lblActiveModule = new Label();
@@ -88,6 +90,7 @@ partial class MainForm
         tsslDatabase = new ToolStripStatusLabel();
         menuStripMain.SuspendLayout();
         pnlSidebar.SuspendLayout();
+        pnlSidebarNav.SuspendLayout();
         pnlSidebarFooter.SuspendLayout();
         pnlSidebarBrand.SuspendLayout();
         pnlHeader.SuspendLayout();
@@ -170,11 +173,7 @@ partial class MainForm
         // pnlSidebar
         // 
         pnlSidebar.BackColor = ThemeHelper.EspressoDark;
-        pnlSidebar.Controls.Add(btnNavReports);
-        pnlSidebar.Controls.Add(btnNavTransactions);
-        pnlSidebar.Controls.Add(btnNavCategoriesSuppliers);
-        pnlSidebar.Controls.Add(btnNavProducts);
-        pnlSidebar.Controls.Add(btnNavDashboard);
+        pnlSidebar.Controls.Add(pnlSidebarNav);
         pnlSidebar.Controls.Add(pnlSidebarFooter);
         pnlSidebar.Controls.Add(pnlSidebarBrand);
         pnlSidebar.Dock = DockStyle.Left;
@@ -183,9 +182,24 @@ partial class MainForm
         pnlSidebar.Size = new Size(265, 654);
         pnlSidebar.TabIndex = 1;
         // 
+        // pnlSidebarNav
+        // 
+        pnlSidebarNav.BackColor = ThemeHelper.EspressoDark;
+        pnlSidebarNav.Controls.Add(btnNavReports);
+        pnlSidebarNav.Controls.Add(btnNavTransactions);
+        pnlSidebarNav.Controls.Add(btnNavCategoriesSuppliers);
+        pnlSidebarNav.Controls.Add(btnNavProducts);
+        pnlSidebarNav.Controls.Add(btnNavDashboard);
+        pnlSidebarNav.Dock = DockStyle.Fill;
+        pnlSidebarNav.Location = new Point(0, 86);
+        pnlSidebarNav.Name = "pnlSidebarNav";
+        pnlSidebarNav.Padding = new Padding(12, 14, 12, 10);
+        pnlSidebarNav.Size = new Size(265, 508);
+        pnlSidebarNav.TabIndex = 1;
+        // 
         // pnlSidebarBrand
         // 
-        pnlSidebarBrand.BackColor = Color.FromArgb(34, 26, 23);
+        pnlSidebarBrand.BackColor = ThemeHelper.EspressoDark;
         pnlSidebarBrand.Controls.Add(lblAppTagline);
         pnlSidebarBrand.Controls.Add(lblAppName);
         pnlSidebarBrand.Dock = DockStyle.Top;
@@ -198,7 +212,7 @@ partial class MainForm
         // 
         lblAppName.AutoSize = true;
         lblAppName.Font = new Font("Segoe UI", 14F, FontStyle.Bold);
-        lblAppName.ForeColor = ThemeHelper.TextOnDark;
+        lblAppName.ForeColor = ThemeHelper.TextPrimary;
         lblAppName.Location = new Point(18, 18);
         lblAppName.Name = "lblAppName";
         lblAppName.Size = new Size(180, 25);
@@ -209,7 +223,7 @@ partial class MainForm
         // 
         lblAppTagline.AutoSize = true;
         lblAppTagline.Font = ThemeHelper.CaptionFont;
-        lblAppTagline.ForeColor = ThemeHelper.CaramelHighlight;
+        lblAppTagline.ForeColor = ThemeHelper.TextSecondary;
         lblAppTagline.Location = new Point(20, 48);
         lblAppTagline.Name = "lblAppTagline";
         lblAppTagline.Size = new Size(165, 15);
@@ -268,7 +282,7 @@ partial class MainForm
         // 
         // pnlSidebarFooter
         // 
-        pnlSidebarFooter.BackColor = Color.FromArgb(34, 26, 23);
+        pnlSidebarFooter.BackColor = ThemeHelper.EspressoDark;
         pnlSidebarFooter.Controls.Add(btnSidebarLogout);
         pnlSidebarFooter.Dock = DockStyle.Bottom;
         pnlSidebarFooter.Location = new Point(0, 594);
@@ -280,14 +294,11 @@ partial class MainForm
         // btnSidebarLogout
         // 
         btnSidebarLogout.Dock = DockStyle.Fill;
-        btnSidebarLogout.FlatAppearance.BorderSize = 1;
-        btnSidebarLogout.FlatAppearance.BorderColor = ThemeHelper.RoastAccent;
-        btnSidebarLogout.FlatStyle = FlatStyle.Flat;
         btnSidebarLogout.Font = ThemeHelper.BodyBoldFont;
-        btnSidebarLogout.ForeColor = ThemeHelper.TextOnDark;
+        btnSidebarLogout.ForeColor = ThemeHelper.SidebarText;
         btnSidebarLogout.Location = new Point(16, 12);
         btnSidebarLogout.Name = "btnSidebarLogout";
-        btnSidebarLogout.Size = new Size(233, 36);
+        btnSidebarLogout.Size = new Size(233, 38);
         btnSidebarLogout.TabIndex = 0;
         btnSidebarLogout.Text = "Oturumu Kapat";
         btnSidebarLogout.Cursor = Cursors.Hand;
@@ -347,9 +358,9 @@ partial class MainForm
         // btnHeaderLogout
         // 
         btnHeaderLogout.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        btnHeaderLogout.Location = new Point(780, 17);
+        btnHeaderLogout.Location = new Point(772, 16);
         btnHeaderLogout.Name = "btnHeaderLogout";
-        btnHeaderLogout.Size = new Size(96, 32);
+        btnHeaderLogout.Size = new Size(104, 34);
         btnHeaderLogout.TabIndex = 3;
         btnHeaderLogout.Text = "Çıkış Yap";
         btnHeaderLogout.Click += Logout_Click;
@@ -391,7 +402,7 @@ partial class MainForm
         tsslDatabase.BorderSides = ToolStripStatusLabelBorderSides.Left;
         tsslDatabase.Name = "tsslDatabase";
         tsslDatabase.Spring = true;
-        tsslDatabase.Text = "Veritabanı: cafestock.db (Hazır)";
+        tsslDatabase.Text = "MySQL: cafestock_db (Hazır)";
         tsslDatabase.TextAlign = ContentAlignment.MiddleRight;
         // 
         // MainForm
@@ -412,6 +423,7 @@ partial class MainForm
         menuStripMain.ResumeLayout(false);
         menuStripMain.PerformLayout();
         pnlSidebar.ResumeLayout(false);
+        pnlSidebarNav.ResumeLayout(false);
         pnlSidebarFooter.ResumeLayout(false);
         pnlSidebarBrand.ResumeLayout(false);
         pnlSidebarBrand.PerformLayout();

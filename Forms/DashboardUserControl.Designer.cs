@@ -7,47 +7,49 @@ partial class DashboardUserControl
 {
     private System.ComponentModel.IContainer? components = null;
     private TableLayoutPanel tlpRoot = null!;
+    private Panel pnlQuickActions = null!;
+    private Label lblOverviewSubtitle = null!;
+    private FlowLayoutPanel flpQuickActions = null!;
+    private Label lblQuickActions = null!;
+    private RoundedButton btnQuickNewProduct = null!;
+    private RoundedButton btnQuickStockMovement = null!;
     private TableLayoutPanel tlpKpiRow = null!;
     private TableLayoutPanel tlpBodyRow = null!;
 
     // KPI Card 1: Total Products
-    private Panel pnlCardProducts = null!;
-    private Panel pnlAccentProducts = null!;
+    private RoundedPanel pnlCardProducts = null!;
     private Label lblTitleProducts = null!;
     private Label lblValueProducts = null!;
     private Label lblSubProducts = null!;
 
     // KPI Card 2: Low Stock
-    private Panel pnlCardLowStock = null!;
-    private Panel pnlAccentLowStock = null!;
+    private RoundedPanel pnlCardLowStock = null!;
     private Label lblTitleLowStock = null!;
     private Label lblValueLowStock = null!;
     private Label lblSubLowStock = null!;
 
     // KPI Card 3: Total Inventory Value
-    private Panel pnlCardValue = null!;
-    private Panel pnlAccentValue = null!;
+    private RoundedPanel pnlCardValue = null!;
     private Label lblTitleValue = null!;
     private Label lblValueInventory = null!;
     private Label lblSubValue = null!;
 
     // KPI Card 4: Transactions
-    private Panel pnlCardTransactions = null!;
-    private Panel pnlAccentTransactions = null!;
+    private RoundedPanel pnlCardTransactions = null!;
     private Label lblTitleTransactions = null!;
     private Label lblValueTransactions = null!;
     private Label lblSubTransactions = null!;
 
     // Left panel: Low Stock DataGridView
-    private GroupBox grpLowStock = null!;
+    private RoundedPanel grpLowStock = null!;
     private Panel pnlLowStockTop = null!;
     private Label lblLowStockInfo = null!;
-    private Button btnRefresh = null!;
+    private RoundedButton btnRefresh = null!;
     private DataGridView dgvLowStock = null!;
     private Label lblNoLowStock = null!;
 
     // Right panel: Category Distribution Chart
-    private GroupBox grpCategoryChart = null!;
+    private RoundedPanel grpCategoryChart = null!;
     private CategoryDistributionPanel pnlCategoryChart = null!;
 
     protected override void Dispose(bool disposing)
@@ -64,37 +66,41 @@ partial class DashboardUserControl
     private void InitializeComponent()
     {
         tlpRoot = new TableLayoutPanel();
+        pnlQuickActions = new Panel();
+        lblOverviewSubtitle = new Label();
+        flpQuickActions = new FlowLayoutPanel();
+        lblQuickActions = new Label();
+        btnQuickNewProduct = new RoundedButton();
+        btnQuickStockMovement = new RoundedButton();
         tlpKpiRow = new TableLayoutPanel();
-        pnlCardProducts = new Panel();
+        pnlCardProducts = new RoundedPanel();
         lblSubProducts = new Label();
         lblValueProducts = new Label();
         lblTitleProducts = new Label();
-        pnlAccentProducts = new Panel();
-        pnlCardLowStock = new Panel();
+        pnlCardLowStock = new RoundedPanel();
         lblSubLowStock = new Label();
         lblValueLowStock = new Label();
         lblTitleLowStock = new Label();
-        pnlAccentLowStock = new Panel();
-        pnlCardValue = new Panel();
+        pnlCardValue = new RoundedPanel();
         lblSubValue = new Label();
         lblValueInventory = new Label();
         lblTitleValue = new Label();
-        pnlAccentValue = new Panel();
-        pnlCardTransactions = new Panel();
+        pnlCardTransactions = new RoundedPanel();
         lblSubTransactions = new Label();
         lblValueTransactions = new Label();
         lblTitleTransactions = new Label();
-        pnlAccentTransactions = new Panel();
         tlpBodyRow = new TableLayoutPanel();
-        grpLowStock = new GroupBox();
+        grpLowStock = new RoundedPanel();
         lblNoLowStock = new Label();
         dgvLowStock = new DataGridView();
         pnlLowStockTop = new Panel();
-        btnRefresh = new Button();
+        btnRefresh = new RoundedButton();
         lblLowStockInfo = new Label();
-        grpCategoryChart = new GroupBox();
+        grpCategoryChart = new RoundedPanel();
         pnlCategoryChart = new CategoryDistributionPanel();
         tlpRoot.SuspendLayout();
+        pnlQuickActions.SuspendLayout();
+        flpQuickActions.SuspendLayout();
         tlpKpiRow.SuspendLayout();
         pnlCardProducts.SuspendLayout();
         pnlCardLowStock.SuspendLayout();
@@ -112,17 +118,86 @@ partial class DashboardUserControl
         tlpRoot.BackColor = ThemeHelper.CreamBackground;
         tlpRoot.ColumnCount = 1;
         tlpRoot.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-        tlpRoot.Controls.Add(tlpKpiRow, 0, 0);
-        tlpRoot.Controls.Add(tlpBodyRow, 0, 1);
+        tlpRoot.Controls.Add(pnlQuickActions, 0, 0);
+        tlpRoot.Controls.Add(tlpKpiRow, 0, 1);
+        tlpRoot.Controls.Add(tlpBodyRow, 0, 2);
         tlpRoot.Dock = DockStyle.Fill;
         tlpRoot.Location = new Point(0, 0);
         tlpRoot.Name = "tlpRoot";
-        tlpRoot.Padding = new Padding(20);
-        tlpRoot.RowCount = 2;
+        tlpRoot.Padding = new Padding(20, 14, 20, 20);
+        tlpRoot.RowCount = 3;
+        tlpRoot.RowStyles.Add(new RowStyle(SizeType.Absolute, 48F));
         tlpRoot.RowStyles.Add(new RowStyle(SizeType.Absolute, 134F));
         tlpRoot.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-        tlpRoot.Size = new Size(920, 600);
+        tlpRoot.Size = new Size(920, 620);
         tlpRoot.TabIndex = 0;
+        // 
+        // pnlQuickActions
+        // 
+        pnlQuickActions.BackColor = ThemeHelper.CreamBackground;
+        pnlQuickActions.Controls.Add(flpQuickActions);
+        pnlQuickActions.Controls.Add(lblOverviewSubtitle);
+        pnlQuickActions.Dock = DockStyle.Fill;
+        pnlQuickActions.Location = new Point(20, 14);
+        pnlQuickActions.Margin = new Padding(0, 0, 0, 8);
+        pnlQuickActions.Name = "pnlQuickActions";
+        pnlQuickActions.Size = new Size(880, 40);
+        pnlQuickActions.TabIndex = 0;
+        // 
+        // lblOverviewSubtitle
+        // 
+        lblOverviewSubtitle.AutoSize = true;
+        lblOverviewSubtitle.Font = ThemeHelper.BodyFont;
+        lblOverviewSubtitle.ForeColor = ThemeHelper.TextSecondary;
+        lblOverviewSubtitle.Location = new Point(0, 11);
+        lblOverviewSubtitle.Name = "lblOverviewSubtitle";
+        lblOverviewSubtitle.Size = new Size(288, 17);
+        lblOverviewSubtitle.TabIndex = 0;
+        lblOverviewSubtitle.Text = "Günlük kafe envanter özeti ve kritik stok durumu";
+        // 
+        // flpQuickActions
+        // 
+        flpQuickActions.AutoSize = true;
+        flpQuickActions.Controls.Add(lblQuickActions);
+        flpQuickActions.Controls.Add(btnQuickNewProduct);
+        flpQuickActions.Controls.Add(btnQuickStockMovement);
+        flpQuickActions.Dock = DockStyle.Right;
+        flpQuickActions.Location = new Point(464, 0);
+        flpQuickActions.Name = "flpQuickActions";
+        flpQuickActions.Size = new Size(416, 40);
+        flpQuickActions.TabIndex = 1;
+        flpQuickActions.WrapContents = false;
+        // 
+        // lblQuickActions
+        // 
+        lblQuickActions.AutoSize = true;
+        lblQuickActions.Font = ThemeHelper.CaptionFont;
+        lblQuickActions.ForeColor = ThemeHelper.TextSecondary;
+        lblQuickActions.Margin = new Padding(0, 11, 10, 0);
+        lblQuickActions.Name = "lblQuickActions";
+        lblQuickActions.Size = new Size(82, 15);
+        lblQuickActions.TabIndex = 0;
+        lblQuickActions.Text = "Hızlı İşlemler:";
+        // 
+        // btnQuickNewProduct
+        // 
+        btnQuickNewProduct.Location = new Point(92, 2);
+        btnQuickNewProduct.Margin = new Padding(0, 2, 10, 0);
+        btnQuickNewProduct.Name = "btnQuickNewProduct";
+        btnQuickNewProduct.Size = new Size(128, 34);
+        btnQuickNewProduct.TabIndex = 1;
+        btnQuickNewProduct.Text = "+ Yeni Ürün";
+        btnQuickNewProduct.Click += btnQuickNewProduct_Click;
+        // 
+        // btnQuickStockMovement
+        // 
+        btnQuickStockMovement.Location = new Point(230, 2);
+        btnQuickStockMovement.Margin = new Padding(0, 2, 0, 0);
+        btnQuickStockMovement.Name = "btnQuickStockMovement";
+        btnQuickStockMovement.Size = new Size(168, 34);
+        btnQuickStockMovement.TabIndex = 2;
+        btnQuickStockMovement.Text = "⇄ Stok Hareketi Gir";
+        btnQuickStockMovement.Click += btnQuickStockMovement_Click;
         // 
         // tlpKpiRow
         // 
@@ -136,44 +211,34 @@ partial class DashboardUserControl
         tlpKpiRow.Controls.Add(pnlCardValue, 2, 0);
         tlpKpiRow.Controls.Add(pnlCardTransactions, 3, 0);
         tlpKpiRow.Dock = DockStyle.Fill;
-        tlpKpiRow.Location = new Point(20, 20);
+        tlpKpiRow.Location = new Point(20, 62);
         tlpKpiRow.Margin = new Padding(0, 0, 0, 16);
         tlpKpiRow.Name = "tlpKpiRow";
         tlpKpiRow.RowCount = 1;
         tlpKpiRow.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-        tlpKpiRow.Size = new Size(880, 114);
-        tlpKpiRow.TabIndex = 0;
+        tlpKpiRow.Size = new Size(880, 118);
+        tlpKpiRow.TabIndex = 1;
         // 
         // pnlCardProducts
         // 
-        pnlCardProducts.BackColor = ThemeHelper.CardSurface;
-        pnlCardProducts.BorderStyle = BorderStyle.FixedSingle;
+        pnlCardProducts.CornerRadius = 14;
+        pnlCardProducts.TopAccentColor = ThemeHelper.RoastAccent;
         pnlCardProducts.Controls.Add(lblSubProducts);
         pnlCardProducts.Controls.Add(lblValueProducts);
         pnlCardProducts.Controls.Add(lblTitleProducts);
-        pnlCardProducts.Controls.Add(pnlAccentProducts);
         pnlCardProducts.Dock = DockStyle.Fill;
         pnlCardProducts.Location = new Point(0, 0);
-        pnlCardProducts.Margin = new Padding(0, 0, 12, 0);
+        pnlCardProducts.Margin = new Padding(0, 0, 14, 0);
         pnlCardProducts.Name = "pnlCardProducts";
-        pnlCardProducts.Size = new Size(208, 114);
+        pnlCardProducts.Size = new Size(206, 118);
         pnlCardProducts.TabIndex = 0;
-        // 
-        // pnlAccentProducts
-        // 
-        pnlAccentProducts.BackColor = ThemeHelper.RoastAccent;
-        pnlAccentProducts.Dock = DockStyle.Top;
-        pnlAccentProducts.Location = new Point(0, 0);
-        pnlAccentProducts.Name = "pnlAccentProducts";
-        pnlAccentProducts.Size = new Size(206, 5);
-        pnlAccentProducts.TabIndex = 0;
         // 
         // lblTitleProducts
         // 
         lblTitleProducts.AutoSize = true;
         lblTitleProducts.Font = ThemeHelper.BodyBoldFont;
         lblTitleProducts.ForeColor = ThemeHelper.TextSecondary;
-        lblTitleProducts.Location = new Point(14, 16);
+        lblTitleProducts.Location = new Point(16, 16);
         lblTitleProducts.Name = "lblTitleProducts";
         lblTitleProducts.Size = new Size(92, 17);
         lblTitleProducts.TabIndex = 1;
@@ -184,7 +249,7 @@ partial class DashboardUserControl
         lblValueProducts.AutoSize = true;
         lblValueProducts.Font = new Font("Segoe UI", 21F, FontStyle.Bold);
         lblValueProducts.ForeColor = ThemeHelper.TextPrimary;
-        lblValueProducts.Location = new Point(12, 40);
+        lblValueProducts.Location = new Point(14, 40);
         lblValueProducts.Name = "lblValueProducts";
         lblValueProducts.Size = new Size(34, 38);
         lblValueProducts.TabIndex = 2;
@@ -195,7 +260,7 @@ partial class DashboardUserControl
         lblSubProducts.AutoSize = true;
         lblSubProducts.Font = ThemeHelper.CaptionFont;
         lblSubProducts.ForeColor = ThemeHelper.TextSecondary;
-        lblSubProducts.Location = new Point(14, 84);
+        lblSubProducts.Location = new Point(16, 86);
         lblSubProducts.Name = "lblSubProducts";
         lblSubProducts.Size = new Size(106, 15);
         lblSubProducts.TabIndex = 3;
@@ -203,34 +268,24 @@ partial class DashboardUserControl
         // 
         // pnlCardLowStock
         // 
-        pnlCardLowStock.BackColor = ThemeHelper.CardSurface;
-        pnlCardLowStock.BorderStyle = BorderStyle.FixedSingle;
+        pnlCardLowStock.CornerRadius = 14;
+        pnlCardLowStock.TopAccentColor = ThemeHelper.DangerRed;
         pnlCardLowStock.Controls.Add(lblSubLowStock);
         pnlCardLowStock.Controls.Add(lblValueLowStock);
         pnlCardLowStock.Controls.Add(lblTitleLowStock);
-        pnlCardLowStock.Controls.Add(pnlAccentLowStock);
         pnlCardLowStock.Dock = DockStyle.Fill;
         pnlCardLowStock.Location = new Point(220, 0);
-        pnlCardLowStock.Margin = new Padding(0, 0, 12, 0);
+        pnlCardLowStock.Margin = new Padding(0, 0, 14, 0);
         pnlCardLowStock.Name = "pnlCardLowStock";
-        pnlCardLowStock.Size = new Size(208, 114);
+        pnlCardLowStock.Size = new Size(206, 118);
         pnlCardLowStock.TabIndex = 1;
-        // 
-        // pnlAccentLowStock
-        // 
-        pnlAccentLowStock.BackColor = ThemeHelper.DangerRed;
-        pnlAccentLowStock.Dock = DockStyle.Top;
-        pnlAccentLowStock.Location = new Point(0, 0);
-        pnlAccentLowStock.Name = "pnlAccentLowStock";
-        pnlAccentLowStock.Size = new Size(206, 5);
-        pnlAccentLowStock.TabIndex = 0;
         // 
         // lblTitleLowStock
         // 
         lblTitleLowStock.AutoSize = true;
         lblTitleLowStock.Font = ThemeHelper.BodyBoldFont;
         lblTitleLowStock.ForeColor = ThemeHelper.TextSecondary;
-        lblTitleLowStock.Location = new Point(14, 16);
+        lblTitleLowStock.Location = new Point(16, 16);
         lblTitleLowStock.Name = "lblTitleLowStock";
         lblTitleLowStock.Size = new Size(127, 17);
         lblTitleLowStock.TabIndex = 1;
@@ -240,8 +295,8 @@ partial class DashboardUserControl
         // 
         lblValueLowStock.AutoSize = true;
         lblValueLowStock.Font = new Font("Segoe UI", 21F, FontStyle.Bold);
-        lblValueLowStock.ForeColor = ThemeHelper.DangerRed;
-        lblValueLowStock.Location = new Point(12, 40);
+        lblValueLowStock.ForeColor = ThemeHelper.LowStockAlertText;
+        lblValueLowStock.Location = new Point(14, 40);
         lblValueLowStock.Name = "lblValueLowStock";
         lblValueLowStock.Size = new Size(34, 38);
         lblValueLowStock.TabIndex = 2;
@@ -252,7 +307,7 @@ partial class DashboardUserControl
         lblSubLowStock.AutoSize = true;
         lblSubLowStock.Font = ThemeHelper.CaptionFont;
         lblSubLowStock.ForeColor = ThemeHelper.TextSecondary;
-        lblSubLowStock.Location = new Point(14, 84);
+        lblSubLowStock.Location = new Point(16, 86);
         lblSubLowStock.Name = "lblSubLowStock";
         lblSubLowStock.Size = new Size(141, 15);
         lblSubLowStock.TabIndex = 3;
@@ -260,34 +315,24 @@ partial class DashboardUserControl
         // 
         // pnlCardValue
         // 
-        pnlCardValue.BackColor = ThemeHelper.CardSurface;
-        pnlCardValue.BorderStyle = BorderStyle.FixedSingle;
+        pnlCardValue.CornerRadius = 14;
+        pnlCardValue.TopAccentColor = ThemeHelper.ChampagneGold;
         pnlCardValue.Controls.Add(lblSubValue);
         pnlCardValue.Controls.Add(lblValueInventory);
         pnlCardValue.Controls.Add(lblTitleValue);
-        pnlCardValue.Controls.Add(pnlAccentValue);
         pnlCardValue.Dock = DockStyle.Fill;
         pnlCardValue.Location = new Point(440, 0);
-        pnlCardValue.Margin = new Padding(0, 0, 12, 0);
+        pnlCardValue.Margin = new Padding(0, 0, 14, 0);
         pnlCardValue.Name = "pnlCardValue";
-        pnlCardValue.Size = new Size(208, 114);
+        pnlCardValue.Size = new Size(206, 118);
         pnlCardValue.TabIndex = 2;
-        // 
-        // pnlAccentValue
-        // 
-        pnlAccentValue.BackColor = ThemeHelper.SuccessGreen;
-        pnlAccentValue.Dock = DockStyle.Top;
-        pnlAccentValue.Location = new Point(0, 0);
-        pnlAccentValue.Name = "pnlAccentValue";
-        pnlAccentValue.Size = new Size(206, 5);
-        pnlAccentValue.TabIndex = 0;
         // 
         // lblTitleValue
         // 
         lblTitleValue.AutoSize = true;
         lblTitleValue.Font = ThemeHelper.BodyBoldFont;
         lblTitleValue.ForeColor = ThemeHelper.TextSecondary;
-        lblTitleValue.Location = new Point(14, 16);
+        lblTitleValue.Location = new Point(16, 16);
         lblTitleValue.Name = "lblTitleValue";
         lblTitleValue.Size = new Size(125, 17);
         lblTitleValue.TabIndex = 1;
@@ -298,7 +343,7 @@ partial class DashboardUserControl
         lblValueInventory.AutoSize = true;
         lblValueInventory.Font = new Font("Segoe UI", 17.5F, FontStyle.Bold);
         lblValueInventory.ForeColor = ThemeHelper.TextPrimary;
-        lblValueInventory.Location = new Point(12, 43);
+        lblValueInventory.Location = new Point(14, 43);
         lblValueInventory.Name = "lblValueInventory";
         lblValueInventory.Size = new Size(88, 32);
         lblValueInventory.TabIndex = 2;
@@ -309,7 +354,7 @@ partial class DashboardUserControl
         lblSubValue.AutoSize = true;
         lblSubValue.Font = ThemeHelper.CaptionFont;
         lblSubValue.ForeColor = ThemeHelper.TextSecondary;
-        lblSubValue.Location = new Point(14, 84);
+        lblSubValue.Location = new Point(16, 86);
         lblSubValue.Name = "lblSubValue";
         lblSubValue.Size = new Size(141, 15);
         lblSubValue.TabIndex = 3;
@@ -317,34 +362,24 @@ partial class DashboardUserControl
         // 
         // pnlCardTransactions
         // 
-        pnlCardTransactions.BackColor = ThemeHelper.CardSurface;
-        pnlCardTransactions.BorderStyle = BorderStyle.FixedSingle;
+        pnlCardTransactions.CornerRadius = 14;
+        pnlCardTransactions.TopAccentColor = ThemeHelper.InfoBlue;
         pnlCardTransactions.Controls.Add(lblSubTransactions);
         pnlCardTransactions.Controls.Add(lblValueTransactions);
         pnlCardTransactions.Controls.Add(lblTitleTransactions);
-        pnlCardTransactions.Controls.Add(pnlAccentTransactions);
         pnlCardTransactions.Dock = DockStyle.Fill;
         pnlCardTransactions.Location = new Point(660, 0);
         pnlCardTransactions.Margin = new Padding(0);
         pnlCardTransactions.Name = "pnlCardTransactions";
-        pnlCardTransactions.Size = new Size(220, 114);
+        pnlCardTransactions.Size = new Size(220, 118);
         pnlCardTransactions.TabIndex = 3;
-        // 
-        // pnlAccentTransactions
-        // 
-        pnlAccentTransactions.BackColor = ThemeHelper.InfoBlue;
-        pnlAccentTransactions.Dock = DockStyle.Top;
-        pnlAccentTransactions.Location = new Point(0, 0);
-        pnlAccentTransactions.Name = "pnlAccentTransactions";
-        pnlAccentTransactions.Size = new Size(218, 5);
-        pnlAccentTransactions.TabIndex = 0;
         // 
         // lblTitleTransactions
         // 
         lblTitleTransactions.AutoSize = true;
         lblTitleTransactions.Font = ThemeHelper.BodyBoldFont;
         lblTitleTransactions.ForeColor = ThemeHelper.TextSecondary;
-        lblTitleTransactions.Location = new Point(14, 16);
+        lblTitleTransactions.Location = new Point(16, 16);
         lblTitleTransactions.Name = "lblTitleTransactions";
         lblTitleTransactions.Size = new Size(110, 17);
         lblTitleTransactions.TabIndex = 1;
@@ -355,7 +390,7 @@ partial class DashboardUserControl
         lblValueTransactions.AutoSize = true;
         lblValueTransactions.Font = new Font("Segoe UI", 21F, FontStyle.Bold);
         lblValueTransactions.ForeColor = ThemeHelper.TextPrimary;
-        lblValueTransactions.Location = new Point(12, 40);
+        lblValueTransactions.Location = new Point(14, 40);
         lblValueTransactions.Name = "lblValueTransactions";
         lblValueTransactions.Size = new Size(34, 38);
         lblValueTransactions.TabIndex = 2;
@@ -366,7 +401,7 @@ partial class DashboardUserControl
         lblSubTransactions.AutoSize = true;
         lblSubTransactions.Font = ThemeHelper.CaptionFont;
         lblSubTransactions.ForeColor = ThemeHelper.TextSecondary;
-        lblSubTransactions.Location = new Point(14, 84);
+        lblSubTransactions.Location = new Point(16, 86);
         lblSubTransactions.Name = "lblSubTransactions";
         lblSubTransactions.Size = new Size(92, 15);
         lblSubTransactions.TabIndex = 3;
@@ -380,40 +415,38 @@ partial class DashboardUserControl
         tlpBodyRow.Controls.Add(grpLowStock, 0, 0);
         tlpBodyRow.Controls.Add(grpCategoryChart, 1, 0);
         tlpBodyRow.Dock = DockStyle.Fill;
-        tlpBodyRow.Location = new Point(20, 170);
-        tlpBodyRow.Margin = new Padding(0, 16, 0, 0);
+        tlpBodyRow.Location = new Point(20, 196);
+        tlpBodyRow.Margin = new Padding(0);
         tlpBodyRow.Name = "tlpBodyRow";
         tlpBodyRow.RowCount = 1;
         tlpBodyRow.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-        tlpBodyRow.Size = new Size(880, 410);
-        tlpBodyRow.TabIndex = 1;
+        tlpBodyRow.Size = new Size(880, 404);
+        tlpBodyRow.TabIndex = 2;
         // 
         // grpLowStock
         // 
-        grpLowStock.BackColor = ThemeHelper.CardSurface;
+        grpLowStock.CornerRadius = 14;
         grpLowStock.Controls.Add(lblNoLowStock);
         grpLowStock.Controls.Add(dgvLowStock);
         grpLowStock.Controls.Add(pnlLowStockTop);
         grpLowStock.Dock = DockStyle.Fill;
-        grpLowStock.Font = ThemeHelper.SubtitleFont;
-        grpLowStock.ForeColor = ThemeHelper.TextPrimary;
         grpLowStock.Location = new Point(0, 0);
-        grpLowStock.Margin = new Padding(0, 0, 14, 0);
+        grpLowStock.Margin = new Padding(0, 0, 16, 0);
         grpLowStock.Name = "grpLowStock";
-        grpLowStock.Padding = new Padding(12);
-        grpLowStock.Size = new Size(478, 410);
+        grpLowStock.Padding = new Padding(14, 44, 14, 14);
+        grpLowStock.Size = new Size(476, 404);
         grpLowStock.TabIndex = 0;
-        grpLowStock.TabStop = false;
         grpLowStock.Text = "Kritik Stok Uyarıları";
         // 
         // pnlLowStockTop
         // 
+        pnlLowStockTop.BackColor = ThemeHelper.CardSurface;
         pnlLowStockTop.Controls.Add(btnRefresh);
         pnlLowStockTop.Controls.Add(lblLowStockInfo);
         pnlLowStockTop.Dock = DockStyle.Top;
-        pnlLowStockTop.Location = new Point(12, 23);
+        pnlLowStockTop.Location = new Point(14, 44);
         pnlLowStockTop.Name = "pnlLowStockTop";
-        pnlLowStockTop.Size = new Size(454, 40);
+        pnlLowStockTop.Size = new Size(448, 42);
         pnlLowStockTop.TabIndex = 0;
         // 
         // lblLowStockInfo
@@ -421,7 +454,7 @@ partial class DashboardUserControl
         lblLowStockInfo.AutoSize = true;
         lblLowStockInfo.Font = ThemeHelper.CaptionFont;
         lblLowStockInfo.ForeColor = ThemeHelper.TextSecondary;
-        lblLowStockInfo.Location = new Point(2, 12);
+        lblLowStockInfo.Location = new Point(2, 13);
         lblLowStockInfo.Name = "lblLowStockInfo";
         lblLowStockInfo.Size = new Size(264, 15);
         lblLowStockInfo.TabIndex = 0;
@@ -430,20 +463,20 @@ partial class DashboardUserControl
         // btnRefresh
         // 
         btnRefresh.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        btnRefresh.Location = new Point(362, 4);
+        btnRefresh.Location = new Point(352, 4);
         btnRefresh.Name = "btnRefresh";
-        btnRefresh.Size = new Size(90, 30);
+        btnRefresh.Size = new Size(96, 34);
         btnRefresh.TabIndex = 1;
-        btnRefresh.Text = "Yenile";
+        btnRefresh.Text = "↻ Yenile";
         btnRefresh.Click += btnRefresh_Click;
         // 
         // dgvLowStock
         // 
         dgvLowStock.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
         dgvLowStock.Dock = DockStyle.Fill;
-        dgvLowStock.Location = new Point(12, 63);
+        dgvLowStock.Location = new Point(14, 86);
         dgvLowStock.Name = "dgvLowStock";
-        dgvLowStock.Size = new Size(454, 335);
+        dgvLowStock.Size = new Size(448, 304);
         dgvLowStock.TabIndex = 1;
         dgvLowStock.CellFormatting += dgvLowStock_CellFormatting;
         // 
@@ -452,10 +485,10 @@ partial class DashboardUserControl
         lblNoLowStock.BackColor = ThemeHelper.CardSurface;
         lblNoLowStock.Dock = DockStyle.Fill;
         lblNoLowStock.Font = ThemeHelper.BodyFont;
-        lblNoLowStock.ForeColor = ThemeHelper.SuccessGreen;
-        lblNoLowStock.Location = new Point(12, 63);
+        lblNoLowStock.ForeColor = ThemeHelper.SuccessText;
+        lblNoLowStock.Location = new Point(14, 86);
         lblNoLowStock.Name = "lblNoLowStock";
-        lblNoLowStock.Size = new Size(454, 335);
+        lblNoLowStock.Size = new Size(448, 304);
         lblNoLowStock.TabIndex = 2;
         lblNoLowStock.Text = "Tüm ürünlerin stok seviyeleri minimum eşiğin üzerindedir.";
         lblNoLowStock.TextAlign = ContentAlignment.MiddleCenter;
@@ -463,27 +496,24 @@ partial class DashboardUserControl
         // 
         // grpCategoryChart
         // 
-        grpCategoryChart.BackColor = ThemeHelper.CardSurface;
+        grpCategoryChart.CornerRadius = 14;
         grpCategoryChart.Controls.Add(pnlCategoryChart);
         grpCategoryChart.Dock = DockStyle.Fill;
-        grpCategoryChart.Font = ThemeHelper.SubtitleFont;
-        grpCategoryChart.ForeColor = ThemeHelper.TextPrimary;
         grpCategoryChart.Location = new Point(492, 0);
         grpCategoryChart.Margin = new Padding(0);
         grpCategoryChart.Name = "grpCategoryChart";
-        grpCategoryChart.Padding = new Padding(12);
-        grpCategoryChart.Size = new Size(388, 410);
+        grpCategoryChart.Padding = new Padding(14, 46, 14, 14);
+        grpCategoryChart.Size = new Size(388, 404);
         grpCategoryChart.TabIndex = 1;
-        grpCategoryChart.TabStop = false;
         grpCategoryChart.Text = "Kategori Bazlı Stok Dağılımı";
         // 
         // pnlCategoryChart
         // 
         pnlCategoryChart.BackColor = ThemeHelper.CardSurface;
         pnlCategoryChart.Dock = DockStyle.Fill;
-        pnlCategoryChart.Location = new Point(12, 23);
+        pnlCategoryChart.Location = new Point(14, 46);
         pnlCategoryChart.Name = "pnlCategoryChart";
-        pnlCategoryChart.Size = new Size(364, 375);
+        pnlCategoryChart.Size = new Size(360, 344);
         pnlCategoryChart.TabIndex = 0;
         // 
         // DashboardUserControl
@@ -492,8 +522,12 @@ partial class DashboardUserControl
         BackColor = ThemeHelper.CreamBackground;
         Controls.Add(tlpRoot);
         Name = "DashboardUserControl";
-        Size = new Size(920, 600);
+        Size = new Size(920, 620);
         tlpRoot.ResumeLayout(false);
+        pnlQuickActions.ResumeLayout(false);
+        pnlQuickActions.PerformLayout();
+        flpQuickActions.ResumeLayout(false);
+        flpQuickActions.PerformLayout();
         tlpKpiRow.ResumeLayout(false);
         pnlCardProducts.ResumeLayout(false);
         pnlCardProducts.PerformLayout();

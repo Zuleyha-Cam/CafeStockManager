@@ -4,7 +4,7 @@ using CafeStockManager.Utils;
 namespace CafeStockManager.Forms;
 
 /// <summary>
-/// Authentication screen that validates user credentials against SQLite
+/// Authentication screen that validates user credentials against MySQL
 /// and initializes the active <see cref="CurrentSession"/>.
 /// </summary>
 public partial class LoginForm : Form
@@ -26,9 +26,28 @@ public partial class LoginForm : Form
     {
         ThemeHelper.StylePrimaryButton(btnLogin);
         ThemeHelper.StyleSecondaryButton(btnCancel);
+        ThemeHelper.ApplyInputFocusFeedback(this);
 
         txtUsername.TextChanged += (_, _) => ClearError();
         txtPassword.TextChanged += (_, _) => ClearError();
+    }
+
+    private void lnkFillAdmin_LinkClicked(object? sender, LinkLabelLinkClickedEventArgs e)
+    {
+        FillDemoCredentials("admin", "admin123");
+    }
+
+    private void lnkFillBarista_LinkClicked(object? sender, LinkLabelLinkClickedEventArgs e)
+    {
+        FillDemoCredentials("barista", "barista123");
+    }
+
+    private void FillDemoCredentials(string username, string password)
+    {
+        txtUsername.Text = username;
+        txtPassword.Text = password;
+        ClearError();
+        btnLogin.Focus();
     }
 
     private void chkShowPassword_CheckedChanged(object? sender, EventArgs e)

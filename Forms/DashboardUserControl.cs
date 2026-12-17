@@ -7,13 +7,18 @@ using CafeStockManager.Utils;
 namespace CafeStockManager.Forms;
 
 /// <summary>
-/// Interactive Dashboard module displaying live KPI cards, highlighted critical stock alerts,
-/// and a custom-rendered category inventory distribution bar chart.
+/// Interactive Dashboard module displaying live KPI cards, quick action shortcuts,
+/// highlighted critical stock alerts, and a custom-rendered category inventory distribution bar chart.
 /// </summary>
 public partial class DashboardUserControl : UserControl
 {
     private static readonly CultureInfo TrCulture = CultureInfo.GetCultureInfo("tr-TR");
     private readonly DashboardService _dashboardService;
+
+    /// <summary>
+    /// Raised when the user clicks a quick-action shortcut button to switch modules.
+    /// </summary>
+    public event Action<AppModule>? QuickNavigateRequested;
 
     public DashboardUserControl() : this(new DashboardService())
     {
@@ -23,9 +28,23 @@ public partial class DashboardUserControl : UserControl
     {
         _dashboardService = dashboardService ?? throw new ArgumentNullException(nameof(dashboardService));
         InitializeComponent();
+        ApplyTheme();
         ConfigureGridColumns();
-        ThemeHelper.StylePrimaryButton(btnRefresh);
         LoadDashboardData();
+    }
+
+    private void ApplyTheme()
+    {
+        ThemeHelper.StyleRefreshButton(btnRefresh);
+        ThemeHelper.StyleAccentButton(btnQuickNewProduct);
+        ThemeHelper.StyleAccentButton(btnQuickStockMovement);
+
+        ThemeHelper.StyleCardPanel(pnlCardProducts);
+        ThemeHelper.StyleCardPanel(pnlCardLowStock);
+        ThemeHelper.StyleCardPanel(pnlCardValue);
+        ThemeHelper.StyleCardPanel(pnlCardTransactions);
+        ThemeHelper.StyleCardPanel(grpLowStock);
+        ThemeHelper.StyleCardPanel(grpCategoryChart);
     }
 
     private void ConfigureGridColumns()
@@ -99,7 +118,7 @@ public partial class DashboardUserControl : UserControl
     }
 
     /// <summary>
-    /// Refreshes all Dashboard KPI cards, low-stock table rows, and category bar chart from cafestock.db.
+    /// Refreshes all Dashboard KPI cards, low-stock table rows, and category bar chart from cafestock_db.
     /// </summary>
     public void LoadDashboardData()
     {
@@ -114,8 +133,8 @@ public partial class DashboardUserControl : UserControl
             lblSubTransactions.Text = $"Bugün: {summary.TodayTransactionsCount} işlem";
 
             bool hasLowStock = summary.LowStockProductsCount > 0;
-            pnlAccentLowStock.BackColor = hasLowStock ? ThemeHelper.DangerRed : ThemeHelper.SuccessGreen;
-            lblValueLowStock.ForeColor = hasLowStock ? ThemeHelper.DangerRed : ThemeHelper.SuccessGreen;
+            pnlCardLowStock.TopAccentColor = hasLowStock ? ThemeHelper.DangerRed : ThemeHelper.RoastAccent;
+            lblValueLowStock.ForeColor = hasLowStock ? ThemeHelper.LowStockAlertText : ThemeHelper.SuccessText;
 
             dgvLowStock.DataSource = null;
             dgvLowStock.DataSource = summary.LowStockProducts;
@@ -143,6 +162,16 @@ public partial class DashboardUserControl : UserControl
         LoadDashboardData();
     }
 
+    private void btnQuickNewProduct_Click(object? sender, EventArgs e)
+    {
+        QuickNavigateRequested?.Invoke(AppModule.Products);
+    }
+
+    private void btnQuickStockMovement_Click(object? sender, EventArgs e)
+    {
+        QuickNavigateRequested?.Invoke(AppModule.StockTransactions);
+    }
+
     private void dgvLowStock_CellFormatting(object? sender, DataGridViewCellFormattingEventArgs e)
     {
         if (e.RowIndex < 0 || e.RowIndex >= dgvLowStock.Rows.Count)
@@ -150,34 +179,25 @@ public partial class DashboardUserControl : UserControl
             return;
         }
 
-        if (dgvLowStock.Rows[e.RowIndex].DataBoundItem is not Product product)
+        if (dgvLowStock.Rows[e.RowIndex].DataBoundItem is not Product)
         {
             return;
         }
 
-        // Highlight severely depleted items in soft red, borderline items in soft amber
-        bool isSevere = product.CurrentStock <= 0 || product.CurrentStock <= product.MinStockLevel * 0.6m;
-        Color rowBack = isSevere
-            ? Color.FromArgb(255, 234, 236)
-            : Color.FromArgb(255, 245, 224);
-        Color accentText = isSevere ? ThemeHelper.DangerRed : ThemeHelper.WarningAmber;
-
         e.CellStyle ??= new DataGridViewCellStyle();
-        e.CellStyle.BackColor = rowBack;
-        e.CellStyle.SelectionBackColor = isSevere
-            ? Color.FromArgb(252, 210, 214)
-            : Color.FromArgb(250, 231, 188);
+        e.CellStyle.BackColor = ThemeHelper.LowStockRowBack;
+        e.CellStyle.SelectionBackColor = ThemeHelper.LowStockSelectionBack;
 
         if (dgvLowStock.Columns[e.ColumnIndex].Name == "colCurrentStock")
         {
-            e.CellStyle.ForeColor = accentText;
+            e.CellStyle.ForeColor = ThemeHelper.LowStockAlertText;
             e.CellStyle.Font = ThemeHelper.BodyBoldFont;
         }
     }
 }
 
 /// <summary>
-/// Double-buffered custom chart panel rendering proportional horizontal category stock value bars.
+/// Double-buffered custom chart panel rendering proportional rounded horizontal category stock value bars.
 /// </summary>
 internal sealed class CategoryDistributionPanel : Panel
 {
@@ -185,10 +205,10 @@ internal sealed class CategoryDistributionPanel : Panel
     private static readonly Color[] BarPalette =
     [
         ThemeHelper.RoastAccent,
-        ThemeHelper.CaramelHighlight,
-        ThemeHelper.InfoBlue,
-        ThemeHelper.SuccessGreen,
-        ThemeHelper.EspressoMedium
+        ThemeHelper.ChartDustyRose,
+        ThemeHelper.ChartWarmChampagne,
+        ThemeHelper.ChartPeriwinkle,
+        ThemeHelper.ChartPeachSand
     ];
 
     private IReadOnlyList<CategoryStockSummary> _items = Array.Empty<CategoryStockSummary>();
@@ -227,15 +247,15 @@ internal sealed class CategoryDistributionPanel : Panel
             return;
         }
 
-        int paddingX = 8;
-        int topOffset = 10;
+        int paddingX = 6;
+        int topOffset = 6;
         int footerHeight = 28;
         int availableHeight = Math.Max(120, ClientSize.Height - topOffset - footerHeight);
         int rowHeight = Math.Min(64, Math.Max(46, availableHeight / _items.Count));
         int barWidth = Math.Max(80, ClientSize.Width - (paddingX * 2));
         decimal maxValue = Math.Max(1m, _items.Max(i => i.TotalInventoryValue));
 
-        using var trackBrush = new SolidBrush(Color.FromArgb(240, 235, 229));
+        using var trackBrush = new SolidBrush(ThemeHelper.SoftParchment);
 
         for (int i = 0; i < _items.Count; i++)
         {
@@ -270,11 +290,12 @@ internal sealed class CategoryDistributionPanel : Panel
                 TextFormatFlags.Right | TextFormatFlags.VerticalCenter);
 
             var trackRect = new Rectangle(paddingX, y + 23, barWidth, 14);
-            g.FillRectangle(trackBrush, trackRect);
+            using GraphicsPath trackPath = RoundedButton.CreateRoundedPath(trackRect, 7);
+            g.FillPath(trackBrush, trackPath);
 
             float ratio = (float)(item.TotalInventoryValue / maxValue);
             int fillWidth = item.TotalInventoryValue > 0
-                ? Math.Max(6, (int)Math.Round(barWidth * ratio))
+                ? Math.Max(14, (int)Math.Round(barWidth * ratio))
                 : 0;
 
             if (fillWidth > 0)
@@ -282,12 +303,13 @@ internal sealed class CategoryDistributionPanel : Panel
                 Color barColor = BarPalette[i % BarPalette.Length];
                 using var barBrush = new SolidBrush(barColor);
                 var fillRect = new Rectangle(paddingX, y + 23, fillWidth, 14);
-                g.FillRectangle(barBrush, fillRect);
+                using GraphicsPath fillPath = RoundedButton.CreateRoundedPath(fillRect, 7);
+                g.FillPath(barBrush, fillPath);
             }
         }
 
         var footerRect = new Rectangle(paddingX, ClientSize.Height - footerHeight, barWidth, footerHeight - 4);
-        using var dividerPen = new Pen(ThemeHelper.SubtleBorder, 1);
+        using var dividerPen = new Pen(ThemeHelper.GridLineColor, 1);
         g.DrawLine(dividerPen, paddingX, footerRect.Top, paddingX + barWidth, footerRect.Top);
 
         TextRenderer.DrawText(
