@@ -27,6 +27,7 @@ public partial class LoginForm : Form
     // Buton stillerini, girdi odaklama efektini ve yazı değiştirildiğinde hata temizleme olaylarını uygular.
     private void ApplyTheme()
     {
+        ThemeHelper.StyleCardPanel(grpCredentials);
         ThemeHelper.StylePrimaryButton(btnLogin);
         ThemeHelper.StyleSecondaryButton(btnCancel);
         ThemeHelper.ApplyInputFocusFeedback(this);

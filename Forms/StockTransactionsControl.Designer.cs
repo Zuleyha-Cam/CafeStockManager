@@ -90,7 +90,6 @@ partial class StockTransactionsControl
         // 
         // grpEntry
         // 
-        grpEntry.CornerRadius = 14;
         grpEntry.Controls.Add(btnSaveMovement);
         grpEntry.Controls.Add(txtNotes);
         grpEntry.Controls.Add(lblNotes);
@@ -118,8 +117,8 @@ partial class StockTransactionsControl
         // lblProduct
         // 
         lblProduct.AutoSize = true;
-        lblProduct.Font = ThemeHelper.BodyBoldFont;
-        lblProduct.ForeColor = ThemeHelper.TextPrimary;
+        lblProduct.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+        lblProduct.ForeColor = Color.FromArgb(46, 37, 32);
         lblProduct.Location = new Point(16, 48);
         lblProduct.Name = "lblProduct";
         lblProduct.Size = new Size(88, 17);
@@ -129,7 +128,7 @@ partial class StockTransactionsControl
         // cmbProduct
         // 
         cmbProduct.DropDownStyle = ComboBoxStyle.DropDownList;
-        cmbProduct.Font = ThemeHelper.InputFont;
+        cmbProduct.Font = new Font("Segoe UI", 10F, FontStyle.Regular);
         cmbProduct.FormattingEnabled = true;
         cmbProduct.Location = new Point(16, 68);
         cmbProduct.Name = "cmbProduct";
@@ -140,8 +139,8 @@ partial class StockTransactionsControl
         // lblCurrentStockInfo
         // 
         lblCurrentStockInfo.AutoSize = true;
-        lblCurrentStockInfo.Font = ThemeHelper.CaptionFont;
-        lblCurrentStockInfo.ForeColor = ThemeHelper.TextSecondary;
+        lblCurrentStockInfo.Font = new Font("Segoe UI", 8.5F, FontStyle.Regular);
+        lblCurrentStockInfo.ForeColor = Color.FromArgb(104, 91, 83);
         lblCurrentStockInfo.Location = new Point(16, 98);
         lblCurrentStockInfo.Name = "lblCurrentStockInfo";
         lblCurrentStockInfo.Size = new Size(100, 15);
@@ -151,8 +150,8 @@ partial class StockTransactionsControl
         // lblType
         // 
         lblType.AutoSize = true;
-        lblType.Font = ThemeHelper.BodyBoldFont;
-        lblType.ForeColor = ThemeHelper.TextPrimary;
+        lblType.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+        lblType.ForeColor = Color.FromArgb(46, 37, 32);
         lblType.Location = new Point(16, 124);
         lblType.Name = "lblType";
         lblType.Size = new Size(85, 17);
@@ -163,8 +162,8 @@ partial class StockTransactionsControl
         // 
         rbIn.AutoSize = true;
         rbIn.Checked = true;
-        rbIn.Font = ThemeHelper.BodyFont;
-        rbIn.ForeColor = ThemeHelper.SuccessText;
+        rbIn.Font = new Font("Segoe UI", 9.5F, FontStyle.Regular);
+        rbIn.ForeColor = Color.FromArgb(74, 124, 95);
         rbIn.Location = new Point(18, 146);
         rbIn.Name = "rbIn";
         rbIn.Size = new Size(165, 21);
@@ -176,8 +175,8 @@ partial class StockTransactionsControl
         // rbOut
         // 
         rbOut.AutoSize = true;
-        rbOut.Font = ThemeHelper.BodyFont;
-        rbOut.ForeColor = ThemeHelper.WarningAmber;
+        rbOut.Font = new Font("Segoe UI", 9.5F, FontStyle.Regular);
+        rbOut.ForeColor = Color.FromArgb(184, 118, 72);
         rbOut.Location = new Point(18, 171);
         rbOut.Name = "rbOut";
         rbOut.Size = new Size(195, 21);
@@ -188,8 +187,8 @@ partial class StockTransactionsControl
         // rbWaste
         // 
         rbWaste.AutoSize = true;
-        rbWaste.Font = ThemeHelper.BodyFont;
-        rbWaste.ForeColor = ThemeHelper.LowStockAlertText;
+        rbWaste.Font = new Font("Segoe UI", 9.5F, FontStyle.Regular);
+        rbWaste.ForeColor = Color.FromArgb(168, 74, 67);
         rbWaste.Location = new Point(18, 196);
         rbWaste.Name = "rbWaste";
         rbWaste.Size = new Size(176, 21);
@@ -200,8 +199,8 @@ partial class StockTransactionsControl
         // lblQuantity
         // 
         lblQuantity.AutoSize = true;
-        lblQuantity.Font = ThemeHelper.BodyBoldFont;
-        lblQuantity.ForeColor = ThemeHelper.TextPrimary;
+        lblQuantity.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+        lblQuantity.ForeColor = Color.FromArgb(46, 37, 32);
         lblQuantity.Location = new Point(16, 228);
         lblQuantity.Name = "lblQuantity";
         lblQuantity.Size = new Size(54, 17);
@@ -211,7 +210,7 @@ partial class StockTransactionsControl
         // nudQuantity
         // 
         nudQuantity.DecimalPlaces = 2;
-        nudQuantity.Font = ThemeHelper.InputFont;
+        nudQuantity.Font = new Font("Segoe UI", 10F, FontStyle.Regular);
         nudQuantity.Location = new Point(16, 248);
         nudQuantity.Maximum = new decimal(new int[] { 999999, 0, 0, 0 });
         nudQuantity.Minimum = new decimal(new int[] { 1, 0, 0, 131072 });
@@ -223,8 +222,8 @@ partial class StockTransactionsControl
         // lblUnitPrice
         // 
         lblUnitPrice.AutoSize = true;
-        lblUnitPrice.Font = ThemeHelper.BodyBoldFont;
-        lblUnitPrice.ForeColor = ThemeHelper.TextPrimary;
+        lblUnitPrice.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+        lblUnitPrice.ForeColor = Color.FromArgb(46, 37, 32);
         lblUnitPrice.Location = new Point(176, 228);
         lblUnitPrice.Name = "lblUnitPrice";
         lblUnitPrice.Size = new Size(105, 17);
@@ -234,7 +233,7 @@ partial class StockTransactionsControl
         // nudUnitPrice
         // 
         nudUnitPrice.DecimalPlaces = 2;
-        nudUnitPrice.Font = ThemeHelper.InputFont;
+        nudUnitPrice.Font = new Font("Segoe UI", 10F, FontStyle.Regular);
         nudUnitPrice.Location = new Point(176, 248);
         nudUnitPrice.Maximum = new decimal(new int[] { 999999, 0, 0, 0 });
         nudUnitPrice.Name = "nudUnitPrice";
@@ -244,8 +243,8 @@ partial class StockTransactionsControl
         // lblDate
         // 
         lblDate.AutoSize = true;
-        lblDate.Font = ThemeHelper.BodyBoldFont;
-        lblDate.ForeColor = ThemeHelper.TextPrimary;
+        lblDate.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+        lblDate.ForeColor = Color.FromArgb(46, 37, 32);
         lblDate.Location = new Point(16, 284);
         lblDate.Name = "lblDate";
         lblDate.Size = new Size(88, 17);
@@ -255,7 +254,7 @@ partial class StockTransactionsControl
         // dtpTransactionDate
         // 
         dtpTransactionDate.CustomFormat = "dd.MM.yyyy HH:mm";
-        dtpTransactionDate.Font = ThemeHelper.InputFont;
+        dtpTransactionDate.Font = new Font("Segoe UI", 10F, FontStyle.Regular);
         dtpTransactionDate.Format = DateTimePickerFormat.Custom;
         dtpTransactionDate.Location = new Point(16, 304);
         dtpTransactionDate.Name = "dtpTransactionDate";
@@ -265,8 +264,8 @@ partial class StockTransactionsControl
         // lblNotes
         // 
         lblNotes.AutoSize = true;
-        lblNotes.Font = ThemeHelper.BodyBoldFont;
-        lblNotes.ForeColor = ThemeHelper.TextPrimary;
+        lblNotes.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+        lblNotes.ForeColor = Color.FromArgb(46, 37, 32);
         lblNotes.Location = new Point(16, 340);
         lblNotes.Name = "lblNotes";
         lblNotes.Size = new Size(118, 17);
@@ -276,7 +275,7 @@ partial class StockTransactionsControl
         // txtNotes
         // 
         txtNotes.BorderStyle = BorderStyle.FixedSingle;
-        txtNotes.Font = ThemeHelper.InputFont;
+        txtNotes.Font = new Font("Segoe UI", 10F, FontStyle.Regular);
         txtNotes.Location = new Point(16, 360);
         txtNotes.Multiline = true;
         txtNotes.Name = "txtNotes";
@@ -295,7 +294,7 @@ partial class StockTransactionsControl
         // 
         // pnlBodySpacer
         // 
-        pnlBodySpacer.BackColor = ThemeHelper.CreamBackground;
+        pnlBodySpacer.BackColor = Color.FromArgb(235, 242, 236);
         pnlBodySpacer.Dock = DockStyle.Left;
         pnlBodySpacer.Location = new Point(356, 16);
         pnlBodySpacer.Name = "pnlBodySpacer";
@@ -304,7 +303,6 @@ partial class StockTransactionsControl
         // 
         // grpHistory
         // 
-        grpHistory.CornerRadius = 14;
         grpHistory.Controls.Add(dgvTransactions);
         grpHistory.Controls.Add(pnlHistoryFilter);
         grpHistory.Dock = DockStyle.Fill;
@@ -317,7 +315,7 @@ partial class StockTransactionsControl
         // 
         // pnlHistoryFilter
         // 
-        pnlHistoryFilter.BackColor = ThemeHelper.CardSurface;
+        pnlHistoryFilter.BackColor = Color.White;
         pnlHistoryFilter.Controls.Add(btnRefresh);
         pnlHistoryFilter.Controls.Add(txtSearch);
         pnlHistoryFilter.Controls.Add(cmbFilterType);
@@ -335,8 +333,8 @@ partial class StockTransactionsControl
         // lblStartDate
         // 
         lblStartDate.AutoSize = true;
-        lblStartDate.Font = ThemeHelper.CaptionFont;
-        lblStartDate.ForeColor = ThemeHelper.TextSecondary;
+        lblStartDate.Font = new Font("Segoe UI", 8.5F, FontStyle.Regular);
+        lblStartDate.ForeColor = Color.FromArgb(104, 91, 83);
         lblStartDate.Location = new Point(2, 4);
         lblStartDate.Name = "lblStartDate";
         lblStartDate.Size = new Size(55, 15);
@@ -345,7 +343,7 @@ partial class StockTransactionsControl
         // 
         // dtpStartDate
         // 
-        dtpStartDate.Font = ThemeHelper.InputFont;
+        dtpStartDate.Font = new Font("Segoe UI", 10F, FontStyle.Regular);
         dtpStartDate.Format = DateTimePickerFormat.Short;
         dtpStartDate.Location = new Point(2, 22);
         dtpStartDate.Name = "dtpStartDate";
@@ -356,8 +354,8 @@ partial class StockTransactionsControl
         // lblEndDate
         // 
         lblEndDate.AutoSize = true;
-        lblEndDate.Font = ThemeHelper.CaptionFont;
-        lblEndDate.ForeColor = ThemeHelper.TextSecondary;
+        lblEndDate.Font = new Font("Segoe UI", 8.5F, FontStyle.Regular);
+        lblEndDate.ForeColor = Color.FromArgb(104, 91, 83);
         lblEndDate.Location = new Point(116, 4);
         lblEndDate.Name = "lblEndDate";
         lblEndDate.Size = new Size(34, 15);
@@ -366,7 +364,7 @@ partial class StockTransactionsControl
         // 
         // dtpEndDate
         // 
-        dtpEndDate.Font = ThemeHelper.InputFont;
+        dtpEndDate.Font = new Font("Segoe UI", 10F, FontStyle.Regular);
         dtpEndDate.Format = DateTimePickerFormat.Short;
         dtpEndDate.Location = new Point(116, 22);
         dtpEndDate.Name = "dtpEndDate";
@@ -377,8 +375,8 @@ partial class StockTransactionsControl
         // lblFilterType
         // 
         lblFilterType.AutoSize = true;
-        lblFilterType.Font = ThemeHelper.CaptionFont;
-        lblFilterType.ForeColor = ThemeHelper.TextSecondary;
+        lblFilterType.Font = new Font("Segoe UI", 8.5F, FontStyle.Regular);
+        lblFilterType.ForeColor = Color.FromArgb(104, 91, 83);
         lblFilterType.Location = new Point(230, 4);
         lblFilterType.Name = "lblFilterType";
         lblFilterType.Size = new Size(27, 15);
@@ -388,7 +386,7 @@ partial class StockTransactionsControl
         // cmbFilterType
         // 
         cmbFilterType.DropDownStyle = ComboBoxStyle.DropDownList;
-        cmbFilterType.Font = ThemeHelper.InputFont;
+        cmbFilterType.Font = new Font("Segoe UI", 10F, FontStyle.Regular);
         cmbFilterType.FormattingEnabled = true;
         cmbFilterType.Location = new Point(230, 22);
         cmbFilterType.Name = "cmbFilterType";
@@ -399,7 +397,7 @@ partial class StockTransactionsControl
         // txtSearch
         // 
         txtSearch.BorderStyle = BorderStyle.FixedSingle;
-        txtSearch.Font = ThemeHelper.InputFont;
+        txtSearch.Font = new Font("Segoe UI", 10F, FontStyle.Regular);
         txtSearch.Location = new Point(2, 52);
         txtSearch.Name = "txtSearch";
         txtSearch.PlaceholderText = "Ürün adı, SKU, personel veya not ara...";
@@ -429,7 +427,7 @@ partial class StockTransactionsControl
         // StockTransactionsControl
         // 
         AutoScaleMode = AutoScaleMode.Font;
-        BackColor = ThemeHelper.CreamBackground;
+        BackColor = Color.FromArgb(235, 242, 236);
         Controls.Add(grpHistory);
         Controls.Add(pnlBodySpacer);
         Controls.Add(grpEntry);

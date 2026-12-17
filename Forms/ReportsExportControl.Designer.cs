@@ -64,7 +64,6 @@ partial class ReportsExportControl
         // 
         // pnlTopControls
         // 
-        pnlTopControls.CornerRadius = 14;
         pnlTopControls.Controls.Add(btnExportPdf);
         pnlTopControls.Controls.Add(btnExportCsv);
         pnlTopControls.Controls.Add(btnGenerate);
@@ -83,8 +82,8 @@ partial class ReportsExportControl
         // lblReportType
         // 
         lblReportType.AutoSize = true;
-        lblReportType.Font = ThemeHelper.CaptionFont;
-        lblReportType.ForeColor = ThemeHelper.TextSecondary;
+        lblReportType.Font = new Font("Segoe UI", 8.5F, FontStyle.Regular);
+        lblReportType.ForeColor = Color.FromArgb(104, 91, 83);
         lblReportType.Location = new Point(16, 10);
         lblReportType.Name = "lblReportType";
         lblReportType.Size = new Size(68, 15);
@@ -94,7 +93,7 @@ partial class ReportsExportControl
         // cmbReportType
         // 
         cmbReportType.DropDownStyle = ComboBoxStyle.DropDownList;
-        cmbReportType.Font = ThemeHelper.InputFont;
+        cmbReportType.Font = new Font("Segoe UI", 10F, FontStyle.Regular);
         cmbReportType.FormattingEnabled = true;
         cmbReportType.Location = new Point(16, 28);
         cmbReportType.Name = "cmbReportType";
@@ -105,8 +104,8 @@ partial class ReportsExportControl
         // lblStartDate
         // 
         lblStartDate.AutoSize = true;
-        lblStartDate.Font = ThemeHelper.CaptionFont;
-        lblStartDate.ForeColor = ThemeHelper.TextSecondary;
+        lblStartDate.Font = new Font("Segoe UI", 8.5F, FontStyle.Regular);
+        lblStartDate.ForeColor = Color.FromArgb(104, 91, 83);
         lblStartDate.Location = new Point(258, 10);
         lblStartDate.Name = "lblStartDate";
         lblStartDate.Size = new Size(55, 15);
@@ -115,7 +114,7 @@ partial class ReportsExportControl
         // 
         // dtpStartDate
         // 
-        dtpStartDate.Font = ThemeHelper.InputFont;
+        dtpStartDate.Font = new Font("Segoe UI", 10F, FontStyle.Regular);
         dtpStartDate.Format = DateTimePickerFormat.Short;
         dtpStartDate.Location = new Point(258, 28);
         dtpStartDate.Name = "dtpStartDate";
@@ -125,8 +124,8 @@ partial class ReportsExportControl
         // lblEndDate
         // 
         lblEndDate.AutoSize = true;
-        lblEndDate.Font = ThemeHelper.CaptionFont;
-        lblEndDate.ForeColor = ThemeHelper.TextSecondary;
+        lblEndDate.Font = new Font("Segoe UI", 8.5F, FontStyle.Regular);
+        lblEndDate.ForeColor = Color.FromArgb(104, 91, 83);
         lblEndDate.Location = new Point(374, 10);
         lblEndDate.Name = "lblEndDate";
         lblEndDate.Size = new Size(34, 15);
@@ -135,7 +134,7 @@ partial class ReportsExportControl
         // 
         // dtpEndDate
         // 
-        dtpEndDate.Font = ThemeHelper.InputFont;
+        dtpEndDate.Font = new Font("Segoe UI", 10F, FontStyle.Regular);
         dtpEndDate.Format = DateTimePickerFormat.Short;
         dtpEndDate.Location = new Point(374, 28);
         dtpEndDate.Name = "dtpEndDate";
@@ -173,7 +172,7 @@ partial class ReportsExportControl
         // 
         // pnlTopSpacer
         // 
-        pnlTopSpacer.BackColor = ThemeHelper.CreamBackground;
+        pnlTopSpacer.BackColor = Color.FromArgb(235, 242, 236);
         pnlTopSpacer.Dock = DockStyle.Top;
         pnlTopSpacer.Location = new Point(16, 92);
         pnlTopSpacer.Name = "pnlTopSpacer";
@@ -182,7 +181,6 @@ partial class ReportsExportControl
         // 
         // pnlSummary
         // 
-        pnlSummary.CornerRadius = 14;
         pnlSummary.Controls.Add(lblSummary);
         pnlSummary.Controls.Add(lblSummaryTitle);
         pnlSummary.Dock = DockStyle.Top;
@@ -195,8 +193,8 @@ partial class ReportsExportControl
         // lblSummaryTitle
         // 
         lblSummaryTitle.AutoSize = true;
-        lblSummaryTitle.Font = ThemeHelper.CaptionFont;
-        lblSummaryTitle.ForeColor = ThemeHelper.TextSecondary;
+        lblSummaryTitle.Font = new Font("Segoe UI", 8.5F, FontStyle.Regular);
+        lblSummaryTitle.ForeColor = Color.FromArgb(104, 91, 83);
         lblSummaryTitle.Location = new Point(16, 10);
         lblSummaryTitle.Name = "lblSummaryTitle";
         lblSummaryTitle.Size = new Size(76, 15);
@@ -206,8 +204,8 @@ partial class ReportsExportControl
         // lblSummary
         // 
         lblSummary.AutoSize = true;
-        lblSummary.Font = ThemeHelper.BodyBoldFont;
-        lblSummary.ForeColor = ThemeHelper.TextPrimary;
+        lblSummary.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+        lblSummary.ForeColor = Color.FromArgb(46, 37, 32);
         lblSummary.Location = new Point(16, 30);
         lblSummary.Name = "lblSummary";
         lblSummary.Size = new Size(16, 17);
@@ -216,7 +214,7 @@ partial class ReportsExportControl
         // 
         // pnlSummarySpacer
         // 
-        pnlSummarySpacer.BackColor = ThemeHelper.CreamBackground;
+        pnlSummarySpacer.BackColor = Color.FromArgb(235, 242, 236);
         pnlSummarySpacer.Dock = DockStyle.Top;
         pnlSummarySpacer.Location = new Point(16, 166);
         pnlSummarySpacer.Name = "pnlSummarySpacer";
@@ -225,7 +223,6 @@ partial class ReportsExportControl
         // 
         // grpPreview
         // 
-        grpPreview.CornerRadius = 14;
         grpPreview.Controls.Add(dgvReportPreview);
         grpPreview.Dock = DockStyle.Fill;
         grpPreview.Location = new Point(16, 178);
@@ -247,7 +244,7 @@ partial class ReportsExportControl
         // ReportsExportControl
         // 
         AutoScaleMode = AutoScaleMode.Font;
-        BackColor = ThemeHelper.CreamBackground;
+        BackColor = Color.FromArgb(235, 242, 236);
         Controls.Add(grpPreview);
         Controls.Add(pnlSummarySpacer);
         Controls.Add(pnlSummary);

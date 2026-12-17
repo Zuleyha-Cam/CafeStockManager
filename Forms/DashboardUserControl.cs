@@ -42,9 +42,13 @@ public partial class DashboardUserControl : UserControl
         ThemeHelper.StyleAccentButton(btnQuickStockMovement);
 
         ThemeHelper.StyleCardPanel(pnlCardProducts);
+        pnlCardProducts.TopAccentColor = ThemeHelper.RoastAccent;
         ThemeHelper.StyleCardPanel(pnlCardLowStock);
+        pnlCardLowStock.TopAccentColor = ThemeHelper.DangerRed;
         ThemeHelper.StyleCardPanel(pnlCardValue);
+        pnlCardValue.TopAccentColor = ThemeHelper.ChampagneGold;
         ThemeHelper.StyleCardPanel(pnlCardTransactions);
+        pnlCardTransactions.TopAccentColor = ThemeHelper.InfoBlue;
         ThemeHelper.StyleCardPanel(grpLowStock);
         ThemeHelper.StyleCardPanel(grpCategoryChart);
     }

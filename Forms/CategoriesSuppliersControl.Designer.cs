@@ -112,7 +112,7 @@ partial class CategoriesSuppliersControl
         tabMain.Controls.Add(tabCategories);
         tabMain.Controls.Add(tabSuppliers);
         tabMain.Dock = DockStyle.Fill;
-        tabMain.Font = ThemeHelper.SubtitleFont;
+        tabMain.Font = new Font("Segoe UI Semibold", 11F, FontStyle.Regular);
         tabMain.Location = new Point(16, 16);
         tabMain.Name = "tabMain";
         tabMain.SelectedIndex = 0;
@@ -121,7 +121,7 @@ partial class CategoriesSuppliersControl
         // 
         // tabCategories
         // 
-        tabCategories.BackColor = ThemeHelper.CreamBackground;
+        tabCategories.BackColor = Color.FromArgb(235, 242, 236);
         tabCategories.Controls.Add(pnlCatBody);
         tabCategories.Location = new Point(4, 29);
         tabCategories.Name = "tabCategories";
@@ -132,7 +132,7 @@ partial class CategoriesSuppliersControl
         // 
         // pnlCatBody
         // 
-        pnlCatBody.BackColor = ThemeHelper.CreamBackground;
+        pnlCatBody.BackColor = Color.FromArgb(235, 242, 236);
         pnlCatBody.Controls.Add(grpCatGrid);
         pnlCatBody.Controls.Add(pnlCatSpacer);
         pnlCatBody.Controls.Add(grpCatEditor);
@@ -144,7 +144,6 @@ partial class CategoriesSuppliersControl
         // 
         // grpCatGrid
         // 
-        grpCatGrid.CornerRadius = 14;
         grpCatGrid.Controls.Add(dgvCategories);
         grpCatGrid.Dock = DockStyle.Fill;
         grpCatGrid.Location = new Point(0, 0);
@@ -165,7 +164,7 @@ partial class CategoriesSuppliersControl
         // 
         // pnlCatSpacer
         // 
-        pnlCatSpacer.BackColor = ThemeHelper.CreamBackground;
+        pnlCatSpacer.BackColor = Color.FromArgb(235, 242, 236);
         pnlCatSpacer.Dock = DockStyle.Right;
         pnlCatSpacer.Location = new Point(502, 0);
         pnlCatSpacer.Name = "pnlCatSpacer";
@@ -174,7 +173,6 @@ partial class CategoriesSuppliersControl
         // 
         // grpCatEditor
         // 
-        grpCatEditor.CornerRadius = 14;
         grpCatEditor.Controls.Add(btnCatDelete);
         grpCatEditor.Controls.Add(btnCatUpdate);
         grpCatEditor.Controls.Add(btnCatAdd);
@@ -195,8 +193,8 @@ partial class CategoriesSuppliersControl
         // lblCatName
         // 
         lblCatName.AutoSize = true;
-        lblCatName.Font = ThemeHelper.BodyBoldFont;
-        lblCatName.ForeColor = ThemeHelper.TextPrimary;
+        lblCatName.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+        lblCatName.ForeColor = Color.FromArgb(46, 37, 32);
         lblCatName.Location = new Point(16, 50);
         lblCatName.Name = "lblCatName";
         lblCatName.Size = new Size(88, 17);
@@ -206,7 +204,7 @@ partial class CategoriesSuppliersControl
         // txtCatName
         // 
         txtCatName.BorderStyle = BorderStyle.FixedSingle;
-        txtCatName.Font = ThemeHelper.InputFont;
+        txtCatName.Font = new Font("Segoe UI", 10F, FontStyle.Regular);
         txtCatName.Location = new Point(16, 70);
         txtCatName.Name = "txtCatName";
         txtCatName.Size = new Size(306, 26);
@@ -215,8 +213,8 @@ partial class CategoriesSuppliersControl
         // lblCatDesc
         // 
         lblCatDesc.AutoSize = true;
-        lblCatDesc.Font = ThemeHelper.BodyBoldFont;
-        lblCatDesc.ForeColor = ThemeHelper.TextPrimary;
+        lblCatDesc.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+        lblCatDesc.ForeColor = Color.FromArgb(46, 37, 32);
         lblCatDesc.Location = new Point(16, 108);
         lblCatDesc.Name = "lblCatDesc";
         lblCatDesc.Size = new Size(68, 17);
@@ -226,7 +224,7 @@ partial class CategoriesSuppliersControl
         // txtCatDesc
         // 
         txtCatDesc.BorderStyle = BorderStyle.FixedSingle;
-        txtCatDesc.Font = ThemeHelper.InputFont;
+        txtCatDesc.Font = new Font("Segoe UI", 10F, FontStyle.Regular);
         txtCatDesc.Location = new Point(16, 128);
         txtCatDesc.Multiline = true;
         txtCatDesc.Name = "txtCatDesc";
@@ -235,8 +233,8 @@ partial class CategoriesSuppliersControl
         // 
         // lblCatRoleNotice
         // 
-        lblCatRoleNotice.Font = ThemeHelper.CaptionFont;
-        lblCatRoleNotice.ForeColor = ThemeHelper.WarningAmber;
+        lblCatRoleNotice.Font = new Font("Segoe UI", 8.5F, FontStyle.Regular);
+        lblCatRoleNotice.ForeColor = Color.FromArgb(184, 118, 72);
         lblCatRoleNotice.Location = new Point(16, 232);
         lblCatRoleNotice.Name = "lblCatRoleNotice";
         lblCatRoleNotice.Size = new Size(306, 34);
@@ -282,7 +280,7 @@ partial class CategoriesSuppliersControl
         // 
         // tabSuppliers
         // 
-        tabSuppliers.BackColor = ThemeHelper.CreamBackground;
+        tabSuppliers.BackColor = Color.FromArgb(235, 242, 236);
         tabSuppliers.Controls.Add(pnlSupBody);
         tabSuppliers.Location = new Point(4, 29);
         tabSuppliers.Name = "tabSuppliers";
@@ -293,7 +291,7 @@ partial class CategoriesSuppliersControl
         // 
         // pnlSupBody
         // 
-        pnlSupBody.BackColor = ThemeHelper.CreamBackground;
+        pnlSupBody.BackColor = Color.FromArgb(235, 242, 236);
         pnlSupBody.Controls.Add(grpSupGrid);
         pnlSupBody.Controls.Add(pnlSupSpacer);
         pnlSupBody.Controls.Add(grpSupEditor);
@@ -305,7 +303,6 @@ partial class CategoriesSuppliersControl
         // 
         // grpSupGrid
         // 
-        grpSupGrid.CornerRadius = 14;
         grpSupGrid.Controls.Add(dgvSuppliers);
         grpSupGrid.Dock = DockStyle.Fill;
         grpSupGrid.Location = new Point(0, 0);
@@ -326,7 +323,7 @@ partial class CategoriesSuppliersControl
         // 
         // pnlSupSpacer
         // 
-        pnlSupSpacer.BackColor = ThemeHelper.CreamBackground;
+        pnlSupSpacer.BackColor = Color.FromArgb(235, 242, 236);
         pnlSupSpacer.Dock = DockStyle.Right;
         pnlSupSpacer.Location = new Point(502, 0);
         pnlSupSpacer.Name = "pnlSupSpacer";
@@ -335,7 +332,6 @@ partial class CategoriesSuppliersControl
         // 
         // grpSupEditor
         // 
-        grpSupEditor.CornerRadius = 14;
         grpSupEditor.Controls.Add(btnSupDelete);
         grpSupEditor.Controls.Add(btnSupUpdate);
         grpSupEditor.Controls.Add(btnSupAdd);
@@ -360,8 +356,8 @@ partial class CategoriesSuppliersControl
         // lblCompanyName
         // 
         lblCompanyName.AutoSize = true;
-        lblCompanyName.Font = ThemeHelper.BodyBoldFont;
-        lblCompanyName.ForeColor = ThemeHelper.TextPrimary;
+        lblCompanyName.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+        lblCompanyName.ForeColor = Color.FromArgb(46, 37, 32);
         lblCompanyName.Location = new Point(16, 50);
         lblCompanyName.Name = "lblCompanyName";
         lblCompanyName.Size = new Size(79, 17);
@@ -371,7 +367,7 @@ partial class CategoriesSuppliersControl
         // txtCompanyName
         // 
         txtCompanyName.BorderStyle = BorderStyle.FixedSingle;
-        txtCompanyName.Font = ThemeHelper.InputFont;
+        txtCompanyName.Font = new Font("Segoe UI", 10F, FontStyle.Regular);
         txtCompanyName.Location = new Point(16, 70);
         txtCompanyName.Name = "txtCompanyName";
         txtCompanyName.Size = new Size(306, 26);
@@ -380,8 +376,8 @@ partial class CategoriesSuppliersControl
         // lblContactPerson
         // 
         lblContactPerson.AutoSize = true;
-        lblContactPerson.Font = ThemeHelper.BodyBoldFont;
-        lblContactPerson.ForeColor = ThemeHelper.TextPrimary;
+        lblContactPerson.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+        lblContactPerson.ForeColor = Color.FromArgb(46, 37, 32);
         lblContactPerson.Location = new Point(16, 106);
         lblContactPerson.Name = "lblContactPerson";
         lblContactPerson.Size = new Size(88, 17);
@@ -391,7 +387,7 @@ partial class CategoriesSuppliersControl
         // txtContactPerson
         // 
         txtContactPerson.BorderStyle = BorderStyle.FixedSingle;
-        txtContactPerson.Font = ThemeHelper.InputFont;
+        txtContactPerson.Font = new Font("Segoe UI", 10F, FontStyle.Regular);
         txtContactPerson.Location = new Point(16, 126);
         txtContactPerson.Name = "txtContactPerson";
         txtContactPerson.Size = new Size(306, 26);
@@ -400,8 +396,8 @@ partial class CategoriesSuppliersControl
         // lblPhone
         // 
         lblPhone.AutoSize = true;
-        lblPhone.Font = ThemeHelper.BodyBoldFont;
-        lblPhone.ForeColor = ThemeHelper.TextPrimary;
+        lblPhone.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+        lblPhone.ForeColor = Color.FromArgb(46, 37, 32);
         lblPhone.Location = new Point(16, 162);
         lblPhone.Name = "lblPhone";
         lblPhone.Size = new Size(60, 17);
@@ -411,7 +407,7 @@ partial class CategoriesSuppliersControl
         // txtPhone
         // 
         txtPhone.BorderStyle = BorderStyle.FixedSingle;
-        txtPhone.Font = ThemeHelper.InputFont;
+        txtPhone.Font = new Font("Segoe UI", 10F, FontStyle.Regular);
         txtPhone.Location = new Point(16, 182);
         txtPhone.Name = "txtPhone";
         txtPhone.Size = new Size(306, 26);
@@ -420,8 +416,8 @@ partial class CategoriesSuppliersControl
         // lblEmail
         // 
         lblEmail.AutoSize = true;
-        lblEmail.Font = ThemeHelper.BodyBoldFont;
-        lblEmail.ForeColor = ThemeHelper.TextPrimary;
+        lblEmail.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+        lblEmail.ForeColor = Color.FromArgb(46, 37, 32);
         lblEmail.Location = new Point(16, 218);
         lblEmail.Name = "lblEmail";
         lblEmail.Size = new Size(57, 17);
@@ -431,7 +427,7 @@ partial class CategoriesSuppliersControl
         // txtEmail
         // 
         txtEmail.BorderStyle = BorderStyle.FixedSingle;
-        txtEmail.Font = ThemeHelper.InputFont;
+        txtEmail.Font = new Font("Segoe UI", 10F, FontStyle.Regular);
         txtEmail.Location = new Point(16, 238);
         txtEmail.Name = "txtEmail";
         txtEmail.Size = new Size(306, 26);
@@ -439,8 +435,8 @@ partial class CategoriesSuppliersControl
         // 
         // lblSupRoleNotice
         // 
-        lblSupRoleNotice.Font = ThemeHelper.CaptionFont;
-        lblSupRoleNotice.ForeColor = ThemeHelper.WarningAmber;
+        lblSupRoleNotice.Font = new Font("Segoe UI", 8.5F, FontStyle.Regular);
+        lblSupRoleNotice.ForeColor = Color.FromArgb(184, 118, 72);
         lblSupRoleNotice.Location = new Point(16, 274);
         lblSupRoleNotice.Name = "lblSupRoleNotice";
         lblSupRoleNotice.Size = new Size(306, 34);
@@ -487,7 +483,7 @@ partial class CategoriesSuppliersControl
         // CategoriesSuppliersControl
         // 
         AutoScaleMode = AutoScaleMode.Font;
-        BackColor = ThemeHelper.CreamBackground;
+        BackColor = Color.FromArgb(235, 242, 236);
         Controls.Add(tabMain);
         Name = "CategoriesSuppliersControl";
         Padding = new Padding(16);

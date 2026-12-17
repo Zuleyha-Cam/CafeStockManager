@@ -99,7 +99,7 @@ partial class MainForm
         // 
         // menuStripMain
         // 
-        menuStripMain.BackColor = ThemeHelper.CardSurface;
+        menuStripMain.BackColor = Color.White;
         menuStripMain.Items.AddRange(new ToolStripItem[] { mnuSession, mnuModules });
         menuStripMain.Location = new Point(0, 0);
         menuStripMain.Name = "menuStripMain";
@@ -140,39 +140,39 @@ partial class MainForm
         mnuNavDashboard.Name = "mnuNavDashboard";
         mnuNavDashboard.Size = new Size(242, 22);
         mnuNavDashboard.Text = "1. Dashboard (Özet Paneli)";
-        mnuNavDashboard.Click += (_, _) => NavigateToModule(AppModule.Dashboard);
+        mnuNavDashboard.Click += mnuNavDashboard_Click;
         // 
         // mnuNavProducts
         // 
         mnuNavProducts.Name = "mnuNavProducts";
         mnuNavProducts.Size = new Size(242, 22);
         mnuNavProducts.Text = "2. Ürün && Stok Yönetimi";
-        mnuNavProducts.Click += (_, _) => NavigateToModule(AppModule.Products);
+        mnuNavProducts.Click += mnuNavProducts_Click;
         // 
         // mnuNavCategoriesSuppliers
         // 
         mnuNavCategoriesSuppliers.Name = "mnuNavCategoriesSuppliers";
         mnuNavCategoriesSuppliers.Size = new Size(242, 22);
         mnuNavCategoriesSuppliers.Text = "3. Kategori && Tedarikçi Yönetimi";
-        mnuNavCategoriesSuppliers.Click += (_, _) => NavigateToModule(AppModule.CategoriesAndSuppliers);
+        mnuNavCategoriesSuppliers.Click += mnuNavCategoriesSuppliers_Click;
         // 
         // mnuNavTransactions
         // 
         mnuNavTransactions.Name = "mnuNavTransactions";
         mnuNavTransactions.Size = new Size(242, 22);
         mnuNavTransactions.Text = "4. Stok Hareketleri";
-        mnuNavTransactions.Click += (_, _) => NavigateToModule(AppModule.StockTransactions);
+        mnuNavTransactions.Click += mnuNavTransactions_Click;
         // 
         // mnuNavReports
         // 
         mnuNavReports.Name = "mnuNavReports";
         mnuNavReports.Size = new Size(242, 22);
         mnuNavReports.Text = "5. Raporlar && Dışa Aktarma";
-        mnuNavReports.Click += (_, _) => NavigateToModule(AppModule.Reports);
+        mnuNavReports.Click += mnuNavReports_Click;
         // 
         // pnlSidebar
         // 
-        pnlSidebar.BackColor = ThemeHelper.EspressoDark;
+        pnlSidebar.BackColor = Color.FromArgb(239, 230, 218);
         pnlSidebar.Controls.Add(pnlSidebarNav);
         pnlSidebar.Controls.Add(pnlSidebarFooter);
         pnlSidebar.Controls.Add(pnlSidebarBrand);
@@ -184,7 +184,7 @@ partial class MainForm
         // 
         // pnlSidebarNav
         // 
-        pnlSidebarNav.BackColor = ThemeHelper.EspressoDark;
+        pnlSidebarNav.BackColor = Color.FromArgb(239, 230, 218);
         pnlSidebarNav.Controls.Add(btnNavReports);
         pnlSidebarNav.Controls.Add(btnNavTransactions);
         pnlSidebarNav.Controls.Add(btnNavCategoriesSuppliers);
@@ -199,7 +199,7 @@ partial class MainForm
         // 
         // pnlSidebarBrand
         // 
-        pnlSidebarBrand.BackColor = ThemeHelper.EspressoDark;
+        pnlSidebarBrand.BackColor = Color.FromArgb(239, 230, 218);
         pnlSidebarBrand.Controls.Add(lblAppTagline);
         pnlSidebarBrand.Controls.Add(lblAppName);
         pnlSidebarBrand.Dock = DockStyle.Top;
@@ -212,7 +212,7 @@ partial class MainForm
         // 
         lblAppName.AutoSize = true;
         lblAppName.Font = new Font("Segoe UI", 14F, FontStyle.Bold);
-        lblAppName.ForeColor = ThemeHelper.TextPrimary;
+        lblAppName.ForeColor = Color.FromArgb(46, 37, 32);
         lblAppName.Location = new Point(18, 18);
         lblAppName.Name = "lblAppName";
         lblAppName.Size = new Size(180, 25);
@@ -222,8 +222,8 @@ partial class MainForm
         // lblAppTagline
         // 
         lblAppTagline.AutoSize = true;
-        lblAppTagline.Font = ThemeHelper.CaptionFont;
-        lblAppTagline.ForeColor = ThemeHelper.TextSecondary;
+        lblAppTagline.Font = new Font("Segoe UI", 8.5F, FontStyle.Regular);
+        lblAppTagline.ForeColor = Color.FromArgb(104, 91, 83);
         lblAppTagline.Location = new Point(20, 48);
         lblAppTagline.Name = "lblAppTagline";
         lblAppTagline.Size = new Size(165, 15);
@@ -238,7 +238,7 @@ partial class MainForm
         btnNavDashboard.Size = new Size(265, 48);
         btnNavDashboard.TabIndex = 1;
         btnNavDashboard.Text = "Dashboard (Özet Paneli)";
-        btnNavDashboard.Click += (_, _) => NavigateToModule(AppModule.Dashboard);
+        btnNavDashboard.Click += btnNavDashboard_Click;
         // 
         // btnNavProducts
         // 
@@ -248,7 +248,7 @@ partial class MainForm
         btnNavProducts.Size = new Size(265, 48);
         btnNavProducts.TabIndex = 2;
         btnNavProducts.Text = "Ürün && Stok Yönetimi";
-        btnNavProducts.Click += (_, _) => NavigateToModule(AppModule.Products);
+        btnNavProducts.Click += btnNavProducts_Click;
         // 
         // btnNavCategoriesSuppliers
         // 
@@ -258,7 +258,7 @@ partial class MainForm
         btnNavCategoriesSuppliers.Size = new Size(265, 48);
         btnNavCategoriesSuppliers.TabIndex = 3;
         btnNavCategoriesSuppliers.Text = "Kategori && Tedarikçi Yönetimi";
-        btnNavCategoriesSuppliers.Click += (_, _) => NavigateToModule(AppModule.CategoriesAndSuppliers);
+        btnNavCategoriesSuppliers.Click += btnNavCategoriesSuppliers_Click;
         // 
         // btnNavTransactions
         // 
@@ -268,7 +268,7 @@ partial class MainForm
         btnNavTransactions.Size = new Size(265, 48);
         btnNavTransactions.TabIndex = 4;
         btnNavTransactions.Text = "Stok Hareketleri (Giriş/Satış/Fire)";
-        btnNavTransactions.Click += (_, _) => NavigateToModule(AppModule.StockTransactions);
+        btnNavTransactions.Click += btnNavTransactions_Click;
         // 
         // btnNavReports
         // 
@@ -278,11 +278,11 @@ partial class MainForm
         btnNavReports.Size = new Size(265, 48);
         btnNavReports.TabIndex = 5;
         btnNavReports.Text = "Raporlar && Dışa Aktarma";
-        btnNavReports.Click += (_, _) => NavigateToModule(AppModule.Reports);
+        btnNavReports.Click += btnNavReports_Click;
         // 
         // pnlSidebarFooter
         // 
-        pnlSidebarFooter.BackColor = ThemeHelper.EspressoDark;
+        pnlSidebarFooter.BackColor = Color.FromArgb(239, 230, 218);
         pnlSidebarFooter.Controls.Add(btnSidebarLogout);
         pnlSidebarFooter.Dock = DockStyle.Bottom;
         pnlSidebarFooter.Location = new Point(0, 594);
@@ -294,8 +294,8 @@ partial class MainForm
         // btnSidebarLogout
         // 
         btnSidebarLogout.Dock = DockStyle.Fill;
-        btnSidebarLogout.Font = ThemeHelper.BodyBoldFont;
-        btnSidebarLogout.ForeColor = ThemeHelper.SidebarText;
+        btnSidebarLogout.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+        btnSidebarLogout.ForeColor = Color.FromArgb(46, 37, 32);
         btnSidebarLogout.Location = new Point(16, 12);
         btnSidebarLogout.Name = "btnSidebarLogout";
         btnSidebarLogout.Size = new Size(233, 38);
@@ -306,7 +306,7 @@ partial class MainForm
         // 
         // pnlHeader
         // 
-        pnlHeader.BackColor = ThemeHelper.CardSurface;
+        pnlHeader.BackColor = Color.White;
         pnlHeader.BorderStyle = BorderStyle.FixedSingle;
         pnlHeader.Controls.Add(btnHeaderLogout);
         pnlHeader.Controls.Add(lblUserGreeting);
@@ -322,7 +322,7 @@ partial class MainForm
         // 
         lblActiveModule.AutoSize = true;
         lblActiveModule.Font = new Font("Segoe UI", 13F, FontStyle.Bold);
-        lblActiveModule.ForeColor = ThemeHelper.TextPrimary;
+        lblActiveModule.ForeColor = Color.FromArgb(46, 37, 32);
         lblActiveModule.Location = new Point(22, 20);
         lblActiveModule.Name = "lblActiveModule";
         lblActiveModule.Size = new Size(216, 25);
@@ -333,7 +333,7 @@ partial class MainForm
         // 
         lblRoleBadge.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         lblRoleBadge.AutoSize = true;
-        lblRoleBadge.Font = ThemeHelper.CaptionFont;
+        lblRoleBadge.Font = new Font("Segoe UI", 8.5F, FontStyle.Regular);
         lblRoleBadge.ForeColor = Color.White;
         lblRoleBadge.Location = new Point(540, 22);
         lblRoleBadge.Name = "lblRoleBadge";
@@ -346,8 +346,8 @@ partial class MainForm
         // 
         lblUserGreeting.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         lblUserGreeting.AutoSize = true;
-        lblUserGreeting.Font = ThemeHelper.BodyBoldFont;
-        lblUserGreeting.ForeColor = ThemeHelper.TextPrimary;
+        lblUserGreeting.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+        lblUserGreeting.ForeColor = Color.FromArgb(46, 37, 32);
         lblUserGreeting.Location = new Point(635, 24);
         lblUserGreeting.Name = "lblUserGreeting";
         lblUserGreeting.Size = new Size(130, 17);
@@ -367,7 +367,7 @@ partial class MainForm
         // 
         // pnlContent
         // 
-        pnlContent.BackColor = ThemeHelper.CreamBackground;
+        pnlContent.BackColor = Color.FromArgb(235, 242, 236);
         pnlContent.Dock = DockStyle.Fill;
         pnlContent.Location = new Point(265, 92);
         pnlContent.Name = "pnlContent";
@@ -376,7 +376,7 @@ partial class MainForm
         // 
         // statusStripMain
         // 
-        statusStripMain.BackColor = ThemeHelper.CardSurface;
+        statusStripMain.BackColor = Color.White;
         statusStripMain.Items.AddRange(new ToolStripItem[] { tsslUser, tsslRole, tsslDatabase });
         statusStripMain.Location = new Point(0, 678);
         statusStripMain.Name = "statusStripMain";
@@ -408,7 +408,7 @@ partial class MainForm
         // MainForm
         // 
         AutoScaleMode = AutoScaleMode.Font;
-        BackColor = ThemeHelper.CreamBackground;
+        BackColor = Color.FromArgb(235, 242, 236);
         ClientSize = new Size(1160, 700);
         Controls.Add(pnlContent);
         Controls.Add(pnlHeader);

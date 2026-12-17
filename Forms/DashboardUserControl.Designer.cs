@@ -115,7 +115,7 @@ partial class DashboardUserControl
         // 
         // tlpRoot
         // 
-        tlpRoot.BackColor = ThemeHelper.CreamBackground;
+        tlpRoot.BackColor = Color.FromArgb(235, 242, 236);
         tlpRoot.ColumnCount = 1;
         tlpRoot.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
         tlpRoot.Controls.Add(pnlQuickActions, 0, 0);
@@ -134,7 +134,7 @@ partial class DashboardUserControl
         // 
         // pnlQuickActions
         // 
-        pnlQuickActions.BackColor = ThemeHelper.CreamBackground;
+        pnlQuickActions.BackColor = Color.FromArgb(235, 242, 236);
         pnlQuickActions.Controls.Add(flpQuickActions);
         pnlQuickActions.Controls.Add(lblOverviewSubtitle);
         pnlQuickActions.Dock = DockStyle.Fill;
@@ -147,8 +147,8 @@ partial class DashboardUserControl
         // lblOverviewSubtitle
         // 
         lblOverviewSubtitle.AutoSize = true;
-        lblOverviewSubtitle.Font = ThemeHelper.BodyFont;
-        lblOverviewSubtitle.ForeColor = ThemeHelper.TextSecondary;
+        lblOverviewSubtitle.Font = new Font("Segoe UI", 9.5F, FontStyle.Regular);
+        lblOverviewSubtitle.ForeColor = Color.FromArgb(104, 91, 83);
         lblOverviewSubtitle.Location = new Point(0, 11);
         lblOverviewSubtitle.Name = "lblOverviewSubtitle";
         lblOverviewSubtitle.Size = new Size(288, 17);
@@ -171,8 +171,8 @@ partial class DashboardUserControl
         // lblQuickActions
         // 
         lblQuickActions.AutoSize = true;
-        lblQuickActions.Font = ThemeHelper.CaptionFont;
-        lblQuickActions.ForeColor = ThemeHelper.TextSecondary;
+        lblQuickActions.Font = new Font("Segoe UI", 8.5F, FontStyle.Regular);
+        lblQuickActions.ForeColor = Color.FromArgb(104, 91, 83);
         lblQuickActions.Margin = new Padding(0, 11, 10, 0);
         lblQuickActions.Name = "lblQuickActions";
         lblQuickActions.Size = new Size(82, 15);
@@ -221,8 +221,6 @@ partial class DashboardUserControl
         // 
         // pnlCardProducts
         // 
-        pnlCardProducts.CornerRadius = 14;
-        pnlCardProducts.TopAccentColor = ThemeHelper.RoastAccent;
         pnlCardProducts.Controls.Add(lblSubProducts);
         pnlCardProducts.Controls.Add(lblValueProducts);
         pnlCardProducts.Controls.Add(lblTitleProducts);
@@ -236,8 +234,8 @@ partial class DashboardUserControl
         // lblTitleProducts
         // 
         lblTitleProducts.AutoSize = true;
-        lblTitleProducts.Font = ThemeHelper.BodyBoldFont;
-        lblTitleProducts.ForeColor = ThemeHelper.TextSecondary;
+        lblTitleProducts.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+        lblTitleProducts.ForeColor = Color.FromArgb(104, 91, 83);
         lblTitleProducts.Location = new Point(16, 16);
         lblTitleProducts.Name = "lblTitleProducts";
         lblTitleProducts.Size = new Size(92, 17);
@@ -248,7 +246,7 @@ partial class DashboardUserControl
         // 
         lblValueProducts.AutoSize = true;
         lblValueProducts.Font = new Font("Segoe UI", 21F, FontStyle.Bold);
-        lblValueProducts.ForeColor = ThemeHelper.TextPrimary;
+        lblValueProducts.ForeColor = Color.FromArgb(46, 37, 32);
         lblValueProducts.Location = new Point(14, 40);
         lblValueProducts.Name = "lblValueProducts";
         lblValueProducts.Size = new Size(34, 38);
@@ -258,8 +256,8 @@ partial class DashboardUserControl
         // lblSubProducts
         // 
         lblSubProducts.AutoSize = true;
-        lblSubProducts.Font = ThemeHelper.CaptionFont;
-        lblSubProducts.ForeColor = ThemeHelper.TextSecondary;
+        lblSubProducts.Font = new Font("Segoe UI", 8.5F, FontStyle.Regular);
+        lblSubProducts.ForeColor = Color.FromArgb(104, 91, 83);
         lblSubProducts.Location = new Point(16, 86);
         lblSubProducts.Name = "lblSubProducts";
         lblSubProducts.Size = new Size(106, 15);
@@ -268,8 +266,6 @@ partial class DashboardUserControl
         // 
         // pnlCardLowStock
         // 
-        pnlCardLowStock.CornerRadius = 14;
-        pnlCardLowStock.TopAccentColor = ThemeHelper.DangerRed;
         pnlCardLowStock.Controls.Add(lblSubLowStock);
         pnlCardLowStock.Controls.Add(lblValueLowStock);
         pnlCardLowStock.Controls.Add(lblTitleLowStock);
@@ -283,8 +279,8 @@ partial class DashboardUserControl
         // lblTitleLowStock
         // 
         lblTitleLowStock.AutoSize = true;
-        lblTitleLowStock.Font = ThemeHelper.BodyBoldFont;
-        lblTitleLowStock.ForeColor = ThemeHelper.TextSecondary;
+        lblTitleLowStock.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+        lblTitleLowStock.ForeColor = Color.FromArgb(104, 91, 83);
         lblTitleLowStock.Location = new Point(16, 16);
         lblTitleLowStock.Name = "lblTitleLowStock";
         lblTitleLowStock.Size = new Size(127, 17);
@@ -295,7 +291,7 @@ partial class DashboardUserControl
         // 
         lblValueLowStock.AutoSize = true;
         lblValueLowStock.Font = new Font("Segoe UI", 21F, FontStyle.Bold);
-        lblValueLowStock.ForeColor = ThemeHelper.LowStockAlertText;
+        lblValueLowStock.ForeColor = Color.FromArgb(168, 74, 67);
         lblValueLowStock.Location = new Point(14, 40);
         lblValueLowStock.Name = "lblValueLowStock";
         lblValueLowStock.Size = new Size(34, 38);
@@ -305,8 +301,8 @@ partial class DashboardUserControl
         // lblSubLowStock
         // 
         lblSubLowStock.AutoSize = true;
-        lblSubLowStock.Font = ThemeHelper.CaptionFont;
-        lblSubLowStock.ForeColor = ThemeHelper.TextSecondary;
+        lblSubLowStock.Font = new Font("Segoe UI", 8.5F, FontStyle.Regular);
+        lblSubLowStock.ForeColor = Color.FromArgb(104, 91, 83);
         lblSubLowStock.Location = new Point(16, 86);
         lblSubLowStock.Name = "lblSubLowStock";
         lblSubLowStock.Size = new Size(141, 15);
@@ -315,8 +311,6 @@ partial class DashboardUserControl
         // 
         // pnlCardValue
         // 
-        pnlCardValue.CornerRadius = 14;
-        pnlCardValue.TopAccentColor = ThemeHelper.ChampagneGold;
         pnlCardValue.Controls.Add(lblSubValue);
         pnlCardValue.Controls.Add(lblValueInventory);
         pnlCardValue.Controls.Add(lblTitleValue);
@@ -330,8 +324,8 @@ partial class DashboardUserControl
         // lblTitleValue
         // 
         lblTitleValue.AutoSize = true;
-        lblTitleValue.Font = ThemeHelper.BodyBoldFont;
-        lblTitleValue.ForeColor = ThemeHelper.TextSecondary;
+        lblTitleValue.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+        lblTitleValue.ForeColor = Color.FromArgb(104, 91, 83);
         lblTitleValue.Location = new Point(16, 16);
         lblTitleValue.Name = "lblTitleValue";
         lblTitleValue.Size = new Size(125, 17);
@@ -342,7 +336,7 @@ partial class DashboardUserControl
         // 
         lblValueInventory.AutoSize = true;
         lblValueInventory.Font = new Font("Segoe UI", 17.5F, FontStyle.Bold);
-        lblValueInventory.ForeColor = ThemeHelper.TextPrimary;
+        lblValueInventory.ForeColor = Color.FromArgb(46, 37, 32);
         lblValueInventory.Location = new Point(14, 43);
         lblValueInventory.Name = "lblValueInventory";
         lblValueInventory.Size = new Size(88, 32);
@@ -352,8 +346,8 @@ partial class DashboardUserControl
         // lblSubValue
         // 
         lblSubValue.AutoSize = true;
-        lblSubValue.Font = ThemeHelper.CaptionFont;
-        lblSubValue.ForeColor = ThemeHelper.TextSecondary;
+        lblSubValue.Font = new Font("Segoe UI", 8.5F, FontStyle.Regular);
+        lblSubValue.ForeColor = Color.FromArgb(104, 91, 83);
         lblSubValue.Location = new Point(16, 86);
         lblSubValue.Name = "lblSubValue";
         lblSubValue.Size = new Size(141, 15);
@@ -362,8 +356,6 @@ partial class DashboardUserControl
         // 
         // pnlCardTransactions
         // 
-        pnlCardTransactions.CornerRadius = 14;
-        pnlCardTransactions.TopAccentColor = ThemeHelper.InfoBlue;
         pnlCardTransactions.Controls.Add(lblSubTransactions);
         pnlCardTransactions.Controls.Add(lblValueTransactions);
         pnlCardTransactions.Controls.Add(lblTitleTransactions);
@@ -377,8 +369,8 @@ partial class DashboardUserControl
         // lblTitleTransactions
         // 
         lblTitleTransactions.AutoSize = true;
-        lblTitleTransactions.Font = ThemeHelper.BodyBoldFont;
-        lblTitleTransactions.ForeColor = ThemeHelper.TextSecondary;
+        lblTitleTransactions.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+        lblTitleTransactions.ForeColor = Color.FromArgb(104, 91, 83);
         lblTitleTransactions.Location = new Point(16, 16);
         lblTitleTransactions.Name = "lblTitleTransactions";
         lblTitleTransactions.Size = new Size(110, 17);
@@ -389,7 +381,7 @@ partial class DashboardUserControl
         // 
         lblValueTransactions.AutoSize = true;
         lblValueTransactions.Font = new Font("Segoe UI", 21F, FontStyle.Bold);
-        lblValueTransactions.ForeColor = ThemeHelper.TextPrimary;
+        lblValueTransactions.ForeColor = Color.FromArgb(46, 37, 32);
         lblValueTransactions.Location = new Point(14, 40);
         lblValueTransactions.Name = "lblValueTransactions";
         lblValueTransactions.Size = new Size(34, 38);
@@ -399,8 +391,8 @@ partial class DashboardUserControl
         // lblSubTransactions
         // 
         lblSubTransactions.AutoSize = true;
-        lblSubTransactions.Font = ThemeHelper.CaptionFont;
-        lblSubTransactions.ForeColor = ThemeHelper.TextSecondary;
+        lblSubTransactions.Font = new Font("Segoe UI", 8.5F, FontStyle.Regular);
+        lblSubTransactions.ForeColor = Color.FromArgb(104, 91, 83);
         lblSubTransactions.Location = new Point(16, 86);
         lblSubTransactions.Name = "lblSubTransactions";
         lblSubTransactions.Size = new Size(92, 15);
@@ -425,7 +417,6 @@ partial class DashboardUserControl
         // 
         // grpLowStock
         // 
-        grpLowStock.CornerRadius = 14;
         grpLowStock.Controls.Add(lblNoLowStock);
         grpLowStock.Controls.Add(dgvLowStock);
         grpLowStock.Controls.Add(pnlLowStockTop);
@@ -440,7 +431,7 @@ partial class DashboardUserControl
         // 
         // pnlLowStockTop
         // 
-        pnlLowStockTop.BackColor = ThemeHelper.CardSurface;
+        pnlLowStockTop.BackColor = Color.White;
         pnlLowStockTop.Controls.Add(btnRefresh);
         pnlLowStockTop.Controls.Add(lblLowStockInfo);
         pnlLowStockTop.Dock = DockStyle.Top;
@@ -452,8 +443,8 @@ partial class DashboardUserControl
         // lblLowStockInfo
         // 
         lblLowStockInfo.AutoSize = true;
-        lblLowStockInfo.Font = ThemeHelper.CaptionFont;
-        lblLowStockInfo.ForeColor = ThemeHelper.TextSecondary;
+        lblLowStockInfo.Font = new Font("Segoe UI", 8.5F, FontStyle.Regular);
+        lblLowStockInfo.ForeColor = Color.FromArgb(104, 91, 83);
         lblLowStockInfo.Location = new Point(2, 13);
         lblLowStockInfo.Name = "lblLowStockInfo";
         lblLowStockInfo.Size = new Size(264, 15);
@@ -482,10 +473,10 @@ partial class DashboardUserControl
         // 
         // lblNoLowStock
         // 
-        lblNoLowStock.BackColor = ThemeHelper.CardSurface;
+        lblNoLowStock.BackColor = Color.White;
         lblNoLowStock.Dock = DockStyle.Fill;
-        lblNoLowStock.Font = ThemeHelper.BodyFont;
-        lblNoLowStock.ForeColor = ThemeHelper.SuccessText;
+        lblNoLowStock.Font = new Font("Segoe UI", 9.5F, FontStyle.Regular);
+        lblNoLowStock.ForeColor = Color.FromArgb(74, 124, 95);
         lblNoLowStock.Location = new Point(14, 86);
         lblNoLowStock.Name = "lblNoLowStock";
         lblNoLowStock.Size = new Size(448, 304);
@@ -496,7 +487,6 @@ partial class DashboardUserControl
         // 
         // grpCategoryChart
         // 
-        grpCategoryChart.CornerRadius = 14;
         grpCategoryChart.Controls.Add(pnlCategoryChart);
         grpCategoryChart.Dock = DockStyle.Fill;
         grpCategoryChart.Location = new Point(492, 0);
@@ -509,7 +499,7 @@ partial class DashboardUserControl
         // 
         // pnlCategoryChart
         // 
-        pnlCategoryChart.BackColor = ThemeHelper.CardSurface;
+        pnlCategoryChart.BackColor = Color.White;
         pnlCategoryChart.Dock = DockStyle.Fill;
         pnlCategoryChart.Location = new Point(14, 46);
         pnlCategoryChart.Name = "pnlCategoryChart";
@@ -519,7 +509,7 @@ partial class DashboardUserControl
         // DashboardUserControl
         // 
         AutoScaleMode = AutoScaleMode.Font;
-        BackColor = ThemeHelper.CreamBackground;
+        BackColor = Color.FromArgb(235, 242, 236);
         Controls.Add(tlpRoot);
         Name = "DashboardUserControl";
         Size = new Size(920, 620);

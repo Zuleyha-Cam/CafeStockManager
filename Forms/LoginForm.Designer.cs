@@ -63,7 +63,7 @@ partial class LoginForm
         // 
         // pnlHeader
         // 
-        pnlHeader.BackColor = ThemeHelper.EspressoDark;
+        pnlHeader.BackColor = Color.FromArgb(239, 230, 218);
         pnlHeader.Controls.Add(lblBrandSubtitle);
         pnlHeader.Controls.Add(lblBrandTitle);
         pnlHeader.Controls.Add(pnlHeaderGoldLine);
@@ -76,7 +76,7 @@ partial class LoginForm
         // 
         // pnlHeaderGoldLine
         // 
-        pnlHeaderGoldLine.BackColor = ThemeHelper.RoastAccent;
+        pnlHeaderGoldLine.BackColor = Color.FromArgb(92, 145, 114);
         pnlHeaderGoldLine.Dock = DockStyle.Bottom;
         pnlHeaderGoldLine.Location = new Point(0, 88);
         pnlHeaderGoldLine.Name = "pnlHeaderGoldLine";
@@ -87,7 +87,7 @@ partial class LoginForm
         // 
         lblBrandTitle.AutoSize = true;
         lblBrandTitle.Font = new Font("Segoe UI", 16F, FontStyle.Bold);
-        lblBrandTitle.ForeColor = ThemeHelper.TextPrimary;
+        lblBrandTitle.ForeColor = Color.FromArgb(46, 37, 32);
         lblBrandTitle.Location = new Point(24, 16);
         lblBrandTitle.Name = "lblBrandTitle";
         lblBrandTitle.Size = new Size(204, 30);
@@ -98,7 +98,7 @@ partial class LoginForm
         // 
         lblBrandSubtitle.AutoSize = true;
         lblBrandSubtitle.Font = new Font("Segoe UI", 9.5F, FontStyle.Regular);
-        lblBrandSubtitle.ForeColor = ThemeHelper.TextSecondary;
+        lblBrandSubtitle.ForeColor = Color.FromArgb(104, 91, 83);
         lblBrandSubtitle.Location = new Point(25, 49);
         lblBrandSubtitle.Name = "lblBrandSubtitle";
         lblBrandSubtitle.Size = new Size(268, 17);
@@ -107,7 +107,7 @@ partial class LoginForm
         // 
         // pnlCard
         // 
-        pnlCard.BackColor = ThemeHelper.CreamBackground;
+        pnlCard.BackColor = Color.FromArgb(235, 242, 236);
         pnlCard.Controls.Add(lblDemoHint);
         pnlCard.Controls.Add(grpCredentials);
         pnlCard.Dock = DockStyle.Fill;
@@ -119,7 +119,6 @@ partial class LoginForm
         // 
         // grpCredentials
         // 
-        grpCredentials.CornerRadius = 14;
         grpCredentials.Controls.Add(btnCancel);
         grpCredentials.Controls.Add(btnLogin);
         grpCredentials.Controls.Add(lblError);
@@ -141,8 +140,8 @@ partial class LoginForm
         // lblUsername
         // 
         lblUsername.AutoSize = true;
-        lblUsername.Font = ThemeHelper.BodyBoldFont;
-        lblUsername.ForeColor = ThemeHelper.TextPrimary;
+        lblUsername.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+        lblUsername.ForeColor = Color.FromArgb(46, 37, 32);
         lblUsername.Location = new Point(20, 50);
         lblUsername.Name = "lblUsername";
         lblUsername.Size = new Size(96, 17);
@@ -152,7 +151,7 @@ partial class LoginForm
         // txtUsername
         // 
         txtUsername.BorderStyle = BorderStyle.FixedSingle;
-        txtUsername.Font = ThemeHelper.InputFont;
+        txtUsername.Font = new Font("Segoe UI", 10F, FontStyle.Regular);
         txtUsername.Location = new Point(20, 72);
         txtUsername.Name = "txtUsername";
         txtUsername.Size = new Size(370, 26);
@@ -161,8 +160,8 @@ partial class LoginForm
         // lblPassword
         // 
         lblPassword.AutoSize = true;
-        lblPassword.Font = ThemeHelper.BodyBoldFont;
-        lblPassword.ForeColor = ThemeHelper.TextPrimary;
+        lblPassword.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+        lblPassword.ForeColor = Color.FromArgb(46, 37, 32);
         lblPassword.Location = new Point(20, 110);
         lblPassword.Name = "lblPassword";
         lblPassword.Size = new Size(42, 17);
@@ -172,7 +171,7 @@ partial class LoginForm
         // txtPassword
         // 
         txtPassword.BorderStyle = BorderStyle.FixedSingle;
-        txtPassword.Font = ThemeHelper.InputFont;
+        txtPassword.Font = new Font("Segoe UI", 10F, FontStyle.Regular);
         txtPassword.Location = new Point(20, 132);
         txtPassword.Name = "txtPassword";
         txtPassword.Size = new Size(370, 26);
@@ -182,8 +181,8 @@ partial class LoginForm
         // chkShowPassword
         // 
         chkShowPassword.AutoSize = true;
-        chkShowPassword.Font = ThemeHelper.CaptionFont;
-        chkShowPassword.ForeColor = ThemeHelper.TextSecondary;
+        chkShowPassword.Font = new Font("Segoe UI", 8.5F, FontStyle.Regular);
+        chkShowPassword.ForeColor = Color.FromArgb(104, 91, 83);
         chkShowPassword.Location = new Point(20, 166);
         chkShowPassword.Name = "chkShowPassword";
         chkShowPassword.Size = new Size(106, 19);
@@ -195,8 +194,8 @@ partial class LoginForm
         // lblQuickFill
         // 
         lblQuickFill.AutoSize = true;
-        lblQuickFill.Font = ThemeHelper.CaptionFont;
-        lblQuickFill.ForeColor = ThemeHelper.TextSecondary;
+        lblQuickFill.Font = new Font("Segoe UI", 8.5F, FontStyle.Regular);
+        lblQuickFill.ForeColor = Color.FromArgb(104, 91, 83);
         lblQuickFill.Location = new Point(20, 192);
         lblQuickFill.Name = "lblQuickFill";
         lblQuickFill.Size = new Size(76, 15);
@@ -205,40 +204,40 @@ partial class LoginForm
         // 
         // lnkFillAdmin
         // 
-        lnkFillAdmin.ActiveLinkColor = ThemeHelper.ChampagneGoldHover;
+        lnkFillAdmin.ActiveLinkColor = Color.FromArgb(196, 132, 88);
         lnkFillAdmin.AutoSize = true;
         lnkFillAdmin.Font = new Font("Segoe UI Semibold", 8.5F, FontStyle.Regular);
         lnkFillAdmin.LinkBehavior = LinkBehavior.HoverUnderline;
-        lnkFillAdmin.LinkColor = ThemeHelper.RoastAccent;
+        lnkFillAdmin.LinkColor = Color.FromArgb(92, 145, 114);
         lnkFillAdmin.Location = new Point(100, 192);
         lnkFillAdmin.Name = "lnkFillAdmin";
         lnkFillAdmin.Size = new Size(80, 15);
         lnkFillAdmin.TabIndex = 6;
         lnkFillAdmin.TabStop = true;
         lnkFillAdmin.Text = "Admin Doldur";
-        lnkFillAdmin.VisitedLinkColor = ThemeHelper.RoastAccent;
+        lnkFillAdmin.VisitedLinkColor = Color.FromArgb(92, 145, 114);
         lnkFillAdmin.LinkClicked += lnkFillAdmin_LinkClicked;
         // 
         // lnkFillBarista
         // 
-        lnkFillBarista.ActiveLinkColor = ThemeHelper.ChampagneGoldHover;
+        lnkFillBarista.ActiveLinkColor = Color.FromArgb(196, 132, 88);
         lnkFillBarista.AutoSize = true;
         lnkFillBarista.Font = new Font("Segoe UI Semibold", 8.5F, FontStyle.Regular);
         lnkFillBarista.LinkBehavior = LinkBehavior.HoverUnderline;
-        lnkFillBarista.LinkColor = ThemeHelper.RoastAccent;
+        lnkFillBarista.LinkColor = Color.FromArgb(92, 145, 114);
         lnkFillBarista.Location = new Point(196, 192);
         lnkFillBarista.Name = "lnkFillBarista";
         lnkFillBarista.Size = new Size(84, 15);
         lnkFillBarista.TabIndex = 7;
         lnkFillBarista.TabStop = true;
         lnkFillBarista.Text = "Barista Doldur";
-        lnkFillBarista.VisitedLinkColor = ThemeHelper.RoastAccent;
+        lnkFillBarista.VisitedLinkColor = Color.FromArgb(92, 145, 114);
         lnkFillBarista.LinkClicked += lnkFillBarista_LinkClicked;
         // 
         // lblError
         // 
-        lblError.Font = ThemeHelper.CaptionFont;
-        lblError.ForeColor = ThemeHelper.LowStockAlertText;
+        lblError.Font = new Font("Segoe UI", 8.5F, FontStyle.Regular);
+        lblError.ForeColor = Color.FromArgb(168, 74, 67);
         lblError.Location = new Point(20, 214);
         lblError.Name = "lblError";
         lblError.Size = new Size(370, 28);
@@ -268,8 +267,8 @@ partial class LoginForm
         // lblDemoHint
         // 
         lblDemoHint.AutoSize = true;
-        lblDemoHint.Font = ThemeHelper.CaptionFont;
-        lblDemoHint.ForeColor = ThemeHelper.TextSecondary;
+        lblDemoHint.Font = new Font("Segoe UI", 8.5F, FontStyle.Regular);
+        lblDemoHint.ForeColor = Color.FromArgb(104, 91, 83);
         lblDemoHint.Location = new Point(24, 336);
         lblDemoHint.Name = "lblDemoHint";
         lblDemoHint.Size = new Size(274, 15);
@@ -281,7 +280,7 @@ partial class LoginForm
         AcceptButton = btnLogin;
         CancelButton = btnCancel;
         AutoScaleMode = AutoScaleMode.Font;
-        BackColor = ThemeHelper.CreamBackground;
+        BackColor = Color.FromArgb(235, 242, 236);
         ClientSize = new Size(460, 462);
         Controls.Add(pnlCard);
         Controls.Add(pnlHeader);

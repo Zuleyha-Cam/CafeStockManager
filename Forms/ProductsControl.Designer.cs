@@ -100,7 +100,6 @@ partial class ProductsControl
         // 
         // pnlFilterBar
         // 
-        pnlFilterBar.CornerRadius = 14;
         pnlFilterBar.Controls.Add(btnRefresh);
         pnlFilterBar.Controls.Add(chkLowStockOnly);
         pnlFilterBar.Controls.Add(cmbFilterCategory);
@@ -116,8 +115,8 @@ partial class ProductsControl
         // lblSearch
         // 
         lblSearch.AutoSize = true;
-        lblSearch.Font = ThemeHelper.BodyBoldFont;
-        lblSearch.ForeColor = ThemeHelper.TextPrimary;
+        lblSearch.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+        lblSearch.ForeColor = Color.FromArgb(46, 37, 32);
         lblSearch.Location = new Point(16, 20);
         lblSearch.Name = "lblSearch";
         lblSearch.Size = new Size(34, 17);
@@ -127,7 +126,7 @@ partial class ProductsControl
         // txtSearch
         // 
         txtSearch.BorderStyle = BorderStyle.FixedSingle;
-        txtSearch.Font = ThemeHelper.InputFont;
+        txtSearch.Font = new Font("Segoe UI", 10F, FontStyle.Regular);
         txtSearch.Location = new Point(56, 16);
         txtSearch.Name = "txtSearch";
         txtSearch.PlaceholderText = "Ürün adı veya SKU...";
@@ -138,8 +137,8 @@ partial class ProductsControl
         // lblFilterCategory
         // 
         lblFilterCategory.AutoSize = true;
-        lblFilterCategory.Font = ThemeHelper.BodyBoldFont;
-        lblFilterCategory.ForeColor = ThemeHelper.TextPrimary;
+        lblFilterCategory.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+        lblFilterCategory.ForeColor = Color.FromArgb(46, 37, 32);
         lblFilterCategory.Location = new Point(282, 20);
         lblFilterCategory.Name = "lblFilterCategory";
         lblFilterCategory.Size = new Size(65, 17);
@@ -149,7 +148,7 @@ partial class ProductsControl
         // cmbFilterCategory
         // 
         cmbFilterCategory.DropDownStyle = ComboBoxStyle.DropDownList;
-        cmbFilterCategory.Font = ThemeHelper.InputFont;
+        cmbFilterCategory.Font = new Font("Segoe UI", 10F, FontStyle.Regular);
         cmbFilterCategory.FormattingEnabled = true;
         cmbFilterCategory.Location = new Point(352, 16);
         cmbFilterCategory.Name = "cmbFilterCategory";
@@ -160,8 +159,8 @@ partial class ProductsControl
         // chkLowStockOnly
         // 
         chkLowStockOnly.AutoSize = true;
-        chkLowStockOnly.Font = ThemeHelper.BodyBoldFont;
-        chkLowStockOnly.ForeColor = ThemeHelper.LowStockAlertText;
+        chkLowStockOnly.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+        chkLowStockOnly.ForeColor = Color.FromArgb(168, 74, 67);
         chkLowStockOnly.Location = new Point(558, 19);
         chkLowStockOnly.Name = "chkLowStockOnly";
         chkLowStockOnly.Size = new Size(185, 21);
@@ -182,7 +181,7 @@ partial class ProductsControl
         // 
         // pnlMainBody
         // 
-        pnlMainBody.BackColor = ThemeHelper.CreamBackground;
+        pnlMainBody.BackColor = Color.FromArgb(235, 242, 236);
         pnlMainBody.Controls.Add(grpGrid);
         pnlMainBody.Controls.Add(pnlBodySpacer);
         pnlMainBody.Controls.Add(grpEditor);
@@ -195,7 +194,6 @@ partial class ProductsControl
         // 
         // grpGrid
         // 
-        grpGrid.CornerRadius = 14;
         grpGrid.Controls.Add(dgvProducts);
         grpGrid.Dock = DockStyle.Fill;
         grpGrid.Location = new Point(0, 14);
@@ -217,7 +215,7 @@ partial class ProductsControl
         // 
         // pnlBodySpacer
         // 
-        pnlBodySpacer.BackColor = ThemeHelper.CreamBackground;
+        pnlBodySpacer.BackColor = Color.FromArgb(235, 242, 236);
         pnlBodySpacer.Dock = DockStyle.Right;
         pnlBodySpacer.Location = new Point(530, 14);
         pnlBodySpacer.Name = "pnlBodySpacer";
@@ -226,7 +224,6 @@ partial class ProductsControl
         // 
         // grpEditor
         // 
-        grpEditor.CornerRadius = 14;
         grpEditor.Controls.Add(btnDelete);
         grpEditor.Controls.Add(btnUpdate);
         grpEditor.Controls.Add(btnAdd);
@@ -259,8 +256,8 @@ partial class ProductsControl
         // lblName
         // 
         lblName.AutoSize = true;
-        lblName.Font = ThemeHelper.BodyBoldFont;
-        lblName.ForeColor = ThemeHelper.TextPrimary;
+        lblName.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+        lblName.ForeColor = Color.FromArgb(46, 37, 32);
         lblName.Location = new Point(16, 48);
         lblName.Name = "lblName";
         lblName.Size = new Size(66, 17);
@@ -270,7 +267,7 @@ partial class ProductsControl
         // txtName
         // 
         txtName.BorderStyle = BorderStyle.FixedSingle;
-        txtName.Font = ThemeHelper.InputFont;
+        txtName.Font = new Font("Segoe UI", 10F, FontStyle.Regular);
         txtName.Location = new Point(16, 67);
         txtName.Name = "txtName";
         txtName.Size = new Size(310, 26);
@@ -279,8 +276,8 @@ partial class ProductsControl
         // lblSku
         // 
         lblSku.AutoSize = true;
-        lblSku.Font = ThemeHelper.BodyBoldFont;
-        lblSku.ForeColor = ThemeHelper.TextPrimary;
+        lblSku.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+        lblSku.ForeColor = Color.FromArgb(46, 37, 32);
         lblSku.Location = new Point(16, 100);
         lblSku.Name = "lblSku";
         lblSku.Size = new Size(88, 17);
@@ -290,7 +287,7 @@ partial class ProductsControl
         // txtSku
         // 
         txtSku.BorderStyle = BorderStyle.FixedSingle;
-        txtSku.Font = ThemeHelper.InputFont;
+        txtSku.Font = new Font("Segoe UI", 10F, FontStyle.Regular);
         txtSku.Location = new Point(16, 119);
         txtSku.Name = "txtSku";
         txtSku.Size = new Size(150, 26);
@@ -299,8 +296,8 @@ partial class ProductsControl
         // lblUnit
         // 
         lblUnit.AutoSize = true;
-        lblUnit.Font = ThemeHelper.BodyBoldFont;
-        lblUnit.ForeColor = ThemeHelper.TextPrimary;
+        lblUnit.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+        lblUnit.ForeColor = Color.FromArgb(46, 37, 32);
         lblUnit.Location = new Point(180, 100);
         lblUnit.Name = "lblUnit";
         lblUnit.Size = new Size(44, 17);
@@ -310,7 +307,7 @@ partial class ProductsControl
         // cmbUnit
         // 
         cmbUnit.DropDownStyle = ComboBoxStyle.DropDownList;
-        cmbUnit.Font = ThemeHelper.InputFont;
+        cmbUnit.Font = new Font("Segoe UI", 10F, FontStyle.Regular);
         cmbUnit.FormattingEnabled = true;
         cmbUnit.Location = new Point(180, 119);
         cmbUnit.Name = "cmbUnit";
@@ -320,8 +317,8 @@ partial class ProductsControl
         // lblCategory
         // 
         lblCategory.AutoSize = true;
-        lblCategory.Font = ThemeHelper.BodyBoldFont;
-        lblCategory.ForeColor = ThemeHelper.TextPrimary;
+        lblCategory.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+        lblCategory.ForeColor = Color.FromArgb(46, 37, 32);
         lblCategory.Location = new Point(16, 152);
         lblCategory.Name = "lblCategory";
         lblCategory.Size = new Size(65, 17);
@@ -331,7 +328,7 @@ partial class ProductsControl
         // cmbCategory
         // 
         cmbCategory.DropDownStyle = ComboBoxStyle.DropDownList;
-        cmbCategory.Font = ThemeHelper.InputFont;
+        cmbCategory.Font = new Font("Segoe UI", 10F, FontStyle.Regular);
         cmbCategory.FormattingEnabled = true;
         cmbCategory.Location = new Point(16, 171);
         cmbCategory.Name = "cmbCategory";
@@ -341,8 +338,8 @@ partial class ProductsControl
         // lblSupplier
         // 
         lblSupplier.AutoSize = true;
-        lblSupplier.Font = ThemeHelper.BodyBoldFont;
-        lblSupplier.ForeColor = ThemeHelper.TextPrimary;
+        lblSupplier.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+        lblSupplier.ForeColor = Color.FromArgb(46, 37, 32);
         lblSupplier.Location = new Point(16, 204);
         lblSupplier.Name = "lblSupplier";
         lblSupplier.Size = new Size(73, 17);
@@ -352,7 +349,7 @@ partial class ProductsControl
         // cmbSupplier
         // 
         cmbSupplier.DropDownStyle = ComboBoxStyle.DropDownList;
-        cmbSupplier.Font = ThemeHelper.InputFont;
+        cmbSupplier.Font = new Font("Segoe UI", 10F, FontStyle.Regular);
         cmbSupplier.FormattingEnabled = true;
         cmbSupplier.Location = new Point(16, 223);
         cmbSupplier.Name = "cmbSupplier";
@@ -362,8 +359,8 @@ partial class ProductsControl
         // lblUnitPrice
         // 
         lblUnitPrice.AutoSize = true;
-        lblUnitPrice.Font = ThemeHelper.BodyBoldFont;
-        lblUnitPrice.ForeColor = ThemeHelper.TextPrimary;
+        lblUnitPrice.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+        lblUnitPrice.ForeColor = Color.FromArgb(46, 37, 32);
         lblUnitPrice.Location = new Point(16, 256);
         lblUnitPrice.Name = "lblUnitPrice";
         lblUnitPrice.Size = new Size(105, 17);
@@ -373,7 +370,7 @@ partial class ProductsControl
         // nudUnitPrice
         // 
         nudUnitPrice.DecimalPlaces = 2;
-        nudUnitPrice.Font = ThemeHelper.InputFont;
+        nudUnitPrice.Font = new Font("Segoe UI", 10F, FontStyle.Regular);
         nudUnitPrice.Location = new Point(16, 275);
         nudUnitPrice.Maximum = new decimal(new int[] { 999999, 0, 0, 0 });
         nudUnitPrice.Name = "nudUnitPrice";
@@ -383,8 +380,8 @@ partial class ProductsControl
         // lblCurrentStock
         // 
         lblCurrentStock.AutoSize = true;
-        lblCurrentStock.Font = ThemeHelper.BodyBoldFont;
-        lblCurrentStock.ForeColor = ThemeHelper.TextPrimary;
+        lblCurrentStock.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+        lblCurrentStock.ForeColor = Color.FromArgb(46, 37, 32);
         lblCurrentStock.Location = new Point(16, 308);
         lblCurrentStock.Name = "lblCurrentStock";
         lblCurrentStock.Size = new Size(88, 17);
@@ -394,7 +391,7 @@ partial class ProductsControl
         // nudCurrentStock
         // 
         nudCurrentStock.DecimalPlaces = 2;
-        nudCurrentStock.Font = ThemeHelper.InputFont;
+        nudCurrentStock.Font = new Font("Segoe UI", 10F, FontStyle.Regular);
         nudCurrentStock.Location = new Point(16, 327);
         nudCurrentStock.Maximum = new decimal(new int[] { 999999, 0, 0, 0 });
         nudCurrentStock.Name = "nudCurrentStock";
@@ -404,8 +401,8 @@ partial class ProductsControl
         // lblMinStock
         // 
         lblMinStock.AutoSize = true;
-        lblMinStock.Font = ThemeHelper.BodyBoldFont;
-        lblMinStock.ForeColor = ThemeHelper.TextPrimary;
+        lblMinStock.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+        lblMinStock.ForeColor = Color.FromArgb(46, 37, 32);
         lblMinStock.Location = new Point(178, 308);
         lblMinStock.Name = "lblMinStock";
         lblMinStock.Size = new Size(76, 17);
@@ -415,7 +412,7 @@ partial class ProductsControl
         // nudMinStock
         // 
         nudMinStock.DecimalPlaces = 2;
-        nudMinStock.Font = ThemeHelper.InputFont;
+        nudMinStock.Font = new Font("Segoe UI", 10F, FontStyle.Regular);
         nudMinStock.Location = new Point(178, 327);
         nudMinStock.Maximum = new decimal(new int[] { 999999, 0, 0, 0 });
         nudMinStock.Name = "nudMinStock";
@@ -424,8 +421,8 @@ partial class ProductsControl
         // 
         // lblRoleNotice
         // 
-        lblRoleNotice.Font = ThemeHelper.CaptionFont;
-        lblRoleNotice.ForeColor = ThemeHelper.WarningAmber;
+        lblRoleNotice.Font = new Font("Segoe UI", 8.5F, FontStyle.Regular);
+        lblRoleNotice.ForeColor = Color.FromArgb(184, 118, 72);
         lblRoleNotice.Location = new Point(16, 360);
         lblRoleNotice.Name = "lblRoleNotice";
         lblRoleNotice.Size = new Size(310, 32);
@@ -472,7 +469,7 @@ partial class ProductsControl
         // ProductsControl
         // 
         AutoScaleMode = AutoScaleMode.Font;
-        BackColor = ThemeHelper.CreamBackground;
+        BackColor = Color.FromArgb(235, 242, 236);
         Controls.Add(pnlMainBody);
         Controls.Add(pnlFilterBar);
         Name = "ProductsControl";

@@ -48,6 +48,26 @@ public partial class MainForm : Form
     // Aktif kullanıcının rolünü (Admin / Staff), durum çubuğu bilgilerini ve özel panel ayırıcı çizgilerini uygular.
     private void ApplyThemeAndSessionState()
     {
+        BackColor = ThemeHelper.CreamBackground;
+        pnlContent.BackColor = ThemeHelper.CreamBackground;
+        menuStripMain.BackColor = ThemeHelper.CardSurface;
+        menuStripMain.ForeColor = ThemeHelper.TextPrimary;
+        statusStripMain.BackColor = ThemeHelper.CardSurface;
+        statusStripMain.ForeColor = ThemeHelper.TextSecondary;
+        pnlHeader.BackColor = ThemeHelper.CardSurface;
+        pnlSidebar.BackColor = ThemeHelper.EspressoDark;
+        pnlSidebarNav.BackColor = ThemeHelper.EspressoDark;
+        pnlSidebarBrand.BackColor = ThemeHelper.EspressoDark;
+        pnlSidebarFooter.BackColor = ThemeHelper.EspressoDark;
+
+        lblAppName.ForeColor = ThemeHelper.TextPrimary;
+        lblAppTagline.Font = ThemeHelper.CaptionFont;
+        lblAppTagline.ForeColor = ThemeHelper.TextSecondary;
+        lblActiveModule.ForeColor = ThemeHelper.TextPrimary;
+        lblRoleBadge.Font = ThemeHelper.CaptionFont;
+        lblUserGreeting.Font = ThemeHelper.BodyBoldFont;
+        lblUserGreeting.ForeColor = ThemeHelper.TextPrimary;
+
         ThemeHelper.StyleSecondaryButton(btnHeaderLogout);
         ThemeHelper.StyleSecondaryButton(btnSidebarLogout);
 
@@ -84,9 +104,6 @@ public partial class MainForm : Form
             using var pen = new Pen(ThemeHelper.SubtleBorder, 1);
             e.Graphics.DrawLine(pen, 16, 0, pnlSidebarFooter.Width - 16, 0);
         };
-
-        menuStripMain.ForeColor = ThemeHelper.TextPrimary;
-        statusStripMain.ForeColor = ThemeHelper.TextSecondary;
 
         tsslUser.Text = $"Kullanıcı: {fullName} ({CurrentSession.CurrentUser?.Username ?? "-"})";
         tsslRole.Text = $"Rol: {roleText}";
@@ -193,6 +210,19 @@ public partial class MainForm : Form
         ThemeHelper.StyleSidebarButton(btnNavTransactions, _activeModule == AppModule.StockTransactions);
         ThemeHelper.StyleSidebarButton(btnNavReports, _activeModule == AppModule.Reports);
     }
+
+    // Üst menü ve yan gezinme butonlarının tıklama olaylarını ilgili modüllere yönlendirir.
+    private void mnuNavDashboard_Click(object? sender, EventArgs e) => NavigateToModule(AppModule.Dashboard);
+    private void mnuNavProducts_Click(object? sender, EventArgs e) => NavigateToModule(AppModule.Products);
+    private void mnuNavCategoriesSuppliers_Click(object? sender, EventArgs e) => NavigateToModule(AppModule.CategoriesAndSuppliers);
+    private void mnuNavTransactions_Click(object? sender, EventArgs e) => NavigateToModule(AppModule.StockTransactions);
+    private void mnuNavReports_Click(object? sender, EventArgs e) => NavigateToModule(AppModule.Reports);
+
+    private void btnNavDashboard_Click(object? sender, EventArgs e) => NavigateToModule(AppModule.Dashboard);
+    private void btnNavProducts_Click(object? sender, EventArgs e) => NavigateToModule(AppModule.Products);
+    private void btnNavCategoriesSuppliers_Click(object? sender, EventArgs e) => NavigateToModule(AppModule.CategoriesAndSuppliers);
+    private void btnNavTransactions_Click(object? sender, EventArgs e) => NavigateToModule(AppModule.StockTransactions);
+    private void btnNavReports_Click(object? sender, EventArgs e) => NavigateToModule(AppModule.Reports);
 
     // Kullanıcı onayıyla oturumu sonlandırır ve LoginForm'a dönüş bayrağını işaretler.
     private void Logout_Click(object? sender, EventArgs e)
